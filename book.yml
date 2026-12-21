@@ -52,6 +52,8 @@ toc:
   parts:
     - title: "Preliminaries"
       chapters: [ch01-introduction-to-macroeconomics]
+    - title: "The Long Run"
+      chapters: [ch05-the-solow-growth-model]
   appendices: []
 
 # Translated home pages. Two-letter language codes, none by default. The demo
