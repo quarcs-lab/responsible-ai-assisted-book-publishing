@@ -1153,7 +1153,7 @@ print(
 ```
 
 Every country keeps the same color in every figure.
-The countries of the textbook get fixed colors of our palette, and each of the other countries one of 24 distinct colors.
+The countries of the textbook get fixed colors of our palette, and each of the other countries one of the distinct colors of the Plotly palette `Dark24`.
 
 ```{python}
 #| kind: drawing
@@ -1179,7 +1179,7 @@ for i, name in enumerate(countries.country):
         COLORS[name] = OTHER[i % len(OTHER)]
 ```
 
-The textbook draws this figure on a **ratio scale**: each step up the vertical axis doubles the value (1,000, 2,000, 4,000, ...).
+The textbook draws this figure on a **ratio scale**: each step up the vertical axis doubles the value ($1{,}000$, $2{,}000$, $4{,}000$, ...).
 Equal distances then mean equal *percentage* changes, so a country growing at a steady rate draws a straight line (the log form of equation 3).
 [Chapter 3 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch03-an-overview-of-long-run-economic-growth.html) explains ratio scales in detail.
 
@@ -1316,7 +1316,7 @@ country_menu(fig, extra, countries)
 add_bolivia(fig, on_benchmarks, "gdppc", fmt=",.0f", markers=True)
 ```
 
-**Sources.** Data: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)), converted from 2011 to 2022 dollars with the [U.S. Bureau of Economic Analysis GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA), via FRED.
+**Sources.** Data: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [DOI](https://doi.org/10.34894/INZBF2)), converted from 2011 to 2022 dollars with the [U.S. Bureau of Economic Analysis GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA), via FRED.
 Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
 Prepared files: [`data/ch01/fig1-1.csv`]({{< book data_page_url >}}fig1-1.csv), [`data/ch01/maddison_world.csv`]({{< book data_page_url >}}maddison_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the same Maddison Project data, in `maddison_world.csv`.
@@ -1337,7 +1337,7 @@ In Colab, the list above the chart chooses the countries; hold Ctrl or Cmd to pi
   China was almost flat until 1950 and has grown fast since, passing Argentina by 2020.
 - Switch to the linear scale: the lines for poorer countries are squeezed near zero, and the early growth of every country becomes invisible.
   That is why the textbook uses a ratio scale.
-- Add South Korea: with 1,288 dollars per person in 1950 it was poorer than Japan was in 1870.
+- Add South Korea: in 1950 it was poorer than Japan was in 1870.
   It grew so fast that by 2020 it had passed Japan.
   Many countries have no estimate before 1950, so their lines start there.
 
@@ -1345,7 +1345,7 @@ In Colab, the list above the chart chooses the countries; hold Ctrl or Cmd to pi
 
 #### Key numbers: how much richer?
 
-The textbook asks why the typical American is "more than 10 times richer" than a century ago and "25 times richer" than the typical Ethiopian.
+The textbook puts a number on two gaps: how much richer the typical American is than a century ago, and how much richer than the typical Ethiopian.
 A wider file holds every available year for the six countries and for Ethiopia, so we can check both numbers.
 
 ```{python}
@@ -1368,13 +1368,25 @@ print("U.S. / Ethiopia in other years:")
 print((us / wide["ETH"]).loc[[1950, 1980, 2000, 2010, 2022]].round(1))
 ```
 
-The 25-fold gap with Ethiopia is confirmed: in 2022 the ratio is about 25.5.
-The "10 times richer than a century ago" is not: in the current Maddison data, U.S. income in 2022 is about 5.8 times its 1922 level.
-A tenfold gap takes us back to 1879, about 140 years.
-(Fig. 7 checks the same claim with a different data source.)
-Notice too that the gap with Ethiopia was much larger around 2000 (about 59 times); the later mention in the textbook of a "50-fold" gap fits those years.
-Ethiopia has grown fast since then.
-**Always check a claim against the data, and say which data and which year you used.**
+```{python}
+#| kind: helper
+# @title The two claims against the data
+# The claims of the textbook, Jones (2024), as the original chapter quotes them
+CENTURY, ETHIOPIA, LATER = 10, 25, 50
+ratio = us / wide["ETH"]
+tenfold = us[us < us[2022] / 10].index.max()
+Markdown(
+    f"The {ETHIOPIA}-fold gap with Ethiopia is confirmed: in 2022 the ratio is about {ratio[2022]:.1f}.\n"
+    f'The "{CENTURY} times richer than a century ago" is not: in the current Maddison data, '
+    f"U.S. income in 2022 is about {us[2022] / us[1922]:.1f} times its 1922 level.\n"
+    f"A tenfold gap takes us back to {tenfold}, about {round(2022 - tenfold, -1)} years.\n"
+    "(Fig. 7 checks the same claim with a different data source.)\n"
+    f"Notice too that the gap with Ethiopia was much larger around 2000 (about {ratio[2000]:.0f} times); "
+    f'the later mention in the textbook of a "{LATER}-fold" gap fits those years.\n'
+    "Ethiopia has grown fast since then.\n"
+    "Always check a claim against the data, and say which data and which year you used."
+)
+```
 
 **Your turn.** By what factor did GDP per person rise between 1950 and 2022 in Japan?
 And in the United States?
@@ -1494,23 +1506,35 @@ fig.show()
 
 **Sources.** Data: [U.S. Bureau of Labor Statistics, Current Population Survey, Employment-Population Ratio (`EMRATIO`)](https://fred.stlouisfed.org/series/EMRATIO), via FRED; recession dates: [NBER business cycle dates](https://www.nber.org/research/business-cycle-dating), as in [the NBER-based recession indicator (`USREC`)](https://fred.stlouisfed.org/series/USREC), via FRED.
 Prepared files: [`data/ch01/fig1-2.csv`]({{< book data_page_url >}}fig1-2.csv) and [`data/ch01/recessions.csv`]({{< book data_page_url >}}recessions.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
-Bolivia (in the legend, on its own scale): [International Labour Organization modelled estimates, Employment to population ratio, 15+ (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS), yearly, via the World Bank; file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
+Bolivia (in the legend, on its own scale): [International Labour Organization modelled estimates, Employment to population ratio, ages fifteen and over (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS), yearly, via the World Bank; file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
 Chart: inspired by Fig. 1.2 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
 
 **What to notice.**
 
-- The ratio rose from about 56 percent in the early 1960s to a peak of 64.7 percent in April 2000.
-- It falls in every recession (the shaded bands), but the last two falls are far deeper than the others: the 2007–09 recession and the Covid-19 collapse of spring 2020.
-- After 2009 the recovery was slow.
-  After the Covid drop the ratio bounced back within two years, but it has not returned to its February 2020 level of 61.1 percent.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 2
+monthly = emp.set_index("date").emp_pop_ratio
+before_covid = monthly["2020-02-01"]
+assert monthly["2020-05":].max() < before_covid      # it has not returned since
+Markdown(
+    f"- The ratio rose from about {monthly['1960':'1964'].mean():.0f} percent in the early 1960s "
+    f"to a peak of {monthly.max():.1f} percent in {monthly.idxmax():%B %Y}.\n"
+    "- It falls in every recession (the shaded bands), but the last two falls are far deeper than the others: "
+    "the 2007–09 recession and the Covid-19 collapse of spring 2020.\n"
+    "- After 2009 the recovery was slow.\n"
+    "  After the Covid drop the ratio bounced back within two years, "
+    f"but it has not returned to its February 2020 level of {before_covid:.1f} percent."
+)
+```
 
 <!-- cell -->
 
 #### Key numbers: how deep was each fall?
 
-The textbook says that the two latest recessions brought the sharpest declines in employment in more than 50 years.
+The textbook says that the two latest recessions brought the sharpest declines in employment in decades.
 For each recession, we compare the ratio in the peak month with its lowest value up to two years after the trough (employment often keeps falling after a recession ends).
 
 ```{python}
@@ -1533,16 +1557,33 @@ pd.DataFrame(
 ).round(1)
 ```
 
-Before 2007, no recession lowered the ratio by more than 2.4 points.
-The 2007–09 recession lowered it by 4.5 points and the Covid-19 recession by 9.9 points, from 61.1 to 51.2 percent in just two months.
-The claim of the textbook holds.
+```{python}
+#| kind: helper
+# @title What the falls say
+# The claim of the textbook, Jones (2024), as the original chapter states it
+CLAIM_YEARS = 50
+by_peak = {row[0]: row for row in falls}
+earlier = max(row[3] for row in falls if row[0] < "2007")
+great, covid = by_peak["2007-12"], by_peak["2020-02"]
+low_month = ratio["2020-02":"2022-04"].idxmin()
+months = (low_month.to_period("M") - pd.Period("2020-02", "M")).n
+assert min(great[3], covid[3]) > earlier
+Markdown(
+    f"Before 2007, no recession lowered the ratio by more than {earlier:.1f} points.\n"
+    f"The 2007–09 recession lowered it by {great[3]:.1f} points and the Covid-19 recession by {covid[3]:.1f} "
+    f"points, from {covid[1]:.1f} to {covid[2]:.1f} percent in just {months} months.\n"
+    f"The data agree with the claim of the textbook, the sharpest declines in more than {CLAIM_YEARS} years, "
+    f"as far as they reach: they start in {ratio.index.min():%Y}, "
+    f"{2007 - ratio.index.min().year} years before the first of the two falls, and no earlier recession comes close."
+)
+```
 
 <!-- cell -->
 
 #### Beyond the United States: employment around the world
 
 The International Labour Organization (ILO) estimates the employment-population ratio for almost every country, once a year since 1991, and the World Bank publishes these estimates.
-The concept is the same as in the figure of the textbook, with one difference: the ILO counts adults from age 15, the U.S. Bureau of Labor Statistics from age 16.
+The concept is the same as in the figure of the textbook, with one difference: the ILO counts adults from age fifteen, the U.S. Bureau of Labor Statistics from age sixteen.
 Let us see how much that matters for the United States.
 
 ```{python}
@@ -1563,7 +1604,7 @@ print("ILO (ages 15+) minus BLS (ages 16+), U.S., percentage points:")
 print((ilo_us - us_yearly).dropna().round(1).loc[[1991, 2000, 2010, 2020, 2025]])
 ```
 
-The two U.S. series differ by about one point or less, because the ILO also counts 15-year-olds, few of whom work.
+The two U.S. series differ by about one point or less, because the ILO also counts fifteen-year-olds, few of whom work.
 The ups and downs are the same, so we can compare countries with the ILO series.
 The function `employment_chart` draws the ILO ratio of the chosen countries; its code is folded below.
 
@@ -1637,7 +1678,7 @@ country_menu(
 add_bolivia(fig, employment, "emp_pop_ratio")
 ```
 
-**Sources.** Data: [International Labour Organization modelled estimates, Employment to population ratio, 15+ (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS), via the World Bank's World Development Indicators.
+**Sources.** Data: [International Labour Organization modelled estimates, Employment to population ratio, ages fifteen and over (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS), via the World Bank's World Development Indicators.
 Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
 Prepared files: [`data/ch01/employment_world.csv`]({{< book data_page_url >}}employment_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the same ILO series.
@@ -1648,20 +1689,38 @@ Chart: inspired by Fig. 1.2 in Jones (2024), [*Macroeconomics*, 6th ed.](https:/
 On the website, the menu above the chart adds a group of countries, and a click on a country in the legend hides it.
 In Colab, the list above the chart chooses the countries; hold Ctrl or Cmd to pick several.
 
-- Add Germany and Japan.
-  In 2020 the U.S. ratio (ILO, yearly) fell by 3.9 points, Germany's by only 1.2 and Japan's by 0.3.
-  Both countries paid firms to keep workers on reduced hours instead of laying them off, so the Covid-19 recession cost far fewer jobs there.
-- Germany's ratio rose from 53.9 percent in 2007 to 59.4 percent in 2019, while the U.S. ratio fell from 62.0 to 60.5 percent: a recession is not the only thing that moves employment.
-- Ratios differ a lot across countries, from below 30 percent (e.g. Yemen) to above 80 percent (e.g. Tanzania, Qatar).
-  Low ratios often mean that few women work for pay; very high ones often mean that people cannot afford not to work.
-  These numbers are model-based ILO estimates, so read single years for poor countries with care.
+```{python}
+#| kind: helper
+# @title What to notice around the world
+by_country = employment.pivot(index="year", columns="country", values="emp_pop_ratio")
+fall_2020 = by_country.loc[2019] - by_country.loc[2020]
+latest = by_country.loc[by_country.index.max()]
+LOW, HIGH = 30, 80                                   # the thresholds the notes use
+assert "Yemen" in latest[latest < LOW] and {"Tanzania", "Qatar"} <= set(latest[latest > HIGH].index)
+de, us_ilo = by_country["Germany"], by_country["United States"]
+Markdown(
+    "- Add Germany and Japan.\n"
+    f"  In 2020 the U.S. ratio (ILO, yearly) fell by {fall_2020['United States']:.1f} points, "
+    f"Germany's by only {fall_2020['Germany']:.1f} and Japan's by {fall_2020['Japan']:.1f}.\n"
+    "  Both countries paid firms to keep workers on reduced hours instead of laying them off, "
+    "so the Covid-19 recession cost far fewer jobs there.\n"
+    f"- Germany's ratio rose from {de[2007]:.1f} percent in 2007 to {de[2019]:.1f} percent in 2019, "
+    f"while the U.S. ratio fell from {us_ilo[2007]:.1f} to {us_ilo[2019]:.1f} percent: "
+    "a recession is not the only thing that moves employment.\n"
+    f"- Ratios differ a lot across countries, from below {LOW} percent (e.g. Yemen) "
+    f"to above {HIGH} percent (e.g. Tanzania, Qatar).\n"
+    "  Low ratios often mean that few women work for pay; very high ones often mean that people cannot "
+    "afford not to work.\n"
+    "  These numbers are model-based ILO estimates, so read single years for poor countries with care."
+)
+```
 
-**Your turn.** In which month after April 2020 did the ratio first get back to 60 percent?
+**Your turn.** In which month after April 2020 did the ratio first get back to $60$ percent?
 
 <details><summary>Hint</summary>
 
 `ratio["2020-05":]` keeps the months from May 2020 on.
-Add a condition in square brackets to keep the months with a value of at least 60, then look at the first row with `.head(1)`.
+Add a condition in square brackets to keep the months with a value of at least $60$, then look at the first row with `.head(1)`.
 
 </details>
 
@@ -2624,7 +2683,7 @@ for trace in fig.data[-len(per_capita_chart("Bolivia").data):]:
 fig
 ```
 
-**Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA), [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA) and [GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED; before 1929 and for other countries: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)) (the textbook uses the Barro-Ursúa data before 1929).
+**Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA), [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA) and [GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED; before 1929 and for other countries: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [DOI](https://doi.org/10.34894/INZBF2)) (the textbook uses the Barro-Ursúa data before 1929).
 Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv) and [`data/ch01/maddison_world.csv`]({{< book data_page_url >}}maddison_world.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (last in the menu): the same Maddison Project data.
 Chart: inspired by Fig. 1.7 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
@@ -2803,7 +2862,7 @@ fig.update_layout(
 )
 ```
 
-**Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA) and [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED, from 1949 (before 1949 a smooth statistical trend); before 1929: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)).
+**Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA) and [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED, from 1949 (before 1949 a smooth statistical trend); before 1929: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [DOI](https://doi.org/10.34894/INZBF2)).
 Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the output gap estimated by the original book, from a Hodrick-Prescott trend (λ = 100) of [World Bank real GDP (`NY.GDP.MKTP.KN`)](https://data.worldbank.org/indicator/NY.GDP.MKTP.KN) extended with the [IMF World Economic Outlook](https://www.imf.org/en/Publications/WEO) projections (see the [Bolivia data notes of the original book](https://github.com/quarcs-lab/macro102-site/blob/a67bb8232689308d63d492901128810b3495f85c/data/bolivia/README.md)); file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
 Chart: inspired by Fig. 1.7 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
