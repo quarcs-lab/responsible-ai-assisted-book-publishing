@@ -6,7 +6,7 @@ if it was produced from the files the repository holds now. Stage 03 writes a
 record into the notebook metadata (`book.freshness`):
 
     source   SHA-256 of src/<slug>.qmd
-    tokens   SHA-256 of the book.yml values the source's tokens were filled with
+    values   SHA-256 of the book.yml values the source's tokens were filled with
     data     SHA-256 of every file under data/<nn>/, except its README files
     lock     SHA-256 of requirements-notebook.txt, the Colab-pinned packages
     tools    SHA-256 of the pipeline code that shapes a notebook
@@ -15,6 +15,10 @@ and `stale()` compares the record with the files as they are now, naming each
 part that moved. Stage 04 runs it after every execution, and the freshness gate
 runs it in CI, which never executes a notebook: CI checks that what an author
 executed still matches what the repository holds, and nothing more.
+
+No key of the record names a credential (token, key, secret, ...). The record
+is committed in every notebook, and the secret scanner of CI reads such a key
+holding a hash as a leaked secret.
 
 A README under data/<nn>/ documents the data and cannot change an output, so
 editing it does not make the notebook stale.
@@ -54,7 +58,7 @@ def tools_hash(repo: Path = REPO) -> str:
 def built_from(root: Path, book, slug: str) -> dict:
     """What stage 02 builds from: the source and the token values."""
     return {"source": sha(CH.source(root, slug)),
-            "tokens": sha_text(json.dumps(CH.tokens(book, slug), sort_keys=True))}
+            "values": sha_text(json.dumps(CH.tokens(book, slug), sort_keys=True))}
 
 
 def data_hashes(root: Path, slug: str) -> dict[str, str]:
@@ -76,7 +80,7 @@ def stale(root: Path, book, slug: str, nb, repo: Path = REPO) -> list[str]:
     reasons = []
     if old.get("source") != new["source"]:
         reasons.append(f"src/{slug}.qmd changed")
-    if old.get("tokens") != new["tokens"]:
+    if old.get("values") != new["values"]:
         reasons.append("the book.yml values its tokens use changed")
     before, now = old.get("data", {}), new["data"]
     for rel in sorted(set(before) | set(now)):

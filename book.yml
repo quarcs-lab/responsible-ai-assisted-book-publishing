@@ -49,7 +49,9 @@ public:
 # The table of contents, in reading order. Each chapter names a source file
 # src/<slug>.qmd. A part groups chapters on the site; appendices come last.
 toc:
-  parts: []
+  parts:
+    - title: "Preliminaries"
+      chapters: [ch01-introduction-to-macroeconomics]
   appendices: []
 
 # Translated home pages. Two-letter language codes, none by default. The demo

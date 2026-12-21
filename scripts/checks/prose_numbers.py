@@ -20,9 +20,10 @@ gate refuses (D-0006).
 Allowed without a waiver, because none of them is a result:
   - years and decades: 1929, 2008-2009, the 1970s, 2009's
   - references: Chapter 5, Fig. 3, Figs. 2 and 3, Section 5.2, Eq. 4,
-    Appendix A.2, Problem 3, Part II, Step 2, Table 1, Box 1, Case 2, p. 14,
+    Appendix A.2, Problem 3, Part II, Step 2, Table 1, Box 1, Case 2, Check 5, p. 14,
     and a numbered equation in parentheses, (1) or (12a)
-  - a name that carries a digit: G7, COVID-19, CO2, 3D, Q1, a version tag v2
+  - a name that carries a digit: G7, COVID-19, CO2, 3D, Q1, a version tag v2,
+    and the rule of 70 (or 72), the name of a rule of thumb
   - the number of a list item or of a run-in head, **3. Capital.**, and a
     leading section number in a heading
   - a century: the 20th century
@@ -52,7 +53,7 @@ BIB = ROOT / "references.bib"
 
 REF_WORDS = (r"Chapters?|Ch\.|Sections?|Sec\.|Figures?|Figs?\.|Tables?|Equations?|Eqs?\.|"
              r"Appendix|Appendices|Problems?|Parts?|Steps?|Box|Boxes|Exercises?|Questions?|"
-             r"Cases?|Rules?|Assumptions?|Lessons?|Weeks?|Units?|Modules?|Notebooks?|Slides?|"
+             r"Cases?|Checks?|Rules?|Assumptions?|Lessons?|Weeks?|Units?|Modules?|Notebooks?|Slides?|"
              r"Lectures?|Quiz|Panels?|pp?\.|pages?|Level|Stage|Gate|Model|Example|Activity|"
              r"Option|Version|Issue|Decision|Item")
 NUM_REF = r"(?:[A-Z]\.?)?\d+(?:\.\d+)*[a-z]?|[A-Z]\b|[IVX]+\b"
@@ -69,6 +70,8 @@ ALLOWED = [
                r"(?:\s*[-\u2013]\s*(?:1[0-9]{3}|20[0-9]{2}|[0-9]{2}))?(?![\d%])(?![.,]\d)"),
     # a name that carries a digit: G7, COVID-19, CO2, 3D, Q1, v2
     re.compile(r"\b(?=[A-Za-z0-9-]*[A-Za-z])(?=[A-Za-z0-9-]*\d)[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b"),
+    # the rule of 70 (or 72): a rule of thumb named by its constant
+    re.compile(r"\brule of 7[02]\b", re.I),
     # a century
     re.compile(r"\b\d{1,2}(?:st|nd|rd|th)\s+century", re.I),
 ]

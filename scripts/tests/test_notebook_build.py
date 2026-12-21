@@ -123,6 +123,7 @@ def test_tokens_come_from_book_yml():
     assert tokens["colab_url"] == ("https://colab.research.google.com/github/example-org/fixture-site/"
                                    "blob/main/notebooks/ch01-alpha.ipynb")
     assert tokens["data_dir"] == "data/ch01" and tokens["chapter"] == "1"
+    assert tokens["data_page_url"] == "https://github.com/example-org/fixture-site/blob/main/data/ch01/"
 
 
 def test_fill_replaces_known_tokens_and_reports_unknown_ones():

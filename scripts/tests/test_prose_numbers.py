@@ -35,6 +35,8 @@ def write(tmp_path, text, name="ch01-test.qmd"):
     "G7, COVID-19, CO2, 3D charts and Q1 data.",
     "In the 20th century.",
     "Part II, Problem 3, Step 2, page 14 and pp. 3-5.",
+    "Check 5 of the code, and Checks 1 and 2.",
+    "The rule of 70 and the Rule of 72.",
 ])
 def test_allowed_digits(text):
     assert N.typed_numbers(text) == []
@@ -48,6 +50,8 @@ def test_allowed_digits(text):
     ("In 1950, 45 countries.", ["45"]),
     ("The 1,950 boats and 2008.5 units.", ["1,950", "2008.5"]),
     ("A 2010% rise.", ["2010"]),
+    ("We checked 5 values.", ["5"]),
+    ("A rule of 71 and 70 rules.", ["71", "70"]),
 ])
 def test_typed_numbers_are_found(text, found):
     assert N.typed_numbers(text) == found

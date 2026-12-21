@@ -271,3 +271,84 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
   A book whose data must stay current, such as one that tracks the latest releases, would need a data stage.
   It would record that choice in a decision of its own.
 - **Trail:** issue #19; `data/ch01/`, `data/ch05/`, `data/README.md`, `scripts/checks/data_notes.py`, `scripts/tests/test_data_notes.py`.
+
+## D-0011: In a chapter, a number from the data is printed by code, and the solutions run in a collapsed box
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** Every number in the prose of a chapter falls under one of six rules, and the practice problems keep their solutions in one collapsed box at the end of the chapter, whose cells run on the data.
+  The six rules are these.
+  - P1: a number read from a data file, or computed from one, is printed by a code cell, a `#| kind: helper` cell that prints its sentences with `Markdown(f"...")`.
+  - P2: a value the text assumes, such as a parameter, a scenario rate or a threshold an exercise sets, is written as math.
+  - P3: arithmetic on assumed values may sit in math, beside its inputs, as in $3/(1 + \bar{a}) = 1$.
+  - P4: a definitional constant of a source, such as an age limit or the size of a country group, is spelled out, or the count is dropped when the sentence does not need it.
+  - P5: a value quoted from a textbook is a named constant in the cell that uses it, with a comment naming the source; a value from an outside source that a problem takes as a given is math, with its source linked in the same sentence.
+  - P6: labels such as "Check 5" and "the rule of 70" are on the allowlist of the gate.
+  A data result is never written out in words to pass the gate, and a passage with no code, such as the overview, names the check or figure that computes a number instead of quoting it.
+- **Context / question:** The numbers gate of D-0006 refuses a digit typed in prose, and Chapter 1 of the original book typed 345 of them.
+  Issue #21 asked that "a result is never typed, inside math or out", which leaves open what to do with the arithmetic of a worked example and with values quoted from a textbook.
+  The original solutions sat in `<details>` blocks, which cannot hold a code cell, so their results were typed and their Python never ran.
+- **Alternatives rejected:**
+  - A waiver comment on every line with a number: each waiver needs a key in a bibliography, and a data result typed under a waiver goes stale when the data are revised.
+  - Writing data results in words, such as "about twenty-five times": it passes the gate and defeats its purpose.
+  - Keeping the solutions in `<details>` with typed results: they would drift from the data, and their code would stay unexecuted.
+  - One collapsed box per problem: Colab collapses a section only under a heading, and a problem is a paragraph, so the box would hide the problems after it too.
+  - Citing the textbook with `[@jones2024]` from a `references.bib` on every line that quotes it: the quotes come from the original chapter and cannot be rechecked against a copyrighted book here, and the site has no bibliography yet.
+    A named constant keeps each quote visible and attributed, and a later bibliography can cite it.
+  - The rule of the issue as written, no number inside math either: it would forbid $w^* = 10$ in the worked example of the model, which is the derivation itself.
+    The refined rule types no data result anywhere and lets assumed values and their arithmetic sit in math.
+- **Rationale:** A number printed by code changes when the data change, so the prose cannot drift from the files it describes.
+  A helper cell that prints a claim also asserts the parts of the claim that carry no number, such as "Germany ended below the United States", so a revised file stops the run instead of printing a false sentence.
+  That check found one overstatement in the original: "the sharpest declines in more than 50 years" holds only as far as data that start in 1960 reach, and the cell now says so.
+  Math is where a reader expects assumed values, and the gate does not read it.
+  That makes P2 and P3 a narrow exception with a clear test: is the value assumed, or is it measured?
+  The Solutions box is a `### ` heading followed by a `.book-fold` callout, the pattern the Setup box already uses.
+  The builder saves it collapsed in Colab, and Quarto collapses it on the website.
+- **Confidence:** Medium.
+  The rules emptied the numbers gate on Chapter 1 without a waiver, but Chapter 5 may hold a kind of number they do not cover.
+  P5 depends on the textbook quotes of the original chapter being right, and they were not checked against the book.
+  A reader who finds the end-of-chapter box harder to use than solutions beside each problem would be a reason to make each problem a heading.
+- **Trail:** issue #21; commits `5aebb6a` (allowlist), `511f8b3`, `3788a1f`, `f9ff4a4`, `9a9236a` (P1 to P5 in the text), `2c0bc19` (the Solutions box) and `79362de`; `src/ch01-introduction-to-macroeconomics.qmd`, `scripts/checks/prose_numbers.py`, `code/notebook.py`.
+
+## D-0012: A sample chapter adapted from another book names its source and links to the original for what the sample lacks
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** Chapter 1 keeps the text of Chapter 1 of *Data Science and Macroeconomic Models*, with a callout under the title that names that book, its author and its license, CC BY-NC 4.0.
+  A reference to a chapter, an appendix or an app that the sample lacks names "the original book" and links to it there.
+  One Colab badge replaces the mind map and the seven companion badges of the original.
+  The data links of the chapter point to this repository through a new token, `{{< book data_page_url >}}`.
+  The code reads each file through a `data(name)` helper, from disk first and from the raw URL otherwise.
+  The one link into the data notes of the original book is pinned to its commit `a67bb82`.
+- **Context / question:** The chapter was written for a book of 21 chapters with companions, and the Sample Book has two chapters and, so far, no companions.
+- **Alternatives rejected:**
+  - Deleting every reference to a part the sample lacks: explanations such as "Chapter 6 explains why" would lose their pointer, and the sample would no longer show how a real chapter reads.
+  - Keeping the mind map and the seven badges: they open the companions of the original book, and steps 11 to 14 add the companions of this one.
+  - Writing the GitHub address of the data folder into the chapter: a fork under another name would point at the wrong repository, while a token is filled from `book.yml`.
+  - Linking the data notes of the original book on its `main` branch: the target could change, and a commit cannot.
+- **Rationale:** The callout gives the license its required attribution, and a reader always knows which book a link leads to.
+  The token and the helper let the same chapter run from a clone, in Colab and in a fork without an edit.
+- **Confidence:** High.
+  A link to the original book can break if that site moves.
+  Nothing in this repository checks outside links, so a reader would be the first to notice.
+- **Trail:** issue #21; commits `590bd8a` (the token) and `f576463` (the rebrand); `code/chapters.py`, `scripts/tests/test_notebook_build.py`, `src/ch01-introduction-to-macroeconomics.qmd`.
+
+## D-0013: A false finding of the secret scanner is fixed at its cause and ignored by its exact fingerprint
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** When gitleaks reports a value that is not a secret, the code that wrote it changes so that no later commit repeats it, and the finding already in history is listed in `.gitleaksignore` by its fingerprint: commit, file, rule and line.
+  The first such finding was the `tokens` key of the freshness record, which is now `values`, with a test that keeps every key of the record clear of the words gitleaks reads as a credential.
+- **Context / question:** The gitleaks job of PR #22 failed on commit `e863fd2`, the first committed notebook.
+  Its generic-api-key rule read the record entry `"tokens": "<64 hex digits>"` as a leaked key, although the hex is a SHA-256 of the public URLs in `book.yml`.
+  The job scans every commit, and history on a pushed branch is never rewritten here, so the finding stays in history whatever the code does next.
+- **Alternatives rejected:**
+  - An allowlist in a `.gitleaks.toml` for a regular expression, or a rule turned off for `notebooks/`: it would keep matching new values forever, and a real key pasted into a notebook output could pass under it.
+  - Only the ignore line, with the key left as it was: every executed notebook would add a new finding, and the file would grow with each commit.
+  - Moving the commits to a new branch without `e863fd2`: it rewrites what was pushed in all but name, which this repository refuses.
+- **Rationale:** A fingerprint silences one finding in one commit and nothing else, so the scanner keeps its full reach over every other value.
+  The renamed key removes the cause, and the test stops it from coming back under another name.
+  The comment above each ignore line says what the value is, so a reviewer can check the claim.
+- **Confidence:** High.
+  A later finding in a committed output, such as a hash printed by a chapter, would need the same two steps, and a cause that cannot be changed would need a decision of its own.
+- **Trail:** PR #22; commit `45df481`; `code/freshness.py`, `scripts/tests/test_execute_validate.py`, `.gitleaksignore`, `.github/workflows/secrets.yml`.
