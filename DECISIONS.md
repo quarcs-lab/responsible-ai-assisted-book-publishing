@@ -87,3 +87,21 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Confidence:** High.
   A book that needs a second table of contents, such as one per translated edition, would be the evidence to revisit the shape of the file.
 - **Trail:** issue #4; `book.yml`, `code/book.py`, `scripts/tests/test_book.py`, `requirements.in`.
+
+## D-0004: Notebooks execute in a second environment pinned to the package list Google publishes for Colab
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** Chapter notebooks execute in `.venv-nb/`, whose direct packages are pinned to the versions in `googlecolab/backend-info` at a recorded commit, whose other packages are constrained to the same Colab freeze, and whose Python matches Colab to the minor version.
+- **Context / question:** A reader runs a notebook in Colab, and the outputs saved in the book should be what that reader sees.
+  The tooling runs on Python 3.14 with current packages, and Colab runs Python 3.13 with older ones (pandas 2.2.3, ipywidgets 7.7.1, ipython 7.34.0 at commit `443fd747`, 2026-12-17).
+- **Alternatives rejected:**
+  - One environment for the tooling and the notebooks: the saved outputs would come from package versions no reader has, and a pandas or plotly change between the two would show up as a notebook that prints one thing in the book and another in Colab.
+  - Pinning only the direct packages and letting the rest resolve freely: the widget stack (ipython, traitlets, jupyter_client, widgetsnbextension) would then differ from Colab, and that stack decides whether a slider works.
+  - Reading the versions only from a live Colab session through a browser: a script cannot repeat that, while a commit of the published list can be fetched again by anyone; the live probe stays as a human check (`nbenv.py probe` and `compare`).
+  - Making the audit of the notebook lock advisory only: every new advisory would then pass unseen, so the audit blocks and names its single exception, PYSEC-2023-17 in ipython 7.34.0, which needs Windows, a Python without ctypes and untrusted input.
+- **Rationale:** The saved outputs are part of the text of the book, so they should come from the runtime the reader has.
+  A recorded commit makes the pins reproducible and reviewable: `pin` rewrites them from it, and `check` fails when the pins, the lock, the constraints or a built environment disagree.
+- **Confidence:** Medium.
+  The published list warns that it can lag the live runtime, and the local Python is 3.13.11 against Colab's 3.13.18; a `compare` run against a live Colab session that shows a different package version would be the evidence to revisit the source of the pins.
+- **Trail:** issue #7; `code/tools/nbenv.py`, `env/colab.json`, `env/colab-constraints.txt`, `requirements-notebook.in`, `requirements-notebook.txt`, `.github/workflows/supply-chain.yml`, `scripts/tests/test_nbenv.py`.
