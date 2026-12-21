@@ -70,3 +70,20 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Confidence:** Medium.
   A book that carries heavy empirical results, where a wrong estimate in a notebook would matter as much as in a paper, may want an audit tier again, and that would be the evidence to revisit this choice.
 - **Trail:** issue #2 and its pull request; `code/run_all.py`, `scripts/checks/run_all.py`, `.github/workflows/build-book.yml`, `.github/rulesets/main.json`.
+
+## D-0003: One book.yml, validated strictly, is the single source of the facts about the book
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** The identity, licenses, public repositories, table of contents, home-page languages and guard switch of a book live in one file, `book.yml`, which `code/book.py` validates with hand-written rules that refuse unknown keys and report every problem at once.
+- **Context / question:** Macro 102 spreads these facts over `site.json`, the Quarto configuration and several skill files, so a renamed repository or a new chapter had to be typed in more than one place.
+  The template needed one place to type them and a way to catch a malformed entry before a tool acts on it.
+- **Alternatives rejected:**
+  - Making the Quarto configuration (`_quarto.yml`) the source: it is written for one public site, it cannot hold the hub, the sibling checkouts or the guard switch without keys Quarto does not know, and the site configuration is generated from `book.yml` in step 6 instead.
+  - Validating with a JSON Schema library: it would add a dependency to the tooling environment, and its error messages name schema paths rather than telling an author which line of `book.yml` to fix.
+  - Ignoring unknown keys, as most loaders do: a misspelt `langauges:` would then be read as absent, and the book would lose its translations without any message.
+- **Rationale:** A fact typed once cannot disagree with itself, and a loader that lists every problem on the first run keeps a fix to one edit.
+  The same step replaced the tooling environment, which still pinned the analysis stack of the Solow study, with the four packages the book tools use (`pyyaml`, `nbformat`, `nbclient`, `pytest`).
+- **Confidence:** High.
+  A book that needs a second table of contents, such as one per translated edition, would be the evidence to revisit the shape of the file.
+- **Trail:** issue #4; `book.yml`, `code/book.py`, `scripts/tests/test_book.py`, `requirements.in`.

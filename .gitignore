@@ -1,11 +1,12 @@
 # ---------------------------------------------------------------------------
-# Responsible AI-Assisted Research: .gitignore
+# Responsible AI-Assisted Book Publishing: .gitignore
 #
-# Principle (see CLAUDE.md): raw data is immutable truth and IS tracked here
-# (pwt110.dta is small + public). Everything a machine can REBUILD is ignored,
-# so the repository only ever contains inputs, code, and code-emitted outputs.
-# For your own project, keep large or private raw data OUT of git and document
-# how to download it instead (see data/raw/README.md).
+# Principle (see CLAUDE.md): chapter sources, their data and the executed
+# notebooks are tracked. Everything a machine can REBUILD from them is ignored,
+# and so is anything private: the notebook environment, the assembled site and
+# hub, and the source text the optional copyright guard compares against.
+# Keep large or private raw data OUT of git and document how to fetch it
+# (see data/raw/README.md).
 #
 # THE DIAGNOSTIC FOR EVERY QUESTION BELOW. A file that should be tracked but is
 # invisible to `git add` was matched by some line in some ignore file, and
@@ -23,67 +24,41 @@
 # ---------------------------------------------------------------------------
 
 # --- Rebuildable data ------------------------------------------------------
-# Everything under data/derived/ is written by code/ and is git-ignored,
-# including the _fixture_run/ and _robustness_design/ scratch trees. The
+# Everything under data/derived/ is written by code/ and is git-ignored. The
 # negation keeps the README, so the directory still exists on a fresh clone.
 data/derived/*
 !data/derived/README.md
 
-# data/clean/ is deliberately NOT ignored. It is the committed replication
-# package, and a referee has to be able to run it without the raw input.
-
-# --- Generated trees that live outside data/derived/ ------------------------
-# Synthetic Penn World Table written by scripts/tests/fixtures/make_fixtures.py.
+# --- Generated trees -------------------------------------------------------
+# Synthetic inputs written by scripts/tests/fixtures/make_fixtures.py.
 scripts/tests/fixtures/generated/
 
-# The replication sandbox. scripts/replication/run_replication.py rebuilds every
-# exhibit into a _run/ directory beside itself, which is scripts/replication/_run/
-# for the working copy and submission/replication/_run/ for the shipped copy.
-# The pattern is unanchored so that both are covered.
-_run/
+# The assembled public site and hub. code/run_all.py writes them from src/,
+# notebooks/ and the companions, Quarto renders them, and the publish tool
+# copies them into the sibling checkouts named in book.yml. Never edit them.
+build/
 
-# --- Secrets and credentials: NEVER commit these ---------------------------
+# Quarto keeps its render cache in a .quarto/ folder beside each project.
+.quarto/
+
+# --- Private material: NEVER commit these ----------------------------------
+# The source text of a copyrighted textbook that a companion book follows,
+# read only by the optional overlap check (companion_guard in book.yml).
+vault/
+
+# Secrets and credentials.
 .env
 *.key
 *.pem
 credentials.*
 
-# --- LaTeX build artifacts -------------------------------------------------
-# The paper is compiled by CI, by Overleaf and by the submission builder, so no
-# build output at the repository root is tracked.
-*.aux
-*.bbl
-*.blg
-*.log
-*.out
-*.toc
-*.lof
-*.lot
-*.fls
-*.fdb_latexmk
-*.spl
-*.synctex.gz
-*.run.xml
-*-blx.bib
-manuscript.pdf
-appendix.pdf
-
-# THE UNANCHORED-PATTERN TRAP, and why the two lines below exist.
-# A pattern with no slash in it matches at EVERY depth, so `manuscript.pdf`
-# above silently swallows submission/manuscript.pdf as well as the root build.
-# That file is a deliverable: scripts/submission/build_submission.py compiles it
-# into submission/ and lists it in submission/MANIFEST.sha256. The bug is
-# invisible until a submission ships without its PDF, and
-# `git check-ignore -v submission/manuscript.pdf` is what makes it visible in a
-# second. Re-include both deliverables explicitly. A negation only works while
-# no parent directory is itself ignored, which is why submission/ has no rule.
-!submission/manuscript.pdf
-!submission/appendix.pdf
-
 # --- Python ----------------------------------------------------------------
+# .venv/ runs the tooling on Python 3.14; .venv-nb/ runs the notebooks on the
+# versions Google Colab ships. Both are rebuilt from their hash-locked files.
 __pycache__/
 *.py[cod]
 .venv/
+.venv-nb/
 venv/
 .pytest_cache/
 .ipynb_checkpoints/
