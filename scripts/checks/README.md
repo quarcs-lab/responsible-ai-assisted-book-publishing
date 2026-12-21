@@ -17,6 +17,7 @@ python scripts/checks/run_all.py --publish   # additionally fail on a [PENDING] 
 | `notebooks.py` | A chapter whose notebook is missing, failed, leaks a home folder or is stale. |
 | `source_notes.py` | A figure without a note that credits the source textbook (copyright guard). |
 | `text_overlap.py` | A long run of words copied from the source textbook (copyright guard). |
+| `data_notes.py` | A chapter data folder without a README, or a data file its README does not name. |
 
 A gate with nothing to read prints `SKIP`, never a clean result.
 Before the first chapter exists, every gate skips, and the bibliography gate skips until `references.bib` exists.
@@ -130,6 +131,12 @@ A book that follows a copyrighted textbook turns on `companion_guard` in `book.y
 The source text lives in `vault/<slug>.txt`, `.md` or `.tex`, in the git-ignored `vault/` folder, because it is the copyrighted work of another author.
 CI never holds it, so the overlap gate prints `SKIP` there and protects the book only on a machine that does.
 A quotation in quotation marks or in a block quote is not compared, because quoting with a citation is how a book uses the exact words of another author.
+
+## `data_notes.py` — the notes of the data
+
+A chapter reads its data from `data/<nn>/`, and stage 06 copies that folder into the public site.
+The gate requires a `README.md` in each such folder (D1) and requires the README to name every other file of the folder by its path (D2).
+It checks that the notes exist, never that they are right, so a reviewer still reads them beside the data.
 
 ## `risk_gate.py`, `repo_hygiene.py` — the repository guards
 

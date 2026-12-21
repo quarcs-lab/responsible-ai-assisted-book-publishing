@@ -78,3 +78,8 @@ Template:
   Each chapter file is read from the executed notebook, so it carries the sentences the code printed, numbers included, and leaves the figures to the web page.
   The site gained a For AI link to the hub, and the publish tool copies the hub as it copies the site.
   Verified: pytest reports 787 passed, including a render that finds every section anchor of the index in the rendered chapter pages; the checks runner exits 0.
+- **The sample chapters have their data (#19, D-0010).**
+  The fifteen data files of Chapter 1 and the four that Chapter 5 reads were copied from the macro102 site, byte for byte, at one recorded commit.
+  Each folder keeps the macro102 notes on sources, columns and known quirks as its README, with a note on where the files came from.
+  A new gate refuses a chapter data folder without notes, or a file its notes do not name.
+  Verified: `cmp` found all nineteen files identical to the source; pytest reports 795 passed; the checks runner exits 0.
