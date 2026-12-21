@@ -59,6 +59,7 @@ Warnings and SKIP lines left standing, and why:
 <!-- No gate above catches any of these. -->
 - [ ] The rendered page was read in a browser, not just the render log: figures, sliders, callouts and math.
 - [ ] Two or three numbers on the page were traced back to the code cell that prints them.
+- [ ] Every decimal written inside math in a changed chapter is a parameter value or a cited constant, not a result typed by hand (the numbers gate does not read math).
 - [ ] Every new bibliography identifier was resolved. A correct-looking rendered citation proves nothing.
 - [ ] Every paragraph the three-sentence gate passed was read, because the checker cannot tell support from repetition.
 - [ ] Every gate reporting `SKIP` was understood, because a skipped gate has measured nothing.
