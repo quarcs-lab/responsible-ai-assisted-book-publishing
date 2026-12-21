@@ -16,6 +16,8 @@ stage 02 fills from book.yml:
 
     {{< book data_url >}}    https://raw.githubusercontent.com/<site repo>/<branch>/data/<nn>/
     {{< book data_dir >}}    data/<nn>
+    {{< book data_page_url >}}  https://github.com/<site repo>/blob/<branch>/data/<nn>/, where
+                             a reader sees a data file or the data notes on GitHub
     {{< book colab_url >}}   the address that opens this notebook in Colab
     {{< book site_url >}}    the address of the website
     {{< book chapter >}}     the chapter number (5) or appendix letter (A)
@@ -87,6 +89,7 @@ def tokens(book: B.Book, slug: str) -> dict[str, str]:
     return {
         "data_url": f"{raw}data/{nn(slug)}/",
         "data_dir": f"data/{nn(slug)}",
+        "data_page_url": f"https://github.com/{site.repo}/blob/{site.branch}/data/{nn(slug)}/",
         "colab_url": (f"https://colab.research.google.com/github/{site.repo}/blob/"
                       f"{site.branch}/notebooks/{slug}.ipynb"),
         "site_url": site.url,
