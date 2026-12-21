@@ -1,10 +1,12 @@
 # 1. Introduction to Macroeconomics
 
-<!-- BEGIN slides (managed by /write-slides) -->
-<a class="chapter-mindmap" href="https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/images/mindmaps/ch01-introduction-to-macroeconomics-v2.png"><img src="https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/images/mindmaps/ch01-introduction-to-macroeconomics-v2.webp" alt="Mind map of Chapter 1: Introduction to Macroeconomics" width="100%"></a>
-<!-- END slides -->
+[![Open in Colab](https://img.shields.io/badge/Open-Notebook_in_Colab-2980b9?logo=googlecolab&logoColor=white)]({{< book colab_url >}})
 
-[![Open AI Notebook](https://img.shields.io/badge/Open-AI_Notebook-2980b9?logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/quarcs-lab/macro102-site/blob/main/notebooks/ch01-introduction-to-macroeconomics.ipynb) [![Open Lecture Slides](https://img.shields.io/badge/Open-Lecture_Slides-8e44ad?logo=revealdotjs&logoColor=white)](https://quarcs-lab.github.io/macro102-site/slides/ch01/) [![Open Interactive Slides](https://img.shields.io/badge/Open-Interactive_Slides-d6336c?logoColor=white)](https://audience.ahaslides.com/zvki09x2eu) [![Open Data Apps](https://img.shields.io/badge/Open-Data_Apps-16a085?logo=plotly&logoColor=white)](https://quarcs-lab.github.io/macro102-site/apps/ch01-data-apps.html) [![Open Model Apps](https://img.shields.io/badge/Open-Model_Apps-e67e22?logo=plotly&logoColor=white)](https://quarcs-lab.github.io/macro102-site/apps/ch01-model-apps.html) [![Open Quiz](https://img.shields.io/badge/Open-Quiz-c9a227?logoColor=white)](https://quarcs-lab.github.io/macro102-site/quizzes/ch01.html) [![Open GMD Snapshots](https://img.shields.io/badge/Open-GMD_Snapshots-7a4e9c?logo=plotly&logoColor=white)](https://quarcs-lab.github.io/macro102-site/apps/gmd-snapshots.html)
+::: {.callout-note title="About this chapter"}
+This chapter is adapted from Chapter 1 of [*Data Science and Macroeconomic Models*](https://quarcs-lab.github.io/macro102-hub/index.html), by Carlos Mendez, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+It is one of the two sample chapters of the Sample Book, rewritten so that every check of the template passes.
+A chapter or an appendix that this sample does not include is named as part of the original book, with a link to it.
+:::
 
 <!-- cell -->
 
@@ -120,9 +122,9 @@ It is negative when the economy makes less than it could.
 **Islandia in numbers.** In a bad year when Islandia produces 95.3 percent of its potential output, its gap is $100\times(0.953-1) = -4.7$ percent.
 :::
 
-Multiplying out gives the gap in dollars, $Y_t - Y^{pot}_t = (\text{gap}_t/100)\times Y^{pot}_t$. The same formula works per person: dividing both outputs by the population leaves the ratio $Y_t/Y^{pot}_t$ unchanged, so the gap in percent is the same, and the gap in dollars per person is $(\text{gap}_t/100)\times Y^{pot}_t/Pop_t$. For small gaps, $\ln(1+x) \approx x$ ([Appendix C.6](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.6-approximations)) gives the log form $\text{gap}_t \approx 100\,(\ln Y_t - \ln Y^{pot}_t)$. The short-run chapters measure fluctuations in this way.
+Multiplying out gives the gap in dollars, $Y_t - Y^{pot}_t = (\text{gap}_t/100)\times Y^{pot}_t$. The same formula works per person: dividing both outputs by the population leaves the ratio $Y_t/Y^{pot}_t$ unchanged, so the gap in percent is the same, and the gap in dollars per person is $(\text{gap}_t/100)\times Y^{pot}_t/Pop_t$. For small gaps, $\ln(1+x) \approx x$ ([Appendix C.6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.6-approximations)) gives the log form $\text{gap}_t \approx 100\,(\ln Y_t - \ln Y^{pot}_t)$. The short-run chapters of the original book measure fluctuations in this way.
 
-**Step 4: why divide by GDP.** The growth rate of a ratio is the growth rate of its numerator minus that of its denominator ([Appendix C.5](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.5-growth-rates-and-the-growth-rules)). For a deficit $D$,
+**Step 4: why divide by GDP.** The growth rate of a ratio is the growth rate of its numerator minus that of its denominator ([Appendix C.5 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.5-growth-rates-and-the-growth-rules)). For a deficit $D$,
 
 $$g_{D/Y} \approx g_D - g_Y.$$
 
@@ -141,7 +143,7 @@ Dividing by the right total turns raw counts into rates that we can compare acro
 | $+1$ point in the unemployment rate $u$ | $-p \approx -0.63$ points | a point of $u$ is a point of the labor force, not of all adults |
 | $+1$ point in the participation rate $p$ | $+(1-u) \approx +0.97$ points | most new participants find a job |
 
-In logs, $\ln e = \ln p + \ln(1-u)$ ([Appendix C.4](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)), so the percentage change of $e$ splits exactly into a participation part and an unemployment part. By April 2020 participation had dropped to about 60.1 percent and unemployment had jumped to about 14.8 percent. Check 5 in [Model in code](#model-in-code) shows that roughly 70 percent of the fall in $e$ came from higher unemployment and 30 percent from people leaving the labor force.
+In logs, $\ln e = \ln p + \ln(1-u)$ ([Appendix C.4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)), so the percentage change of $e$ splits exactly into a participation part and an unemployment part. By April 2020 participation had dropped to about 60.1 percent and unemployment had jumped to about 14.8 percent. Check 5 in [Model in code](#model-in-code) shows that roughly 70 percent of the fall in $e$ came from higher unemployment and 30 percent from people leaving the labor force.
 
 **The output gap** is negative in a recession and positive in a boom. Its log form is accurate only for small gaps: for a gap as deep as the Great Depression's, the two versions differ by about 2 points (Check 6 in the code).
 
@@ -186,7 +188,7 @@ The exponent simply counts the years, so after $t$ years we reach the box below.
 ::: {.callout-important .mo-key title="Key result: compound growth"}
 $$y_t = y_0\,(1+g)^t \tag{3}$$
 
-This is **compound growth** ([Appendix C.3](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.3-exponents-and-exponential-growth)): each year's growth applies to a level that already includes the growth of all the years before.
+This is **compound growth** ([Appendix C.3 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.3-exponents-and-exponential-growth)): each year's growth applies to a level that already includes the growth of all the years before.
 
 **Islandia in numbers.** If Islandia's income per person grows 2 percent a year, after 100 years it is $(1.02)^{100} \approx 7.2$ times its starting level.
 :::
@@ -201,11 +203,11 @@ $$\frac{y_T}{y_0} = (1+g)^T \quad\Longrightarrow\quad \left(\frac{y_T}{y_0}\righ
 
 Fig. 7 applies this formula to U.S. GDP per person from 1870 to 2025, with $T = 155$: the answer is about 1.9 percent a year. Read backwards, the same formula tells us the growth rate a target needs: a tenfold rise in a century needs $g = 10^{1/100} - 1 \approx 2.3$ percent a year.
 
-**Step 3: logs and the ratio scale.** Take the natural log of equation (3), using $\ln(ab) = \ln a + \ln b$ and $\ln(x^t) = t\ln x$ ([Appendix C.4](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)):
+**Step 3: logs and the ratio scale.** Take the natural log of equation (3), using $\ln(ab) = \ln a + \ln b$ and $\ln(x^t) = t\ln x$ ([Appendix C.4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)):
 
 $$\ln y_t = \ln y_0 + t\,\ln(1+g).$$
 
-The log of $y$ is a straight line in time, with slope $\ln(1+g)$. A **ratio scale** draws exactly this, so a series that grows at a constant rate is a straight line in Figs. 1 and 7, and a steeper line means faster growth. Every doubling covers the same vertical distance, because $\ln(2y) - \ln y = \ln 2$ whatever the level of $y$. For small $g$, $\ln(1+g) \approx g$ ([Appendix C.6](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.6-approximations)), which gives a second way to compute an average growth rate: $g \approx (\ln y_T - \ln y_0)/T$.
+The log of $y$ is a straight line in time, with slope $\ln(1+g)$. A **ratio scale** draws exactly this, so a series that grows at a constant rate is a straight line in Figs. 1 and 7, and a steeper line means faster growth. Every doubling covers the same vertical distance, because $\ln(2y) - \ln y = \ln 2$ whatever the level of $y$. For small $g$, $\ln(1+g) \approx g$ ([Appendix C.6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.6-approximations)), which gives a second way to compute an average growth rate: $g \approx (\ln y_T - \ln y_0)/T$.
 
 **Step 4: the rule of 70.** How many years does it take for $y$ to double? Put $y_T/y_0 = 2$ into equation (3) and take logs: $T\ln(1+g) = \ln 2$, so $T = \ln 2/\ln(1+g)$. Now use $\ln 2 \approx 0.693$ and $\ln(1+g) \approx g$, which gives $T \approx 0.70/g$. At 1.9 percent a year, U.S. income per person doubles about every $70/1.9 \approx 37$ years, a little over four doublings between 1870 and 2025.
 
@@ -340,7 +342,7 @@ Equation (6) gives $w^* = (63 - 30)/3 = 11$, and equation (7) gives $L^* = (2\ti
 
 #### What the model predicts
 
-The fourth step of the method is to run experiments: change one input and compare the new outcomes with the old ones. Equations (6) and (7) are straight lines in $\bar{f}$ and $\bar{\ell}$, so their coefficients are the effects. For $\bar{a}$ we differentiate ([Appendix C.7](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.7-derivatives-and-marginal-thinking)): $w^* = (\bar{f}-\bar{\ell})(1+\bar{a})^{-1}$ gives $dw^*/d\bar{a} = -(\bar{f}-\bar{\ell})/(1+\bar{a})^2 = -w^*/(1+\bar{a})$, and $L^* = \bar{f} - w^*$ moves by the same amount in the opposite direction.
+The fourth step of the method is to run experiments: change one input and compare the new outcomes with the old ones. Equations (6) and (7) are straight lines in $\bar{f}$ and $\bar{\ell}$, so their coefficients are the effects. For $\bar{a}$ we differentiate ([Appendix C.7 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.7-derivatives-and-marginal-thinking)): $w^* = (\bar{f}-\bar{\ell})(1+\bar{a})^{-1}$ gives $dw^*/d\bar{a} = -(\bar{f}-\bar{\ell})/(1+\bar{a})^2 = -w^*/(1+\bar{a})$, and $L^* = \bar{f} - w^*$ moves by the same amount in the opposite direction.
 
 | A rise of 1 in ... | changes $w^*$ by | changes $L^*$ by | at the baseline | Which curve moves |
 |---|---|---|---|---|
@@ -457,7 +459,7 @@ the notebook without reading them; open the box if you are curious.
 
 <!-- cell -->
 
-::: {.callout-note .mic-fold collapse="true" title="Show the setup code"}
+::: {.callout-note .book-fold collapse="true" title="Show the setup code"}
 
 The first cell loads the libraries and sets the look of the charts. Its comments explain each step.
 
@@ -494,8 +496,18 @@ try:
 except ImportError:
     pass                                        # not running in Colab: nothing to do
 
-# Step 4: the data files of this chapter live in the book's GitHub repository
-DATA_URL = "https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/data/ch01/"
+# Step 4: where the data files of this chapter are. A copy of the book keeps them
+# in its data folder; in Colab they are read from the book's GitHub repository.
+from pathlib import Path
+
+DATA_DIR = Path("{{< book data_dir >}}")
+DATA_URL = "{{< book data_url >}}"
+
+
+def data(name):
+    """The address of a data file of this chapter: the local copy if there is one, else GitHub."""
+    local = DATA_DIR / name
+    return local if local.exists() else DATA_URL + name
 ```
 
 The website cannot run Python, so each interactive figure also gets a version with precomputed sliders or
@@ -953,7 +965,7 @@ Great Depression's 17 percent, and by more than 2 for the wartime boom of 1944.
 
 The first big fact of macroeconomics is how unequal incomes are, both across countries and across time. We compare GDP per person for six economies and for many more.
 
-**Explore the long record.** Open the [GMD Snapshots](https://quarcs-lab.github.io/macro102-site/apps/gmd-snapshots.html#c=GBR,USA,JPN,CHN&y=1800-2031&p=gdppc) to follow real GDP per capita in the United Kingdom, the United States, Japan and China since 1800, or any other country.
+**Explore the long record.** Open [GMD Snapshots](https://quarcs-lab.github.io/macro102-site/apps/gmd-snapshots.html#c=GBR,USA,JPN,CHN&y=1800-2031&p=gdppc), an app of the original book, to follow real GDP per capita in the United Kingdom, the United States, Japan and China since 1800, or any other country.
 
 <!-- cell -->
 
@@ -963,14 +975,14 @@ The first big fact of macroeconomics is how unequal incomes are, both across cou
 and over time.
 
 The data come from the Maddison Project, which estimates GDP per person for every country over
-long periods. GDP (gross domestic product) is the overall income of a country; Chapter 2 explains
+long periods. GDP (gross domestic product) is the overall income of a country; [Chapter 2 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch02-measuring-the-macroeconomy.html) explains
 how it is measured. All values are in 2022 dollars, so they can be compared across years.
 
 ```{python}
 # Load the data of Fig. 1. `pd.read_csv` reads a data file into a DataFrame, a
-# table with named columns; `DATA_URL + "fig1-1.csv"` glues the folder address and
-# the file name together. `.head()` shows the first five rows.
-six = pd.read_csv(DATA_URL + "fig1-1.csv")
+# table with named columns; `data("fig1-1.csv")` gives the address of the file,
+# found by the setup cell. `.head()` shows the first five rows.
+six = pd.read_csv(data("fig1-1.csv"))
 six.head()
 ```
 
@@ -1008,8 +1020,8 @@ G7, the G20 and the OECD. Every data figure of this notebook uses it.
 
 ```{python}
 # Load every country of the Maddison Project, and the table of country groups
-world = pd.read_csv(DATA_URL + "maddison_world.csv")
-countries = pd.read_csv(DATA_URL + "countries.csv")
+world = pd.read_csv(data("maddison_world.csv"))
+countries = pd.read_csv(data("countries.csv"))
 # how many countries, which years, how many rows
 print(
     f"{world.country.nunique()} countries, {world.year.min()}-{world.year.max()}, "
@@ -1064,7 +1076,7 @@ for i, name in enumerate(countries.country):
 
 The textbook draws this figure on a **ratio scale**: each step up the vertical axis doubles the
 value (1,000, 2,000, 4,000, ...). Equal distances then mean equal *percentage* changes, so a
-country growing at a steady rate draws a straight line (the log form of equation 3). Chapter 3 explains ratio scales in detail.
+country growing at a steady rate draws a straight line (the log form of equation 3). [Chapter 3 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch03-an-overview-of-long-run-economic-growth.html) explains ratio scales in detail.
 
 The function `gdp_per_person` draws the chosen countries at the benchmark years, on a ratio or a linear
 scale. It is only drawing code, so it is folded: open it to see how it works.
@@ -1202,8 +1214,8 @@ add_bolivia(fig, on_benchmarks, "gdppc", fmt=",.0f", markers=True)
 **Sources.** Data: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)), converted from 2011 to 2022 dollars with the
 [U.S. Bureau of Economic Analysis GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA), via FRED.
 Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/fig1-1.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/fig1-1.csv), [`data/ch01/maddison_world.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/maddison_world.csv) and [`data/ch01/countries.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/countries.csv)
-(see the [data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/README.md)).
+Prepared files: [`data/ch01/fig1-1.csv`]({{< book data_page_url >}}fig1-1.csv), [`data/ch01/maddison_world.csv`]({{< book data_page_url >}}maddison_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
+(see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the same Maddison Project data, in `maddison_world.csv`.
 Chart: inspired by Fig. 1.1 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
@@ -1238,7 +1250,7 @@ countries and for Ethiopia, so we can check both numbers.
 # Step 1: every year of the six countries and Ethiopia, as a wide table.
 # `.pivot(index="year", columns="iso3", values="gdppc")` turns a long table back
 # into a wide one, with the years as row labels and one column per country code
-annual = pd.read_csv(DATA_URL + "maddison_annual.csv")
+annual = pd.read_csv(data("maddison_annual.csv"))
 wide = annual.pivot(index="year", columns="iso3", values="gdppc")
 us = wide["USA"]
 # Step 2: the U.S. against a century ago. `us[us < x]` keeps only the years in
@@ -1295,8 +1307,8 @@ start (peak) and end (trough) month of every U.S. recession since 1960, as dated
 # Load the monthly ratio and the recession dates. `parse_dates=["date"]` turns
 # text such as "2020-04-01" into real dates, so that Plotly and pandas can work
 # with them. `.tail()` shows the last five rows.
-emp = pd.read_csv(DATA_URL + "fig1-2.csv", parse_dates=["date"])
-recessions = pd.read_csv(DATA_URL + "recessions.csv", parse_dates=["peak", "trough"])
+emp = pd.read_csv(data("fig1-2.csv"), parse_dates=["date"])
+recessions = pd.read_csv(data("recessions.csv"), parse_dates=["peak", "trough"])
 emp.tail()
 ```
 
@@ -1348,7 +1360,7 @@ fig.update_yaxes(range=[50, 66], tickvals=[52, 54, 56, 58, 60, 62, 64, 66])
 fig.update_xaxes(rangeslider_visible=True)
 # Step 4: Bolivia's yearly ratio (ILO estimate, ages 15+), in the legend only. It
 # lies above this axis, so it gets a hidden second axis with its own scale
-bolivia = pd.read_csv(DATA_URL + "bolivia.csv")
+bolivia = pd.read_csv(data("bolivia.csv"))
 bolivia_emp = bolivia[bolivia.series == "emp_pop"]
 fig.add_trace(
     go.Scatter(
@@ -1377,9 +1389,9 @@ fig.show()
 
 **Sources.** Data: [U.S. Bureau of Labor Statistics, Current Population Survey, Employment-Population Ratio (`EMRATIO`)](https://fred.stlouisfed.org/series/EMRATIO), via FRED;
 recession dates: [NBER business cycle dates](https://www.nber.org/research/business-cycle-dating), as in [the NBER-based recession indicator (`USREC`)](https://fred.stlouisfed.org/series/USREC), via FRED.
-Prepared files: [`data/ch01/fig1-2.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/fig1-2.csv) and [`data/ch01/recessions.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/recessions.csv)
-(see the [data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/README.md)).
-Bolivia (in the legend, on its own scale): [International Labour Organization modelled estimates, Employment to population ratio, 15+ (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS), yearly, via the World Bank; file [`data/ch01/bolivia.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/bolivia.csv).
+Prepared files: [`data/ch01/fig1-2.csv`]({{< book data_page_url >}}fig1-2.csv) and [`data/ch01/recessions.csv`]({{< book data_page_url >}}recessions.csv)
+(see the [data notes]({{< book data_page_url >}}README.md)).
+Bolivia (in the legend, on its own scale): [International Labour Organization modelled estimates, Employment to population ratio, 15+ (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS), yearly, via the World Bank; file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
 Chart: inspired by Fig. 1.2 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
@@ -1435,7 +1447,7 @@ Statistics from age 16. Let us see how much that matters for the United States.
 
 ```{python}
 # Step 1: load the ILO estimates of every country
-employment = pd.read_csv(DATA_URL + "employment_world.csv")
+employment = pd.read_csv(data("employment_world.csv"))
 # Step 2: the U.S. by both sources, once a year. `emp.date.dt.year` takes the year
 # of each date, and `groupby(...).mean()` averages the months of each year
 us_yearly = emp.groupby(emp.date.dt.year).emp_pop_ratio.mean()
@@ -1528,8 +1540,8 @@ add_bolivia(fig, employment, "emp_pop_ratio")
 
 **Sources.** Data: [International Labour Organization modelled estimates, Employment to population ratio, 15+ (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS),
 via the World Bank's World Development Indicators. Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/employment_world.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/employment_world.csv) and [`data/ch01/countries.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/countries.csv)
-(see the [data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/README.md)).
+Prepared files: [`data/ch01/employment_world.csv`]({{< book data_page_url >}}employment_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
+(see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the same ILO series.
 Chart: inspired by Fig. 1.2 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
@@ -1572,7 +1584,7 @@ use this table to average inflation over eras below.
 ```{python}
 # Load Fig. 3's data and give the columns short names;
 # `.rename(columns={old: new})` changes column names
-inflation = pd.read_csv(DATA_URL + "fig1-3.csv")
+inflation = pd.read_csv(data("fig1-3.csv"))
 inflation = inflation.rename(
     columns={
         "inflation_us": "U.S.",
@@ -1591,7 +1603,7 @@ textbook's four economies (copied from `fig1-3.csv`), and every other country fr
 ```{python}
 # Load the inflation rates of every economy. `.value_counts()` counts how often
 # each value appears in a column: here, the numbers from each source
-world_inflation = pd.read_csv(DATA_URL + "inflation_world.csv")
+world_inflation = pd.read_csv(data("inflation_world.csv"))
 print(world_inflation.source.value_counts())
 world_inflation[world_inflation.country == "Argentina"].head(3)
 ```
@@ -1700,8 +1712,8 @@ add_bolivia(fig, world_inflation, "inflation", fmt=",.1f")
 United States: [U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers (`CPIAUCNS`)](https://fred.stlouisfed.org/series/CPIAUCNS), via FRED;
 gaps filled from the [World Bank's Global Inflation Database](https://www.worldbank.org/en/research/brief/inflation-database)
 (Ha, Kose and Ohnsorge). Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/fig1-3.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/fig1-3.csv), [`data/ch01/inflation_world.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/inflation_world.csv) and [`data/ch01/countries.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/countries.csv)
-(see the [data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/README.md)).
+Prepared files: [`data/ch01/fig1-3.csv`]({{< book data_page_url >}}fig1-3.csv), [`data/ch01/inflation_world.csv`]({{< book data_page_url >}}inflation_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
+(see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the same [World Bank series (`FP.CPI.TOTL.ZG`)](https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG), from the consumer price index of Bolivia's [National Statistics Institute (INE)](https://www.ine.gob.bo/).
 Chart: inspired by Fig. 1.3 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
@@ -1775,7 +1787,7 @@ from the European Commission's AMECO database; it starts in 1960.
 
 ```{python}
 # Load Fig. 4's data and name the columns after the economies
-unemp = pd.read_csv(DATA_URL + "fig1-4.csv")
+unemp = pd.read_csv(data("fig1-4.csv"))
 unemp = unemp.rename(
     columns={
         "unrate_us": "United States",
@@ -1796,7 +1808,7 @@ and rich countries (from 1960), and ILO estimates from the World Bank for the ot
 
 ```{python}
 # Load the rates of every economy, and count the countries from each source
-world_unemp = pd.read_csv(DATA_URL + "unemployment_world.csv")
+world_unemp = pd.read_csv(data("unemployment_world.csv"))
 world_unemp.groupby("source").country.nunique()
 ```
 
@@ -1920,8 +1932,8 @@ Japan: [OECD, Infra-annual labour statistics, unemployment rate (`LRHUTTTTJPA156
 Europe (the euro area of 12) and 40 other countries: [European Commission, AMECO database, unemployment rate (`ZUTN`)](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en);
 other OECD and G20 members: [International Labour Organization modelled estimates, Unemployment, total (`SL.UEM.TOTL.ZS`)](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS),
 via the World Bank's World Development Indicators. Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/fig1-4.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/fig1-4.csv), [`data/ch01/unemployment_world.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/unemployment_world.csv) and [`data/ch01/countries.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/countries.csv)
-(see the [data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/README.md)).
+Prepared files: [`data/ch01/fig1-4.csv`]({{< book data_page_url >}}fig1-4.csv), [`data/ch01/unemployment_world.csv`]({{< book data_page_url >}}unemployment_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
+(see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): [International Labour Organization modelled estimates, Unemployment, total (`SL.UEM.TOTL.ZS`)](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS), via the World Bank, from 1991.
 Chart: inspired by Fig. 1.4 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
@@ -1993,7 +2005,7 @@ so that years with very different GDP can be compared. A *negative* deficit is a
 
 ```{python}
 # Load Fig. 5's data and give the two columns short names
-deficits = pd.read_csv(DATA_URL + "fig1-5.csv")
+deficits = pd.read_csv(data("fig1-5.csv"))
 deficits = deficits.rename(
     columns={
         "budget_deficit_pct_gdp": "Budget deficit",
@@ -2012,7 +2024,7 @@ cities borrow too. Keep this difference in mind when you compare countries.
 
 ```{python}
 # Load the two deficits of every country, and look at Germany's last rows
-world_deficits = pd.read_csv(DATA_URL + "deficits_world.csv")
+world_deficits = pd.read_csv(data("deficits_world.csv"))
 world_deficits[world_deficits.country == "Germany"].tail(3)
 ```
 
@@ -2099,8 +2111,8 @@ fig
 **Sources.** Data: U.S. Bureau of Economic Analysis, national accounts, via FRED: [federal government net saving (`FGDEF`)](https://fred.stlouisfed.org/series/FGDEF), [net exports (`NETEXP`)](https://fred.stlouisfed.org/series/NETEXP) and [GDP (`GDP`)](https://fred.stlouisfed.org/series/GDP);
 other countries: [IMF, World Economic Outlook, general government net lending/borrowing (`GGXCNL_NGDP`)](https://www.imf.org/external/datamapper/GGXCNL_NGDP) and
 [World Bank, World Development Indicators, External balance on goods and services (`NE.RSB.GNFS.ZS`)](https://data.worldbank.org/indicator/NE.RSB.GNFS.ZS). Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/fig1-5.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/fig1-5.csv), [`data/ch01/deficits_world.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/deficits_world.csv) and [`data/ch01/countries.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/countries.csv)
-(see the [data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/README.md)).
+Prepared files: [`data/ch01/fig1-5.csv`]({{< book data_page_url >}}fig1-5.csv), [`data/ch01/deficits_world.csv`]({{< book data_page_url >}}deficits_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
+(see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (last in the menu): the same IMF and World Bank series (general government budget).
 Chart: inspired by Fig. 1.5 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
@@ -2386,7 +2398,7 @@ employed. From 1949 on, potential output comes from the Congressional Budget Off
 
 ```{python}
 # Load Fig. 7's data: actual and potential GDP per person, year by year
-usgdp = pd.read_csv(DATA_URL + "fig1-7.csv")
+usgdp = pd.read_csv(data("fig1-7.csv"))
 usgdp.head()
 ```
 
@@ -2536,8 +2548,8 @@ fig
 and [GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED;
 before 1929 and for other countries: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2))
 (the textbook uses the Barro-Ursúa data before 1929).
-Prepared files: [`data/ch01/fig1-7.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/fig1-7.csv) and [`data/ch01/maddison_world.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/maddison_world.csv)
-(see the [data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/README.md)).
+Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv) and [`data/ch01/maddison_world.csv`]({{< book data_page_url >}}maddison_world.csv)
+(see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (last in the menu): the same Maddison Project data.
 Chart: inspired by Fig. 1.7 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
@@ -2678,8 +2690,8 @@ interact(
 ```{python}
 #| kind: website
 # @title Website version: Fig. 7's output gap with a precomputed slider for the year
-# Step 1: Bolivia's output gap, estimated by the book (an HP trend; see bolivia.csv)
-bolivia = pd.read_csv(DATA_URL + "bolivia.csv")
+# Step 1: Bolivia's output gap, estimated by the original book (an HP trend; see bolivia.csv)
+bolivia = pd.read_csv(data("bolivia.csv"))
 bolivia_gap = bolivia[bolivia.series == "output_gap"]
 
 
@@ -2690,7 +2702,7 @@ def gap_with_bolivia(year):
         go.Scatter(
             x=bolivia_gap.date,
             y=bolivia_gap.value,
-            name="Bolivia (estimated by the book)",
+            name="Bolivia (estimated by the original book)",
             mode="lines",
             line=dict(color=COLORS["Bolivia"], width=2),
         )
@@ -2718,9 +2730,9 @@ fig.update_layout(
 **Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA) and [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA);
 [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED, from 1949 (before 1949 a smooth
 statistical trend); before 1929: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)).
-Prepared files: [`data/ch01/fig1-7.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/fig1-7.csv)
-(see the [data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/README.md)).
-Bolivia (in the legend): the output gap estimated by the book, from a Hodrick-Prescott trend (λ = 100) of [World Bank real GDP (`NY.GDP.MKTP.KN`)](https://data.worldbank.org/indicator/NY.GDP.MKTP.KN) extended with the [IMF World Economic Outlook](https://www.imf.org/en/Publications/WEO) projections (see the [Bolivia data notes](https://github.com/quarcs-lab/macro102-site/blob/main/data/bolivia/README.md)); file [`data/ch01/bolivia.csv`](https://github.com/quarcs-lab/macro102-site/blob/main/data/ch01/bolivia.csv).
+Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv)
+(see the [data notes]({{< book data_page_url >}}README.md)).
+Bolivia (in the legend): the output gap estimated by the original book, from a Hodrick-Prescott trend (λ = 100) of [World Bank real GDP (`NY.GDP.MKTP.KN`)](https://data.worldbank.org/indicator/NY.GDP.MKTP.KN) extended with the [IMF World Economic Outlook](https://www.imf.org/en/Publications/WEO) projections (see the [Bolivia data notes of the original book](https://github.com/quarcs-lab/macro102-site/blob/a67bb8232689308d63d492901128810b3495f85c/data/bolivia/README.md)); file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
 Chart: inspired by Fig. 1.7 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
@@ -3229,7 +3241,7 @@ percent cuts the speed of catch-up from 3.5 to 1.8 points a year, and so almost 
 would need 5.6 percent a year in every year until 2050. That is faster than the 5.0 percent of 2025 and far above
 the projected 3.3 percent. A constant rate is optimistic because catch-up growth tends to slow down as a country
 gets richer: it can no longer grow fast just by building machines from a low base and copying technologies that
-already exist. Chapters 5 and 6 explain why.
+already exist. Chapter 5 and [Chapter 6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) explain why.
 
 ```python
 ratio = 75459 / 24821
@@ -3274,8 +3286,8 @@ then use `.sort_values(..., ascending=False)`. To find the rank of 2022, count t
 Merge the two files on the year (1960–2025), add the two U.S. columns, and sort.
 
 ```python
-prices = pd.read_csv(DATA_URL + "fig1-3.csv")
-jobs = pd.read_csv(DATA_URL + "fig1-4.csv")
+prices = pd.read_csv(data("fig1-3.csv"))
+jobs = pd.read_csv(data("fig1-4.csv"))
 misery = prices.merge(jobs, on="year")
 misery["misery"] = misery.inflation_us + misery.unrate_us
 ranked = misery.sort_values("misery", ascending=False)
@@ -3327,7 +3339,7 @@ drops the countries that miss one of the years. The period is 72 years long.
 Take each country's 1950 and 2022 values, apply equation (4) with $T = 72$, and sort.
 
 ```python
-maddison = pd.read_csv(DATA_URL + "maddison_world.csv")
+maddison = pd.read_csv(data("maddison_world.csv"))
 start = maddison[maddison.year == 1950].set_index("country").gdppc
 end = maddison[maddison.year == 2022].set_index("country").gdppc
 growth = 100 * ((end / start) ** (1 / 72) - 1)               # equation (4), in percent a year
@@ -3386,7 +3398,7 @@ The merged table covers 1955–2025, the years of the unemployment file. The fit
 rate, and the "miss" is the actual rate minus the prediction.
 
 ```python
-okun = pd.read_csv(DATA_URL + "fig1-7.csv").merge(pd.read_csv(DATA_URL + "fig1-4.csv"), on="year")
+okun = pd.read_csv(data("fig1-7.csv")).merge(pd.read_csv(data("fig1-4.csv")), on="year")
 okun["gap"] = 100 * (okun.gdppc_actual / okun.gdppc_potential - 1)        # equation (2)
 print(f"{len(okun)} years, {okun.year.min()}-{okun.year.max()}")
 print(f"Correlation: {okun.gap.corr(okun.unrate_us):.2f}")
@@ -3403,7 +3415,7 @@ $u = 5.71 - 0.64 \times \text{gap}$. The slope $\beta = -0.64$ says that each po
 about 0.64 points more unemployment. The intercept $\alpha = 5.71$ is the unemployment rate the line predicts when output
 equals potential, a rough estimate of the rate that does not come from the business cycle. This relation is known as
 *Okun's law*. [Ball, Leigh and Loungani (2013)](https://www.nber.org/papers/w18668) test it on U.S. data since 1948 and on
-twenty advanced economies, and find a strong and stable relationship in most countries. Chapter 9 returns to it.
+twenty advanced economies, and find a strong and stable relationship in most countries. [Chapter 9 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch09-an-introduction-to-the-short-run.html) returns to it.
 
 (c) Furthest above the line: 2010 (unemployment 9.61 percent, 1.76 points above the line) and 1966 (1.47 above). Furthest
 below: 2017 (1.75 below) and 2018 (1.65 below). In 2010 the gap was closing, but unemployment had not yet come down: a
