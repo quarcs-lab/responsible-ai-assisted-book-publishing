@@ -110,7 +110,7 @@ Islandia starts with a given stock of tools, $\bar{K}_0$.
 Total output and output per person therefore move in step.
 (We relax this in the second block.)
 
-**5. Investment.** Islanders always invest the same share $\bar{s}$ of output, a number between 0 and 1.
+**5. Investment.** Islanders always invest the same share $\bar{s}$ of output, with $0 < \bar{s} < 1$.
 They eat the rest:
 
 $$I_t = \bar{s}Y_t, \qquad\text{so that}\qquad C_t = (1-\bar{s})Y_t.$$
@@ -138,12 +138,12 @@ The rest of the model follows from that race.
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia invests 40 percent of its output.
+**1.** Islandia invests the share $\bar{s} = 0.4$ of its output.
 What share does it consume, and which two rules give you the answer?
 
 <details><summary>Answer</summary>
 
-It consumes 60 percent.
+It consumes the share $1 - 0.4 = 0.6$.
 Rule 5 says $I_t = 0.4\,Y_t$, and rule 2 says that what is not invested is consumed, so $C_t = (1-0.4)Y_t = 0.6\,Y_t$.
 
 </details>
@@ -248,7 +248,7 @@ Since $k/y = (K/L)/(Y/L) = K/Y$,
 $$\frac{K^*}{Y^*} = \frac{k^*}{y^*} = \frac{\bar{s}}{\bar{d}}. \tag{5}$$
 
 Productivity drops out of this ratio completely.
-Islandia, with $\bar{s} = 0.4$ and $\bar{d} = 0.1$, holds tools worth 4 years of output.
+Islandia, with $\bar{s} = 0.4$ and $\bar{d} = 0.1$, holds tools worth $0.4/0.1 = 4$ years of output.
 Fig. 3 puts this prediction to the test with data.
 
 **Step 5: how fast the economy grows on the way.** Divide equation (2) by $k_t$ to get the growth rate of capital per person, then use the production function:
@@ -266,7 +266,7 @@ Output per person grows about a third as fast as capital per person, $g_{y,t} \a
 The farther Islandia is below its steady state, in percentage terms, the faster it grows.
 Above the steady state, it shrinks.
 With $\bar{d} = 0.1$, an Islandia with half its steady-state tools adds $0.1\times(2^{2/3}-1) \approx 5.9\%$ to its capital per person in a year.
-At 95 percent of the steady state, the rate falls to about $0.35\%$.
+At $k_t = 0.95\,k^*$, the rate falls to $0.1\times(0.95^{-2/3}-1) \approx 0.35\%$.
 Equation (6) is the algebra behind this **principle of transition dynamics**.
 :::
 
@@ -293,7 +293,7 @@ Diminishing returns make investment fall behind depreciation, so capital per per
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia doubles its investment rate from 0.4 to 0.8, with $\bar{d} = 0.1$ and $\bar{A} = 1$.
+**1.** Islandia doubles its investment rate from $\bar{s} = 0.4$ to $\bar{s}' = 0.8$, with $\bar{d} = 0.1$ and $\bar{A} = 1$.
 What are the new $k^*$ and $y^*$?
 By what percentage does output per person rise?
 
@@ -301,7 +301,7 @@ By what percentage does output per person rise?
 
 Now $\bar{s}\bar{A}/\bar{d} = 8$.
 Equation (3) gives $k^* = 8^{3/2} \approx 22.6$, and equation (4) gives $y^* = 8^{1/2} \approx 2.83$.
-Output per person rises from 2 to 2.83, by about 41 percent.
+Output per person rises from $4^{1/2} = 2$ to $2.83$, by about $2.83/2 - 1 \approx 41\%$.
 Doubling the investment rate is far from doubling income.
 
 </details>
@@ -327,7 +327,7 @@ Take logs of equations (3) and (4) ([Appendix C.4 of the original book](https://
 $$\ln k^* = \tfrac{3}{2}\ln\bar{s} + \tfrac{3}{2}\ln\bar{A} - \tfrac{3}{2}\ln\bar{d}, \qquad
 \ln y^* = \tfrac{1}{2}\ln\bar{s} + \tfrac{3}{2}\ln\bar{A} - \tfrac{1}{2}\ln\bar{d}.$$
 
-Each coefficient is an **elasticity**: the percentage change in $k^*$ or $y^*$ when that parameter rises by 1 percent.
+Each coefficient is an **elasticity**: the percentage change in $k^*$ or $y^*$ when that parameter rises by one percent.
 
 | A 1% rise in ... | changes $k^*$ by | changes $y^*$ by | Which curve of the Solow diagram moves |
 |---|---|---|---|
@@ -341,11 +341,11 @@ For large changes, use the ratios directly.
 Doubling $\bar{s}$ multiplies $y^*$ by $2^{1/2} \approx 1.41$, while doubling $\bar{A}$ multiplies it by $2^{3/2} \approx 2.83$.
 A larger labor force raises total capital $K^* = \bar{L}k^*$ and total output $Y^* = \bar{L}y^*$ one for one, but leaves the per-person values unchanged.
 
-**Why productivity matters more than investment.** In the production model of [Chapter 4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch04-a-model-of-production.html), capital per person was fixed at $\bar{k}$, and output per person was $y^* = \bar{A}\bar{k}^{1/3}$: the exponent on $\bar{A}$ was 1.
+**Why productivity matters more than investment.** In the production model of [Chapter 4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch04-a-model-of-production.html), capital per person was fixed at $\bar{k}$, and output per person was $y^* = \bar{A}\bar{k}^{1/3}$: the exponent on $\bar{A}$ was $1$.
 In the Solow model it is $3/2$.
 To see where the extra $1/2$ comes from, write $y^* = \bar{A}\times(k^*)^{1/3}$:
 
-- **Direct effect.** Better know-how lets Islanders make more with the same tools (the exponent 1 on $\bar{A}$).
+- **Direct effect.** Better know-how lets Islanders make more with the same tools (the exponent $1$ on $\bar{A}$).
 - **Capital effect.** More output means more investment, so more tools, so more output again.
   This adds another $1/2$, since $(k^*)^{1/3} = (\bar{s}\bar{A}/\bar{d})^{1/2}$.
 
@@ -379,7 +379,7 @@ How many times richer is it in the steady state?
 <details><summary>Answer</summary>
 
 By equation (7), $y^*_1/y^*_2 = 2^{3/2} \approx 2.83$.
-It is almost three times richer: twice from the direct effect, and about 1.41 times more from the extra capital that productivity pays for.
+It is almost three times richer: twice from the direct effect, and about $2^{1/2} \approx 1.41$ times more from the extra capital that productivity pays for.
 
 </details>
 
@@ -441,11 +441,11 @@ Only what is left after both jobs raises capital per person.
 
 - **Still no long-run growth per person.** The economy again converges to constant $k^*$ and $y^*$.
 - **Faster population growth lowers income per person.** In logs, $\ln y^* = \frac{3}{2}\ln\bar{A} + \frac{1}{2}\ln\bar{s} - \frac{1}{2}\ln(\bar{n}+\bar{d})$.
-  A 1% rise in $\bar{n}+\bar{d}$ lowers $y^*$ by 0.5%.
-  Raising $\bar{n}$ from 0.02 to 0.03 raises $\bar{n}+\bar{d}$ from 0.10 to 0.11 and lowers $y^*$ by the factor $(0.10/0.11)^{1/2} \approx 0.95$, about 5 percent.
+  A $1\%$ rise in $\bar{n}+\bar{d}$ lowers $y^*$ by $0.5\%$.
+  Raising $\bar{n}$ from $0.02$ to $0.03$ raises $\bar{n}+\bar{d}$ from $0.10$ to $0.11$ and lowers $y^*$ by the factor $(0.10/0.11)^{1/2} \approx 0.95$, about $5\%$.
 - **Total GDP grows.** $Y_t = y_tL_t$, so $g_Y = g_y + g_L$ by the growth rule for a product.
   In the steady state $g_y = 0$, so total output, total capital and population all grow at the rate $\bar{n}$.
-- **Size does not matter per person.** With constant returns to scale, an economy with 100 times more people and 100 times more tools has the same output per person.
+- **Size does not matter per person.** With constant returns to scale, an economy with a hundred times more people and a hundred times more tools has the same output per person.
   That is why population growth makes Islandia bigger, but not richer per person.
   [Chapter 6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) shows how ideas change this.
 
@@ -461,8 +461,8 @@ And at what rate does Islandia's total GDP grow in the new steady state?
 
 <details><summary>Answer</summary>
 
-Now $\bar{n}+\bar{d} = 0.15$, so by equation (9) $y^* = (0.4/0.15)^{1/2} \approx 1.63$, down from 2: about 18 percent lower.
-In the new steady state output per person is constant, so total GDP grows at the rate of population, 5 percent a year.
+Now $\bar{n}+\bar{d} = 0.15$, so by equation (9) $y^* = (0.4/0.15)^{1/2} \approx 1.63$, down from $2$: about $1 - 1.63/2 \approx 18\%$ lower.
+In the new steady state output per person is constant, so total GDP grows at the rate of population, $\bar{n} = 0.05$, or $5\%$ a year.
 
 </details>
 :::
@@ -737,7 +737,7 @@ def output(k, A=1.0):
 The steady state is where investment just covers depreciation.
 Solving equation (2) for that point gives $k^*$, and putting $k^*$ into the production function gives $y^*$.
 The argument `n` is population growth, which adds to depreciation (equation 9).
-It is 0 unless we pass another value, so the same functions serve the basic model and the model with population growth in Fig. 11.
+It is zero unless we pass another value, so the same functions serve the basic model and the model with population growth in Fig. 11.
 
 ```{python}
 def steady_state_k(s, d, A=1.0, n=0.0):
@@ -801,7 +801,7 @@ print(f"Real interest rate (1/3)(d/s):   r* = {100 * 0.1 / (3 * 0.4):.1f}%")
 ```
 
 **Check 1: Islandia really converges to $k^*$.**
-We start Islandia with very few tools and apply equation (2) for 300 years, one year at a time.
+We start Islandia with very few tools and apply equation (2) for $300$ years, one year at a time.
 Capital should approach the $k^*$ of the formula.
 
 ```{python}
@@ -821,7 +821,7 @@ for year in range(300):
 print(f"Year 300: k = {k:.3f}   (formula: k* = {steady_state_k(s=0.4, d=0.1):.3f})")
 ```
 
-**Check 2: the elasticities.** We raise each parameter by 1 percent and see by what percentage $y^*$ changes.
+**Check 2: the elasticities.** We raise each parameter by one percent and see by what percentage $y^*$ changes.
 The comparative-statics table predicts $+0.5\%$ for $\bar{s}$, $+1.5\%$ for $\bar{A}$ and $-0.5\%$ for $\bar{d}$.
 
 ```{python}
@@ -839,13 +839,13 @@ print(f"1% higher A: y* changes by {100 * change_A:+.3f}%")
 print(f"1% higher d: y* changes by {100 * change_d:+.3f}%")
 ```
 
-The answers are close to 0.5, 1.5 and −0.5 but not exact.
-An elasticity describes very small changes, and 1 percent is small but not zero.
+The answers are close to $+0.5\%$, $+1.5\%$ and $-0.5\%$ but not exact.
+An elasticity describes very small changes, and one percent is small but not zero.
 Check 2 thus confirms the elasticities of the Model overview.
 
 **Check 3: the speed of transition.** Equation (6) says that the growth rate of capital depends only on how far $k_t$ is from $k^*$.
 We compare it with the growth rate computed directly from equation (2).
-The 50 percent row is Islandia right after the storm in *What the model predicts*.
+The row for $k = 0.5\,k^*$ is Islandia right after the storm in *What the model predicts*.
 
 ```{python}
 # Islandia's steady state, the benchmark for "how far from k*"
@@ -861,7 +861,7 @@ for share in (0.5, 0.95, 1.5):
 ```
 
 **Check 4: population growth.** With $\bar{n} = 0.02$ and $\bar{d} = 0.08$, equation (9) gives the same steady state as $\bar{n} = 0$ and $\bar{d} = 0.1$, because only $\bar{n}+\bar{d}$ matters.
-Faster population growth, 3 percent, should lower $y^*$ by about 5 percent.
+Faster population growth, $\bar{n} = 0.03$, should lower $y^*$ by about $1 - (0.10/0.11)^{1/2} \approx 5\%$.
 
 ```{python}
 # y* with 2% and with 3% population growth (equation 9); n + d is 0.10 and then 0.11
