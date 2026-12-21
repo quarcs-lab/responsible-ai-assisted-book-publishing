@@ -56,3 +56,9 @@ Template:
   The owner moved the rule that lets a prose-only chapter edit merge from a phone to its own issue, because it first needs the pipeline to reuse saved outputs.
   Verified: pytest reports 617 passed, and the checks runner exits 0 with six SKIP lines, since this repository has no chapter yet.
   Run on the Macro 102 sources, the gates report what steps 9 and 10 must rewrite, among them 218 typed numbers in Ch 5 and 345 in Ch 1.
+- **A prose fix to a chapter can now merge from a phone (#13, D-0007).**
+  When only the prose of a chapter changed, the pipeline keeps the saved outputs of its notebook instead of executing it again.
+  The notebook then differs from the committed one in its text and one hash, and the risk gate reads both versions to confirm it.
+  Code cells keep their identifiers when a paragraph is added, and a new rule refuses a notebook whose cells differ from what its source builds.
+  Verified: pytest reports 645 passed, and the checks runner exits 0.
+  On a fixture copy, a prose edit kept every output, an added code cell executed the chapter again, and `--fresh` executed both chapters.
