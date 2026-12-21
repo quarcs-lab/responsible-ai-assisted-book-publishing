@@ -12,17 +12,14 @@ A chapter or an appendix that this sample does not include is named as part of t
 
 ## Learning goals
 
-Macroeconomics studies the economy as a whole: income, employment, inflation, unemployment and
-deficits. It works in four steps: document the facts, build a model, compare the model with the
-facts, and use the model for experiments. By the end of this chapter you will be able to:
+Macroeconomics studies the economy as a whole: income, employment, inflation, unemployment and deficits.
+It works in four steps: document the facts, build a model, compare the model with the facts, and use the model for experiments.
+By the end of this chapter you will be able to:
 
 - describe the big facts behind the questions of macroeconomics, using real data for many countries;
-- explain the structure of an economic model: **parameters** and **exogenous variables** go in, and
-  **endogenous variables** come out;
-- derive the equilibrium wage and employment of the supply-and-demand model of the labor market, read the
-  **comparative statics** of each parameter, and derive the unemployment a minimum wage creates;
-- derive the compound-growth formula, the average annual growth rate and the **rule of 70**, and explain why
-  steady growth draws a straight line on a ratio scale;
+- explain the structure of an economic model: **parameters** and **exogenous variables** go in, and **endogenous variables** come out;
+- derive the equilibrium wage and employment of the supply-and-demand model of the labor market, read the **comparative statics** of each parameter, and derive the unemployment a minimum wage creates;
+- derive the compound-growth formula, the average annual growth rate and the **rule of 70**, and explain why steady growth draws a straight line on a ratio scale;
 - derive the link between the employment-population ratio and the unemployment rate, and measure the **output gap**;
 - tell the **long run** (economic growth) from the **short run** (fluctuations around potential output);
 - load data tables with pandas, check them, and draw interactive line charts with Plotly;
@@ -32,24 +29,32 @@ facts, and use the model for experiments. By the end of this chapter you will be
 
 ## Model overview
 
-Meet **Islandia**, a small imaginary island country that we follow through the whole book. Before we can explain anything about Islandia, we must measure it: how fast its prices rise, how many islanders have jobs, how fast its income grows. Then we need a way to explain what we measured: a **model**, a small economy written as a few equations. This section builds both kits step by step, and every later chapter reuses them.
+Meet **Islandia**, a small imaginary island country that we follow through the whole book.
+Before we can explain anything about Islandia, we must measure it: how fast its prices rise, how many islanders have jobs, how fast its income grows.
+Then we need a way to explain what we measured: a **model**, a small economy written as a few equations.
+This section builds both kits step by step, and every later chapter reuses them.
 
 ::: {.callout-note .mo-bigidea title="The big idea"}
-**The question.** How do we turn an economy's raw numbers into facts we can compare, and how does a model explain those facts?
+**The question.** How do we turn the raw numbers of an economy into facts we can compare, and how does a model explain those facts?
 
 **The answer in one sentence.** Rates, ratios and growth rates make the facts comparable across countries and decades, and a **model** turns inputs we choose into the outcomes we want to explain.
 
-**What goes in and what comes out.** The two measurement blocks take data (prices, jobs, output) and give back inflation, the labor-market ratios, the output gap, growth rates and doubling times. The labor-market model takes three parameters and a minimum wage, and gives back the wage, employment and unemployment.
+**What goes in and what comes out.** The two measurement blocks take data (prices, jobs, output) and give back inflation, the labor-market ratios, the output gap, growth rates and doubling times.
+The labor-market model takes three parameters and a minimum wage, and gives back the wage, employment and unemployment.
 
 **Road map.**
 
-1. [Measuring the facts: rates, ratios and the output gap](#measuring-the-facts-rates-ratios-and-the-output-gap): inflation, the [key relations](#deriving-the-key-relations) between the labor-market ratios, and the output gap.
-2. [Growth rates and compound growth](#growth-rates-and-compound-growth): [compound growth](#solving-compound-growth), the average growth rate and the rule of 70.
-3. [How a model works: the labor market](#how-a-model-works-the-labor-market): the [assumptions](#assumptions), [solving the model](#solving-the-model), and [what the model predicts](#what-the-model-predicts-1).
-4. [Extension: a minimum wage](#extension-a-minimum-wage): what happens when a law puts a floor under the wage.
-5. [Model in code](#model-in-code): the key results as Python functions, checked with numbers. Every later section reuses these functions.
+1. [Measuring the facts: rates, ratios and the output gap](#measuring-the-facts-rates-ratios-and-the-output-gap): inflation, the [key relations](#deriving-the-key-relations) between the labor-market ratios, and the output gap. 2.
+   [Growth rates and compound growth](#growth-rates-and-compound-growth): [compound growth](#solving-compound-growth), the average growth rate and the rule of 70. 3.
+   [How a model works: the labor market](#how-a-model-works-the-labor-market): the [assumptions](#assumptions), [solving the model](#solving-the-model), and [what the model predicts](#what-the-model-predicts-1). 4.
+   [Extension: a minimum wage](#extension-a-minimum-wage): what happens when a law puts a floor under the wage. 5.
+   [Model in code](#model-in-code): the key results as Python functions, checked with numbers.
+   Every later section reuses these functions.
 
-**Notation.** A bar over a letter marks a **parameter**: a number the model builder chooses, such as $\bar{a}$ or $\bar{f}$. Letters without a bar are **endogenous variables**: the model determines them (in the measurement blocks, the data record them). A subscript $t$ marks the year, as in $y_t$. In the code we simply write `a`, `l` and `f`.
+**Notation.** A bar over a letter marks a **parameter**: a number the model builder chooses, such as $\bar{a}$ or $\bar{f}$.
+Letters without a bar are **endogenous variables**: the model determines them (in the measurement blocks, the data record them).
+A subscript $t$ marks the year, as in $y_t$.
+In the code we simply write `a`, `l` and `f`.
 
 | Symbol | Meaning | Type |
 |---|---|---|
@@ -71,16 +76,22 @@ Meet **Islandia**, a small imaginary island country that we follow through the w
 
 #### Definitions
 
-Islandia keeps statistics like any real country. Almost every number in this chapter is a rate or a ratio, not a total. Dividing by the right total makes a small country comparable with a large one, and 1960 comparable with 2025.
+Islandia keeps statistics like any real country.
+Almost every number in this chapter is a rate or a ratio, not a total.
+Dividing by the right total makes a small country comparable with a large one, and 1960 comparable with 2025.
 
-- **Inflation.** Let $P_t$ be the price level in year $t$, for example a consumer price index. The inflation rate is the percentage change of prices over one year (Fig. 3):
+- **Inflation.** Let $P_t$ be the price level in year $t$, for example a consumer price index.
+  The inflation rate is the percentage change of prices over one year (Fig. 3):
   $$\pi_t = 100\times\frac{P_t - P_{t-1}}{P_{t-1}}.$$
-- **Jobs.** Each adult is employed ($E$), unemployed ($U$: has no job but is looking for one), or out of the labor force. The **labor force** is $LF = E + U$, and $Pop$ is the adult population. Three ratios describe the labor market:
+- **Jobs.** Each adult is employed ($E$), unemployed ($U$: has no job but is looking for one), or out of the labor force.
+  The **labor force** is $LF = E + U$, and $Pop$ is the adult population.
+  Three ratios describe the labor market:
   $$u = \frac{U}{LF}\ \ \text{(unemployment rate, Fig. 4)}, \qquad e = \frac{E}{Pop}\ \ \text{(employment-population ratio, Fig. 2)}, \qquad p = \frac{LF}{Pop}\ \ \text{(participation rate)}.$$
 - **Deficits.** With $Y$ for GDP, both deficits of Fig. 5 are measured as shares of GDP:
   $$\text{budget deficit} = \frac{\text{government spending} - \text{government revenue}}{Y}, \qquad \text{trade deficit} = \frac{\text{imports} - \text{exports}}{Y}.$$
   A negative deficit is a surplus.
-- **Potential output.** $Y^{pot}_t$ is what the economy would produce if all prices could adjust freely and all workers and machines were fully used. Actual output $Y_t$ moves around it (Fig. 7).
+- **Potential output.** $Y^{pot}_t$ is what the economy would produce if all prices could adjust freely and all workers and machines were fully used.
+  Actual output $Y_t$ moves around it (Fig. 7).
 
 #### Deriving the key relations
 
@@ -88,13 +99,17 @@ Islandia keeps statistics like any real country. Almost every number in this cha
 
 $$P_t = P_{t-1}\left(1 + \frac{\pi_t}{100}\right).$$
 
-Each year multiplies the price level by a factor $1 + \pi_t/100$. Inflation of 3,080 percent, as in Argentina in 1989 (Fig. 3), multiplies prices by $1 + 30.8 = 31.8$ in a single year. For prices to rise a thousandfold within one year we need $1 + \pi/100 = 1000$, that is $\pi = 99{,}900$ percent. Over several years the yearly factors multiply:
+Each year multiplies the price level by a factor $1 + \pi_t/100$.
+Inflation of 3,080 percent, as in Argentina in 1989 (Fig. 3), multiplies prices by $1 + 30.8 = 31.8$ in a single year.
+For prices to rise a thousandfold within one year we need $1 + \pi/100 = 1000$, that is $\pi = 99{,}900$ percent.
+Over several years the yearly factors multiply:
 
 $$\frac{P_T}{P_0} = \left(1 + \frac{\pi_1}{100}\right)\left(1 + \frac{\pi_2}{100}\right)\cdots\left(1 + \frac{\pi_T}{100}\right).$$
 
-Two years of 10 percent inflation raise prices by $1.1 \times 1.1 = 1.21$, that is by 21 percent and not 20: the second year's inflation also applies to the first year's increase.
+Two years of 10 percent inflation raise prices by $1.1 \times 1.1 = 1.21$, that is by 21 percent and not 20: the inflation of the second year also applies to the increase of the first.
 
-**Step 2: employment, participation and unemployment.** Start from $E = LF - U$ and divide both sides by $Pop$. Then take $LF/Pop$ out as a common factor:
+**Step 2: employment, participation and unemployment.** Start from $E = LF - U$ and divide both sides by $Pop$.
+Then take $LF/Pop$ out as a common factor:
 
 $$e = \frac{E}{Pop} = \frac{LF - U}{Pop} = \frac{LF}{Pop}\left(1 - \frac{U}{LF}\right).$$
 
@@ -109,7 +124,10 @@ The share of adults with a job is the share in the labor force times the share o
 :::
 
 ::: {.callout-tip .mo-inwords title="In words"}
-Islandia's employment ratio can fall for two quite different reasons. Some islanders lose their jobs and keep looking for new ones, so unemployment rises. Or some islanders give up looking and leave the labor force, so participation falls. Equation (1) keeps the two stories apart, which no single headline number can do.
+Islandia's employment ratio can fall for two quite different reasons.
+Some islanders lose their jobs and keep looking for new ones, so unemployment rises.
+Or some islanders give up looking and leave the labor force, so participation falls.
+Equation (1) keeps the two stories apart, which no single headline number can do.
 :::
 
 **Step 3: the output gap.** The gap measures how far actual output is from potential, in percent of potential:
@@ -122,13 +140,18 @@ It is negative when the economy makes less than it could.
 **Islandia in numbers.** In a bad year when Islandia produces 95.3 percent of its potential output, its gap is $100\times(0.953-1) = -4.7$ percent.
 :::
 
-Multiplying out gives the gap in dollars, $Y_t - Y^{pot}_t = (\text{gap}_t/100)\times Y^{pot}_t$. The same formula works per person: dividing both outputs by the population leaves the ratio $Y_t/Y^{pot}_t$ unchanged, so the gap in percent is the same, and the gap in dollars per person is $(\text{gap}_t/100)\times Y^{pot}_t/Pop_t$. For small gaps, $\ln(1+x) \approx x$ ([Appendix C.6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.6-approximations)) gives the log form $\text{gap}_t \approx 100\,(\ln Y_t - \ln Y^{pot}_t)$. The short-run chapters of the original book measure fluctuations in this way.
+Multiplying out gives the gap in dollars, $Y_t - Y^{pot}_t = (\text{gap}_t/100)\times Y^{pot}_t$.
+The same formula works per person: dividing both outputs by the population leaves the ratio $Y_t/Y^{pot}_t$ unchanged, so the gap in percent is the same, and the gap in dollars per person is $(\text{gap}_t/100)\times Y^{pot}_t/Pop_t$.
+For small gaps, $\ln(1+x) \approx x$ ([Appendix C.6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.6-approximations)) gives the log form $\text{gap}_t \approx 100\,(\ln Y_t - \ln Y^{pot}_t)$.
+The short-run chapters of the original book measure fluctuations in this way.
 
-**Step 4: why divide by GDP.** The growth rate of a ratio is the growth rate of its numerator minus that of its denominator ([Appendix C.5 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.5-growth-rates-and-the-growth-rules)). For a deficit $D$,
+**Step 4: why divide by GDP.** The growth rate of a ratio is the growth rate of its numerator minus that of its denominator ([Appendix C.5 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.5-growth-rates-and-the-growth-rules)).
+For a deficit $D$,
 
 $$g_{D/Y} \approx g_D - g_Y.$$
 
-A deficit that grows as fast as GDP keeps the same weight in the economy, even though in dollars it is many times larger than in 1960. That is why Fig. 5 compares shares of GDP and not dollars.
+A deficit that grows as fast as GDP keeps the same weight in the economy, even though in dollars it is many times larger than in 1960.
+That is why Fig. 5 compares shares of GDP and not dollars.
 
 ::: {.mo-takeaway}
 Dividing by the right total turns raw counts into rates that we can compare across countries and decades.
@@ -143,24 +166,32 @@ Dividing by the right total turns raw counts into rates that we can compare acro
 | $+1$ point in the unemployment rate $u$ | $-p \approx -0.63$ points | a point of $u$ is a point of the labor force, not of all adults |
 | $+1$ point in the participation rate $p$ | $+(1-u) \approx +0.97$ points | most new participants find a job |
 
-In logs, $\ln e = \ln p + \ln(1-u)$ ([Appendix C.4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)), so the percentage change of $e$ splits exactly into a participation part and an unemployment part. By April 2020 participation had dropped to about 60.1 percent and unemployment had jumped to about 14.8 percent. Check 5 in [Model in code](#model-in-code) shows that roughly 70 percent of the fall in $e$ came from higher unemployment and 30 percent from people leaving the labor force.
+In logs, $\ln e = \ln p + \ln(1-u)$ ([Appendix C.4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)), so the percentage change of $e$ splits exactly into a participation part and an unemployment part.
+By April 2020 participation had dropped to about 60.1 percent and unemployment had jumped to about 14.8 percent.
+Check 5 in [Model in code](#model-in-code) shows that roughly 70 percent of the fall in $e$ came from higher unemployment and 30 percent from people leaving the labor force.
 
-**The output gap** is negative in a recession and positive in a boom. Its log form is accurate only for small gaps: for a gap as deep as the Great Depression's, the two versions differ by about 2 points (Check 6 in the code).
+**The output gap** is negative in a recession and positive in a boom.
+Its log form is accurate only for small gaps: for a gap as deep as the Great Depression's, the two versions differ by about 2 points (Check 6 in the code).
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia's prices rise by 10 percent this year and by 10 percent again next year. By how much do they rise over the two years, and why is the answer not 20 percent?
+**1.** Islandia's prices rise by 10 percent this year and by 10 percent again next year.
+By how much do they rise over the two years, and why is the answer not 20 percent?
 
 <details><summary>Answer</summary>
 
-By 21 percent. Step 1 says that each year multiplies the price level by $1 + \pi_t/100$, so the two years give $1.1 \times 1.1 = 1.21$. The second year's 10 percent also applies to the first year's increase.
+By 21 percent.
+Step 1 says that each year multiplies the price level by $1 + \pi_t/100$, so the two years give $1.1 \times 1.1 = 1.21$.
+The 10 percent of the second year also applies to the increase of the first.
 
 </details>
 
-**2.** Islandia's employment-population ratio falls, but its unemployment rate stays the same. What must have happened?
+**2.** Islandia's employment-population ratio falls, but its unemployment rate stays the same.
+What must have happened?
 
 <details><summary>Answer</summary>
 
-By equation (1), $e = p(1-u)$. With $u$ unchanged, the fall in $e$ can only come from a fall in the participation rate $p$: some islanders stopped looking for work and left the labor force.
+By equation (1), $e = p(1-u)$.
+With $u$ unchanged, the fall in $e$ can only come from a fall in the participation rate $p$: some islanders stopped looking for work and left the labor force.
 
 </details>
 :::
@@ -171,11 +202,13 @@ By equation (1), $e = p(1-u)$. With $u$ unchanged, the fall in $e$ can only come
 
 #### Definitions
 
-The **growth rate** of a variable $y_t$, such as Islandia's GDP per person, from year $t$ to year $t+1$ is its percentage change, written as a decimal:
+The **growth rate** of a variable $y_t$, such as Islandia's GDP per person, from year $t$ to year $t+1$ is its percentage change.
+Written as a decimal, it is
 
 $$g_t = \frac{y_{t+1} - y_t}{y_t} \qquad\Longleftrightarrow\qquad y_{t+1} = y_t\,(1 + g_t).$$
 
-The inflation rate of the block above is the growth rate of the price level, times 100. The **average annual growth rate** between year 0 and year $T$ is the one constant rate $g$ that would carry $y_0$ to $y_T$ in $T$ years.
+The inflation rate of the block above is the growth rate of the price level, times 100.
+The **average annual growth rate** between year 0 and year $T$ is the one constant rate $g$ that would carry $y_0$ to $y_T$ in $T$ years.
 
 #### Solving: compound growth
 
@@ -188,35 +221,46 @@ The exponent simply counts the years, so after $t$ years we reach the box below.
 ::: {.callout-important .mo-key title="Key result: compound growth"}
 $$y_t = y_0\,(1+g)^t \tag{3}$$
 
-This is **compound growth** ([Appendix C.3 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.3-exponents-and-exponential-growth)): each year's growth applies to a level that already includes the growth of all the years before.
+This is **compound growth** ([Appendix C.3 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.3-exponents-and-exponential-growth)): the growth of each year applies to a level that already includes the growth of all the years before.
 
 **Islandia in numbers.** If Islandia's income per person grows 2 percent a year, after 100 years it is $(1.02)^{100} \approx 7.2$ times its starting level.
 :::
 
 ::: {.callout-tip .mo-inwords title="In words: growth feeds on itself"}
-When Islandia's income grows 2 percent this year, next year's 2 percent is taken from a larger base. So the yearly gains themselves keep getting bigger. Over a century this multiplies income about seven times.
+When Islandia's income grows 2 percent this year, the 2 percent of next year is taken from a larger base.
+So the yearly gains themselves keep getting bigger.
+Over a century this multiplies income about seven times.
 :::
 
-**Step 2: the average growth rate.** Solve equation (3) for $g$, with $T$ years. Divide by $y_0$, raise both sides to the power $1/T$ (because $\left((1+g)^T\right)^{1/T} = 1+g$), and subtract 1:
+**Step 2: the average growth rate.** Solve equation (3) for $g$, with $T$ years.
+Divide by $y_0$, raise both sides to the power $1/T$ (because $\left((1+g)^T\right)^{1/T} = 1+g$), and subtract 1:
 
 $$\frac{y_T}{y_0} = (1+g)^T \quad\Longrightarrow\quad \left(\frac{y_T}{y_0}\right)^{1/T} = 1 + g \quad\Longrightarrow\quad g = \left(\frac{y_T}{y_0}\right)^{1/T} - 1.$$
 
-Fig. 7 applies this formula to U.S. GDP per person from 1870 to 2025, with $T = 155$: the answer is about 1.9 percent a year. Read backwards, the same formula tells us the growth rate a target needs: a tenfold rise in a century needs $g = 10^{1/100} - 1 \approx 2.3$ percent a year.
+Fig. 7 applies this formula to U.S. GDP per person from 1870 to 2025, with $T = 155$: the answer is about 1.9 percent a year.
+Read backwards, the same formula tells us the growth rate a target needs: a tenfold rise in a century needs $g = 10^{1/100} - 1 \approx 2.3$ percent a year.
 
 **Step 3: logs and the ratio scale.** Take the natural log of equation (3), using $\ln(ab) = \ln a + \ln b$ and $\ln(x^t) = t\ln x$ ([Appendix C.4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)):
 
 $$\ln y_t = \ln y_0 + t\,\ln(1+g).$$
 
-The log of $y$ is a straight line in time, with slope $\ln(1+g)$. A **ratio scale** draws exactly this, so a series that grows at a constant rate is a straight line in Figs. 1 and 7, and a steeper line means faster growth. Every doubling covers the same vertical distance, because $\ln(2y) - \ln y = \ln 2$ whatever the level of $y$. For small $g$, $\ln(1+g) \approx g$ ([Appendix C.6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.6-approximations)), which gives a second way to compute an average growth rate: $g \approx (\ln y_T - \ln y_0)/T$.
+The log of $y$ is a straight line in time, with slope $\ln(1+g)$.
+A **ratio scale** draws exactly this, so a series that grows at a constant rate is a straight line in Figs. 1 and 7, and a steeper line means faster growth.
+Every doubling covers the same vertical distance, because $\ln(2y) - \ln y = \ln 2$ whatever the level of $y$.
+For small $g$, $\ln(1+g) \approx g$ ([Appendix C.6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.6-approximations)), which gives a second way to compute an average growth rate: $g \approx (\ln y_T - \ln y_0)/T$.
 
-**Step 4: the rule of 70.** How many years does it take for $y$ to double? Put $y_T/y_0 = 2$ into equation (3) and take logs: $T\ln(1+g) = \ln 2$, so $T = \ln 2/\ln(1+g)$. Now use $\ln 2 \approx 0.693$ and $\ln(1+g) \approx g$, which gives $T \approx 0.70/g$. At 1.9 percent a year, U.S. income per person doubles about every $70/1.9 \approx 37$ years, a little over four doublings between 1870 and 2025.
+**Step 4: the rule of 70.** How many years does it take for $y$ to double?
+Put $y_T/y_0 = 2$ into equation (3) and take logs: $T\ln(1+g) = \ln 2$, so $T = \ln 2/\ln(1+g)$.
+Now use $\ln 2 \approx 0.693$ and $\ln(1+g) \approx g$, which gives $T \approx 0.70/g$.
+At 1.9 percent a year, U.S. income per person doubles about every $70/1.9 \approx 37$ years, a little over four doublings between 1870 and 2025.
 
 ::: {.callout-important .mo-key title="Key result: the average growth rate and the rule of 70"}
 $$g = \left(\frac{y_T}{y_0}\right)^{1/T} - 1 \tag{4}$$
 
 $$T_{\text{double}} \approx \frac{0.70}{g} = \frac{70}{100\,g} \tag{5}$$
 
-Equation (4) finds the one constant rate that links two levels $T$ years apart. Equation (5) turns a growth rate into a doubling time: divide 70 by the growth rate in percent.
+Equation (4) finds the one constant rate that links two levels $T$ years apart.
+Equation (5) turns a growth rate into a doubling time: divide 70 by the growth rate in percent.
 
 **Islandia in numbers.** At 2 percent a year, Islandia's income per person doubles about every $70/2 = 35$ years; the exact answer, $\ln 2/\ln 1.02$, is 35.0 years.
 :::
@@ -226,15 +270,18 @@ Growth compounds: a steady rate adds the same percentage each year, not the same
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia's income per person grows 3 percent a year. Use the rule of 70 to find how long it takes to double, and compare with the exact answer.
+**1.** Islandia's income per person grows 3 percent a year.
+Use the rule of 70 to find how long it takes to double, and compare with the exact answer.
 
 <details><summary>Answer</summary>
 
-Equation (5) gives $70/3 \approx 23.3$ years. The exact doubling time is $\ln 2/\ln 1.03 \approx 23.4$ years.
+Equation (5) gives $70/3 \approx 23.3$ years.
+The exact doubling time is $\ln 2/\ln 1.03 \approx 23.4$ years.
 
 </details>
 
-**2.** Islandia's income per person rose tenfold in a century. What average growth rate does equation (4) give?
+**2.** Islandia's income per person rose tenfold in a century.
+What average growth rate does equation (4) give?
 
 <details><summary>Answer</summary>
 
@@ -245,13 +292,17 @@ With $y_T/y_0 = 10$ and $T = 100$, equation (4) gives $g = 10^{1/100} - 1 \appro
 
 #### What the model predicts
 
-**Small differences in growth rates add up.** Write equation (3) for two countries and divide one by the other. Relative income changes by the factor $\left((1+g_1)/(1+g_2)\right)^t$, and in logs
+**Small differences in growth rates add up.** Write equation (3) for two countries and divide one by the other.
+Relative income changes by the factor $\left((1+g_1)/(1+g_2)\right)^t$, and in logs
 
 $$\ln\frac{y_{1,t}}{y_{2,t}} = \ln\frac{y_{1,0}}{y_{2,0}} + t\left[\ln(1+g_1) - \ln(1+g_2)\right] \approx \ln\frac{y_{1,0}}{y_{2,0}} + t\,(g_1 - g_2).$$
 
-A gap of only half a percentage point, kept up for 150 years, changes relative income by $0.005 \times 150 = 0.75$ in logs, a factor of $e^{0.75} \approx 2.1$. That is about what happened between the United States and Argentina (Fig. 7).
+A gap of only half a percentage point, kept up for 150 years, changes relative income by $0.005 \times 150 = 0.75$ in logs, a factor of $e^{0.75} \approx 2.1$.
+That is about what happened between the United States and Argentina (Fig. 7).
 
-**How the growth rate moves the outcomes.** The log form gives the effect of the growth rate on the level after $T$ years: $d\ln y_T/dg = T/(1+g) \approx T$. One extra point of growth for 100 years adds about $100 \times 0.01 = 1$ to $\ln y_{100}$, which multiplies the final level by about $e \approx 2.7$. The table shows the same effect exactly, from equations (3) and (5):
+**How the growth rate moves the outcomes.** The log form gives the effect of the growth rate on the level after $T$ years: $d\ln y_T/dg = T/(1+g) \approx T$.
+One extra point of growth for 100 years adds about $100 \times 0.01 = 1$ to $\ln y_{100}$, which multiplies the final level by about $e \approx 2.7$.
+The table shows the same effect exactly, from equations (3) and (5):
 
 | Growth rate $g$ | Exact doubling time $\ln 2/\ln(1+g)$ | Rule of 70 | Factor after 100 years, $(1+g)^{100}$ |
 |---|---|---|---|
@@ -267,11 +318,14 @@ Small differences in growth rates, kept up for generations, become large differe
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia and a neighboring island start out equally rich. Islandia then grows 2 percent a year and its neighbor 1 percent. About how many times richer is Islandia after 100 years?
+**1.** Islandia and a neighboring island start out equally rich.
+Islandia then grows 2 percent a year and its neighbor 1 percent.
+About how many times richer is Islandia after 100 years?
 
 <details><summary>Answer</summary>
 
-By equation (3), the ratio of the two incomes after 100 years is $(1.02/1.01)^{100} \approx 2.7$. The log form gives the same answer: a gap of $0.01 \times 100 = 1$ in logs is a factor of $e \approx 2.72$.
+By equation (3), the ratio of the two incomes after 100 years is $(1.02/1.01)^{100} \approx 2.7$.
+The log form gives the same answer: a gap of $0.01 \times 100 = 1$ in logs is a factor of $e \approx 2.72$.
 
 </details>
 :::
@@ -282,19 +336,28 @@ By equation (3), the ratio of the two incomes after 100 years is $(1.02/1.01)^{1
 
 #### Assumptions
 
-Every model in this book has the same structure. The model builder chooses the inputs, and the model's equations determine the outcomes:
+Every model in this book has the same structure.
+The model builder chooses the inputs, and the equations of the model determine the outcomes:
 
 - **parameters** are inputs that stay fixed, unless the model builder changes them in an experiment;
 - **exogenous variables** are inputs that may change over time, along a path the model builder sets in advance (for example a population that grows by 1 percent a year);
 - **endogenous variables** are the outcomes, the unknowns that the equations solve for.
 
-The smallest example on Islandia is a single market for hours of work. The islanders offer hours, **Harbor Boatworks**, the island's firm, hires them, and a single wage $w$ is paid for every hour. Three equations describe the market:
+The smallest example on Islandia is a single market for hours of work.
+The islanders offer hours, **Harbor Boatworks**, the firm of the island, hires them, and a single wage $w$ is paid for every hour.
+Three equations describe the market:
 
 $$L^s = \bar{a}\,w + \bar{\ell} \quad\text{(labor supply)}, \qquad L^d = \bar{f} - w \quad\text{(labor demand)}, \qquad L^s = L^d \quad\text{(the market clears)}.$$
 
-The parameters are $\bar{a} > 0$, the extra hours offered per extra dollar of wage, and the zero-wage hours $\bar{\ell}$ and $\bar{f}$. $\bar{f}$ measures the boatworks' capacity, and $\bar{\ell}$ could also be an exogenous variable that grows with the population. The wage $w$ and the hours $L^s$ and $L^d$ are endogenous.
+The parameters are $\bar{a} > 0$, the extra hours offered per extra dollar of wage, and the zero-wage hours $\bar{\ell}$ and $\bar{f}$.
+$\bar{f}$ measures the boatworks' capacity, and $\bar{\ell}$ could also be an exogenous variable that grows with the population.
+The wage $w$ and the hours $L^s$ and $L^d$ are endogenous.
 
-Labor supply slopes up: a higher wage draws out more hours. Labor demand slopes down: each extra dollar of wage makes one hour less worth hiring. The model has three equations and three unknowns. Once the market clears, $L^s$ and $L^d$ are the same number, employment $L$, so the outcomes are just $w$ and $L$. We assume $\bar{f} > \bar{\ell}$: otherwise islanders would offer more hours at a zero wage than the boatworks wants, and the wage could not be positive.
+Labor supply slopes up: a higher wage draws out more hours.
+Labor demand slopes down: each extra dollar of wage makes one hour less worth hiring.
+The model has three equations and three unknowns.
+Once the market clears, $L^s$ and $L^d$ are the same number, employment $L$, so the outcomes are just $w$ and $L$.
+We assume $\bar{f} > \bar{\ell}$: otherwise islanders would offer more hours at a zero wage than the boatworks wants, and the wage could not be positive.
 
 ::: {.mo-takeaway}
 A model is a small machine: parameters go in, the equations do the work, and endogenous variables come out.
@@ -302,11 +365,13 @@ A model is a small machine: parameters go in, the equations do the work, and end
 
 #### Solving the model
 
-**Step 1: one equation in one unknown.** Put the supply and demand equations into the market-clearing condition. Only the wage is left:
+**Step 1: one equation in one unknown.** Put the supply and demand equations into the market-clearing condition.
+Only the wage is left:
 
 $$\bar{a}\,w + \bar{\ell} = \bar{f} - w.$$
 
-**Step 2: solve for the wage.** Add $w$ to both sides and subtract $\bar{\ell}$, so that all the terms with $w$ are on the left: $\bar{a}w + w = \bar{f} - \bar{\ell}$, or $(1+\bar{a})\,w = \bar{f} - \bar{\ell}$. Dividing both sides by $1+\bar{a}$ gives the equilibrium wage, equation (6) in the box below.
+**Step 2: solve for the wage.** Add $w$ to both sides and subtract $\bar{\ell}$, so that all the terms with $w$ are on the left: $\bar{a}w + w = \bar{f} - \bar{\ell}$, or $(1+\bar{a})\,w = \bar{f} - \bar{\ell}$.
+Dividing both sides by $1+\bar{a}$ gives the equilibrium wage, equation (6) in the box below.
 
 **Step 3: solve for employment.** Put $w^*$ into the demand equation and write everything over the common denominator $1+\bar{a}$:
 
@@ -321,28 +386,37 @@ $$L^* = \frac{\bar{a}\bar{f} + \bar{\ell}}{1 + \bar{a}} \tag{7}$$
 
 The wage is high when Harbor Boatworks wants many hours compared with the hours islanders offer anyway.
 
-**Islandia in numbers.** Every slider of Figs. 6 and 8 starts from the values of the textbook's worked exercise, $\bar{a} = 2$, $\bar{\ell} = 30$ and $\bar{f} = 60$. Then $w^* = (60 - 30)/3 = 10$ and $L^* = (2\times60 + 30)/3 = 50$.
+**Islandia in numbers.** Every slider of Figs. 6 and 8 starts from the values of the worked exercise in the textbook, $\bar{a} = 2$, $\bar{\ell} = 30$ and $\bar{f} = 60$.
+Then $w^* = (60 - 30)/3 = 10$ and $L^* = (2\times60 + 30)/3 = 50$.
 :::
 
-The supply equation gives the same answer: $\bar{a}w^* + \bar{\ell} = \left(\bar{a}\bar{f} - \bar{a}\bar{\ell} + \bar{\ell} + \bar{a}\bar{\ell}\right)/(1+\bar{a}) = (\bar{a}\bar{f} + \bar{\ell})/(1+\bar{a})$. At $w^*$ the hours offered equal the hours wanted. Splitting the fraction in (7) shows that employment is a weighted average of the two zero-wage numbers, $L^* = \frac{\bar{a}}{1+\bar{a}}\bar{f} + \frac{1}{1+\bar{a}}\bar{\ell}$.
+The supply equation gives the same answer: $\bar{a}w^* + \bar{\ell} = \left(\bar{a}\bar{f} - \bar{a}\bar{\ell} + \bar{\ell} + \bar{a}\bar{\ell}\right)/(1+\bar{a}) = (\bar{a}\bar{f} + \bar{\ell})/(1+\bar{a})$.
+At $w^*$ the hours offered equal the hours wanted.
+Splitting the fraction in (7) shows that employment is a weighted average of the two zero-wage numbers, $L^* = \frac{\bar{a}}{1+\bar{a}}\bar{f} + \frac{1}{1+\bar{a}}\bar{\ell}$.
 
 ::: {.callout-tip .mo-inwords title="In words"}
-Islanders would like a high wage, and Harbor Boatworks would like a low one. The wage settles where the hours the islanders offer just match the hours the boatworks wants. The more strongly islanders respond to the wage, the closer employment gets to what the boatworks would like to hire.
+Islanders would like a high wage, and Harbor Boatworks would like a low one.
+The wage settles where the hours the islanders offer just match the hours the boatworks wants.
+The more strongly islanders respond to the wage, the closer employment gets to what the boatworks would like to hire.
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Harbor Boatworks wins a large order and would now hire $\bar{f} = 63$ hours at a zero wage. With $\bar{a} = 2$ and $\bar{\ell} = 30$, what are the new $w^*$ and $L^*$?
+**1.** Harbor Boatworks wins a large order and would now hire $\bar{f} = 63$ hours at a zero wage.
+With $\bar{a} = 2$ and $\bar{\ell} = 30$, what are the new $w^*$ and $L^*$?
 
 <details><summary>Answer</summary>
 
-Equation (6) gives $w^* = (63 - 30)/3 = 11$, and equation (7) gives $L^* = (2\times63 + 30)/3 = 52$. The wage rises by 1 dollar and employment by 2 hours.
+Equation (6) gives $w^* = (63 - 30)/3 = 11$, and equation (7) gives $L^* = (2\times63 + 30)/3 = 52$.
+The wage rises by 1 dollar and employment by 2 hours.
 
 </details>
 :::
 
 #### What the model predicts
 
-The fourth step of the method is to run experiments: change one input and compare the new outcomes with the old ones. Equations (6) and (7) are straight lines in $\bar{f}$ and $\bar{\ell}$, so their coefficients are the effects. For $\bar{a}$ we differentiate ([Appendix C.7 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.7-derivatives-and-marginal-thinking)): $w^* = (\bar{f}-\bar{\ell})(1+\bar{a})^{-1}$ gives $dw^*/d\bar{a} = -(\bar{f}-\bar{\ell})/(1+\bar{a})^2 = -w^*/(1+\bar{a})$, and $L^* = \bar{f} - w^*$ moves by the same amount in the opposite direction.
+The fourth step of the method is to run experiments: change one input and compare the new outcomes with the old ones.
+Equations (6) and (7) are straight lines in $\bar{f}$ and $\bar{\ell}$, so their coefficients are the effects.
+For $\bar{a}$ we differentiate ([Appendix C.7 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.7-derivatives-and-marginal-thinking)): $w^* = (\bar{f}-\bar{\ell})(1+\bar{a})^{-1}$ gives $dw^*/d\bar{a} = -(\bar{f}-\bar{\ell})/(1+\bar{a})^2 = -w^*/(1+\bar{a})$, and $L^* = \bar{f} - w^*$ moves by the same amount in the opposite direction.
 
 | A rise of 1 in ... | changes $w^*$ by | changes $L^*$ by | at the baseline | Which curve moves |
 |---|---|---|---|---|
@@ -350,7 +424,9 @@ The fourth step of the method is to run experiments: change one input and compar
 | $\bar{\ell}$ | $-\dfrac{1}{1+\bar{a}}$ | $+\dfrac{1}{1+\bar{a}}$ | $-1/3$ and $+1/3$ | supply shifts right |
 | $\bar{a}$ | $-\dfrac{w^*}{1+\bar{a}}$ | $+\dfrac{w^*}{1+\bar{a}}$ | $-3.33$ and $+3.33$ | supply pivots around its zero-wage point |
 
-A shift of demand is shared between the wage and employment. The wage takes the share $1/(1+\bar{a})$ and employment the rest: the more responsive islanders are, the more a rise in demand shows up as extra hours and the less as higher pay. A shift of supply moves the wage and employment in opposite directions.
+A shift of demand is shared between the wage and employment.
+The wage takes the share $1/(1+\bar{a})$ and employment the rest: the more responsive islanders are, the more a rise in demand shows up as extra hours and the less as higher pay.
+A shift of supply moves the wage and employment in opposite directions.
 
 **Elasticities.** Taking logs of equations (6) and (7), $\ln w^* = \ln(\bar{f}-\bar{\ell}) - \ln(1+\bar{a})$ and $\ln L^* = \ln(\bar{a}\bar{f}+\bar{\ell}) - \ln(1+\bar{a})$, gives the percentage effects:
 
@@ -360,18 +436,22 @@ A shift of demand is shared between the wage and employment. The wage takes the 
 | $\bar{\ell}$ | $-\dfrac{\bar{\ell}}{\bar{f}-\bar{\ell}}$ | $\dfrac{\bar{\ell}}{\bar{a}\bar{f}+\bar{\ell}}$ | $-1\%$ and $+0.2\%$ |
 | $\bar{a}$ | $-\dfrac{\bar{a}}{1+\bar{a}}$ | $\dfrac{\bar{a}\bar{f}}{\bar{a}\bar{f}+\bar{\ell}} - \dfrac{\bar{a}}{1+\bar{a}}$ | $-0.67\%$ and $+0.13\%$ |
 
-Because the model is made of straight lines rather than powers, these elasticities change with the starting point. The model is far simpler than any real labor market, with one wage and no schooling, training or distance, but it already shows the logic of every later model: write the equations, solve them for the endogenous variables, and read off how each input moves each outcome.
+Because the model is made of straight lines rather than powers, these elasticities change with the starting point.
+The model is far simpler than any real labor market, with one wage and no schooling, training or distance, but it already shows the logic of every later model: write the equations, solve them for the endogenous variables, and read off how each input moves each outcome.
 
 ::: {.mo-takeaway}
 A shift in labor demand moves the wage and employment together; a shift in labor supply moves them apart.
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** More islanders reach working age, so $\bar{\ell}$ rises from 30 to 33 hours. Which curve shifts, and what happens to $w^*$ and $L^*$ at the baseline?
+**1.** More islanders reach working age, so $\bar{\ell}$ rises from 30 to 33 hours.
+Which curve shifts, and what happens to $w^*$ and $L^*$ at the baseline?
 
 <details><summary>Answer</summary>
 
-Labor supply shifts right. By the first table, each extra hour of $\bar{\ell}$ lowers $w^*$ by $1/(1+\bar{a}) = 1/3$ of a dollar and raises $L^*$ by $1/3$ of an hour. So the wage falls from 10 to 9 and employment rises from 50 to 51.
+Labor supply shifts right.
+By the first table, each extra hour of $\bar{\ell}$ lowers $w^*$ by $1/(1+\bar{a}) = 1/3$ of a dollar and raises $L^*$ by $1/3$ of an hour.
+So the wage falls from 10 to 9 and employment rises from 50 to 51.
 
 </details>
 :::
@@ -382,30 +462,42 @@ Labor supply shifts right. By the first table, each extra hour of $\bar{\ell}$ l
 
 #### Assumptions
 
-The textbook's example of a parameter is a minimum wage set by law, $\bar{w}_{\min}$. Suppose Islandia passes such a law. Keep the three equations above, but forbid any wage below the floor. When the floor is above $w^*$, the wage equals the floor, and nobody can make Harbor Boatworks hire more hours than it wants at that wage. Employment is then read off the demand curve, and the extra hours that islanders offer are **unemployment**:
+The example of a parameter in the textbook is a minimum wage set by law, $\bar{w}_{\min}$.
+Suppose Islandia passes such a law.
+Keep the three equations above, but forbid any wage below the floor.
+When the floor is above $w^*$, the wage equals the floor, and nobody can make Harbor Boatworks hire more hours than it wants at that wage.
+Employment is then read off the demand curve, and the extra hours that islanders offer are **unemployment**:
 
 $$w = \max(w^*, \bar{w}_{\min}), \qquad L = L^d(w) = \bar{f} - w, \qquad U = L^s(w) - L^d(w).$$
 
 #### Solving the model
 
-**Case 1: the floor does not bind**, $\bar{w}_{\min} \le w^*$. Nothing changes: $w = w^*$, $L = L^*$ and $U = 0$.
+**Case 1: the floor does not bind**, $\bar{w}_{\min} \le w^*$.
+Nothing changes: $w = w^*$, $L = L^*$ and $U = 0$.
+The market wage is already at or above the floor, so the law constrains no employer.
 
-**Case 2: the floor binds**, $\bar{w}_{\min} > w^*$. Then $w = \bar{w}_{\min}$. Subtract demand from supply at that wage:
+**Case 2: the floor binds**, $\bar{w}_{\min} > w^*$.
+Then $w = \bar{w}_{\min}$.
+Subtract demand from supply at that wage:
 
 $$U = (\bar{a}\,\bar{w}_{\min} + \bar{\ell}) - (\bar{f} - \bar{w}_{\min}) = (1+\bar{a})\,\bar{w}_{\min} - (\bar{f} - \bar{\ell}).$$
 
-Equation (6) says that $\bar{f} - \bar{\ell} = (1+\bar{a})\,w^*$. Substituting it and taking $1+\bar{a}$ out as a common factor gives the box below.
+Equation (6) says that $\bar{f} - \bar{\ell} = (1+\bar{a})\,w^*$.
+Substituting it and taking $1+\bar{a}$ out as a common factor gives the box below.
 
 ::: {.callout-important .mo-key title="Key result: unemployment under a binding minimum wage"}
 $$U = (1+\bar{a})\,(\bar{w}_{\min} - w^*) \tag{8}$$
 
-Employment falls to $L = \bar{f} - \bar{w}_{\min} = L^* - (\bar{w}_{\min} - w^*)$. Unemployment is the hours islanders offer at the floor that Harbor Boatworks does not hire.
+Employment falls to $L = \bar{f} - \bar{w}_{\min} = L^* - (\bar{w}_{\min} - w^*)$.
+Unemployment is the hours islanders offer at the floor that Harbor Boatworks does not hire.
 
 **Islandia in numbers.** With the baseline values, a floor of 12 is 2 dollars above $w^* = 10$, so employment falls to $50 - 2 = 48$ hours and unemployment is $3 \times 2 = 6$ hours, the numbers Fig. 6 shows.
 :::
 
 ::: {.callout-tip .mo-inwords title="In words"}
-Each dollar of the floor above the market wage pulls two ways at once. Harbor Boatworks hires one hour less, and islanders offer $\bar{a}$ hours more. So the gap between hours offered and hours hired widens by $1+\bar{a}$ hours for every dollar.
+Each dollar of the floor above the market wage pulls two ways at once.
+Harbor Boatworks hires one hour less, and islanders offer $\bar{a}$ hours more.
+So the gap between hours offered and hours hired widens by $1+\bar{a}$ hours for every dollar.
 :::
 
 #### What the model predicts
@@ -416,52 +508,53 @@ Each dollar of the floor above the market wage pulls two ways at once. Harbor Bo
 | employment | $L^*$ | $L^* - (\bar{w}_{\min} - w^*)$ |
 | unemployment | $0$ | $(1+\bar{a})(\bar{w}_{\min} - w^*)$ |
 
-No curve moves: the floor is a horizontal line in the diagram, and the market slides up the demand curve. Above $w^*$, each extra dollar of the floor cuts employment by 1 hour and raises unemployment by $1+\bar{a} = 3$ hours. A floor below the market wage has no effect at all.
+No curve moves: the floor is a horizontal line in the diagram, and the market slides up the demand curve.
+Above $w^*$, each extra dollar of the floor cuts employment by 1 hour and raises unemployment by $1+\bar{a} = 3$ hours.
+A floor below the market wage has no effect at all.
 
 ::: {.mo-takeaway}
 A minimum wage above the market wage buys higher pay with fewer hours hired and more unemployment.
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia raises its minimum wage to 14, with the baseline values. What are the wage, employment and unemployment?
+**1.** Islandia raises its minimum wage to 14, with the baseline values.
+What are the wage, employment and unemployment?
 
 <details><summary>Answer</summary>
 
-The floor binds, because 14 is above $w^* = 10$. The wage is 14, employment is $60 - 14 = 46$ hours, and by equation (8) unemployment is $3\times(14-10) = 12$ hours.
+The floor binds, because 14 is above $w^* = 10$.
+The wage is 14, employment is $60 - 14 = 46$ hours, and by equation (8) unemployment is $3\times(14-10) = 12$ hours.
 
 </details>
 :::
 
 ::: {.callout-note .mo-recap title="Recap"}
-- **Rates and ratios make the facts comparable:** inflation, unemployment and deficits are percentages, not totals ([Fig. 3](#fig.-3-inflation-rates-in-certain-rich-countries)).
-- **The labor-market ratios are linked:** $e = p(1-u)$, so the employment ratio falls when unemployment rises or when people leave the labor force ([Fig. 2](#fig.-2-the-u.s.-employment-population-ratio)).
-- **The output gap** measures how far output is from potential, $100(Y_t/Y^{pot}_t - 1)$.
-- **Growth compounds:** $y_t = y_0(1+g)^t$ is a straight line on a ratio scale, and the rule of 70 turns a growth rate into a doubling time ([Fig. 1](#fig.-1-gdp-per-person-in-six-countries), [Fig. 7](#fig.-7-per-capita-gdp-in-the-united-states)).
-- **A model turns inputs into outcomes:** in the labor market, $w^* = (\bar{f}-\bar{\ell})/(1+\bar{a})$ and $L^* = (\bar{a}\bar{f}+\bar{\ell})/(1+\bar{a})$ ([Fig. 8](#fig.-8-the-labor-market)).
-- **A binding minimum wage creates unemployment** of $(1+\bar{a})(\bar{w}_{\min} - w^*)$ hours ([Fig. 6](#fig.-6-the-structure-of-economic-models)).
+- **Rates and ratios make the facts comparable:** inflation, unemployment and deficits are percentages, not totals ([Fig. 3](#fig.-3-inflation-rates-in-certain-rich-countries)). - **The labor-market ratios are linked:** $e = p(1-u)$, so the employment ratio falls when unemployment rises or when people leave the labor force ([Fig. 2](#fig.-2-the-u.s.-employment-population-ratio)). - **The output gap** measures how far output is from potential, $100(Y_t/Y^{pot}_t - 1)$. - **Growth compounds:** $y_t = y_0(1+g)^t$ is a straight line on a ratio scale, and the rule of 70 turns a growth rate into a doubling time ([Fig. 1](#fig.-1-gdp-per-person-in-six-countries), [Fig. 7](#fig.-7-per-capita-gdp-in-the-united-states)). - **A model turns inputs into outcomes:** in the labor market, $w^* = (\bar{f}-\bar{\ell})/(1+\bar{a})$ and $L^* = (\bar{a}\bar{f}+\bar{\ell})/(1+\bar{a})$ ([Fig. 8](#fig.-8-the-labor-market)). - **A binding minimum wage creates unemployment** of $(1+\bar{a})(\bar{w}_{\min} - w^*)$ hours ([Fig. 6](#fig.-6-the-structure-of-economic-models)).
 :::
 
 <!-- cell -->
 
 ## Model in code
 
-Now we turn the Key results into Python. The section has three parts: the setup (folded, because it is the
-same in every chapter), the model as functions, and numerical checks of the Key results. Run its cells once,
-in order. Every later section of the notebook reuses them.
+Now we turn the Key results into Python.
+The section has three parts: the setup (folded, because it is the same in every chapter), the model as functions, and numerical checks of the Key results.
+Run its cells once, in order.
+Every later section of the notebook reuses them.
 
 <!-- cell -->
 
 ### Setup
 
-Run the setup cells once, before anything else. They load the Python libraries, give every chart the same look,
-store the address of the chapter's data and define the helpers that only the book website needs. You can use
-the notebook without reading them; open the box if you are curious.
+Run the setup cells once, before anything else.
+They load the Python libraries, give every chart the same look, store the address of the data of this chapter and define the helpers that only the book website needs.
+You can use the notebook without reading them; open the box if you are curious.
 
 <!-- cell -->
 
 ::: {.callout-note .book-fold collapse="true" title="Show the setup code"}
 
-The first cell loads the libraries and sets the look of the charts. Its comments explain each step.
+The first cell loads the libraries and sets the look of the charts.
+Its comments explain each step.
 
 ```{python}
 #| kind: folded
@@ -510,8 +603,9 @@ def data(name):
     return local if local.exists() else DATA_URL + name
 ```
 
-The website cannot run Python, so each interactive figure also gets a version with precomputed sliders or
-menus. The next three cells build those versions. Run them and move on.
+The website cannot run Python, so each interactive figure also gets a version with precomputed sliders or menus.
+The next three cells build those versions.
+Run them and move on.
 
 ```{python}
 #| kind: folded
@@ -583,8 +677,8 @@ def hide_bolivia(fig):
     return fig
 ```
 
-The data figures of this chapter let you add other countries. On the website, a menu above each of these
-figures adds a group of countries (the G7, a world region, ...); the next cell builds those menus.
+The data figures of this chapter let you add other countries.
+On the website, a menu above each of these figures adds a group of countries (the G7, a world region, ...); the next cell builds those menus.
 
 ```{python}
 #| kind: folded
@@ -737,10 +831,9 @@ def dropdown_figure(make_figure, name, values, start):
 
 ### The model as functions
 
-The labor-market model has two curves, supply and demand, and one Key result: the equilibrium wage and
-employment, equations (6) and (7). We write each one as a Python *function*: a named recipe that takes
-inputs and gives back a result. Every later section of the notebook reuses `labor_supply`, `labor_demand` and
-`equilibrium`.
+The labor-market model has two curves, supply and demand, and one Key result: the equilibrium wage and employment, equations (6) and (7).
+We write each one as a Python *function*: a named recipe that takes inputs and gives back a result.
+Every later section of the notebook reuses `labor_supply`, `labor_demand` and `equilibrium`.
 
 ```{python}
 # `def` creates a function. Its inputs are the arguments in parentheses.
@@ -795,8 +888,7 @@ def equilibrium(a=2.0, l=30.0, f=60.0):
     return w_star, L_star
 ```
 
-The growth block gives two more formulas: the average growth rate that links two levels, equation (4), and the
-exact doubling time behind the rule of 70, equation (5).
+The growth block gives two more formulas: the average growth rate that links two levels, equation (4), and the exact doubling time behind the rule of 70, equation (5).
 
 ```{python}
 def average_growth(start, end, years):
@@ -833,9 +925,9 @@ def doubling_time(g):
 
 ### Checking the key results
 
-The formulas came from algebra. Now we check them with numbers, one Key result at a time. First Islandia's
-baseline, $\bar{a} = 2$, $\bar{\ell} = 30$ and $\bar{f} = 60$: the wage from equation (6), put into either curve,
-must give the employment of equation (7).
+The formulas came from algebra.
+Now we check them with numbers, one Key result at a time.
+First Islandia's baseline, $\bar{a} = 2$, $\bar{\ell} = 30$ and $\bar{f} = 60$: the wage from equation (6), put into either curve, must give the employment of equation (7).
 
 ```{python}
 # Islandia's equilibrium; the two results of the function go into two variables
@@ -849,9 +941,8 @@ print(
     f"At w*, supply = {labor_supply(w_star):.1f} and demand = {labor_demand(w_star):.1f}: the market clears")
 ```
 
-**Check 1: the elasticities.** We raise each parameter by 1 percent and see by what percentage $w^*$ and $L^*$
-change. The table above predicts $+2\%$ and $+0.8\%$ for $\bar{f}$, $-1\%$ and $+0.2\%$ for $\bar{\ell}$, and
-$-0.67\%$ and $+0.13\%$ for $\bar{a}$.
+**Check 1: the elasticities.** We raise each parameter by 1 percent and see by what percentage $w^*$ and $L^*$ change.
+The table above predicts $+2\%$ and $+0.8\%$ for $\bar{f}$, $-1\%$ and $+0.2\%$ for $\bar{\ell}$, and $-0.67\%$ and $+0.13\%$ for $\bar{a}$.
 
 ```{python}
 # Step 1: the baseline equilibrium
@@ -865,11 +956,11 @@ w1, L1 = equilibrium(a=2.0 * 1.01, l=30.0, f=60.0)
 print(f"1% higher a: w* {100 * (w1 / w0 - 1):+.2f}%,  L* {100 * (L1 / L0 - 1):+.2f}%")
 ```
 
-The answers for $\bar{f}$ and $\bar{\ell}$ are exact, because $w^*$ and $L^*$ are straight lines in those two
-parameters. For $\bar{a}$ they are close but not exact, because an elasticity describes very small changes.
+The answers for $\bar{f}$ and $\bar{\ell}$ are exact, because $w^*$ and $L^*$ are straight lines in those two parameters.
+For $\bar{a}$ they are close but not exact, because an elasticity describes very small changes.
+Check 1 thus confirms the comparative statics of the Model overview.
 
-**Check 2: the minimum wage.** For several floors, we compute unemployment directly, as hours supplied minus hours
-demanded at the wage that holds, and compare the result with equation (8).
+**Check 2: the minimum wage.** For several floors, we compute unemployment directly, as hours supplied minus hours demanded at the wage that holds, and compare the result with equation (8).
 
 ```{python}
 # the market wage, w* = 10, without a floor
@@ -886,9 +977,8 @@ for w_min in (8, 11, 12, 14):
           f"unemployment {direct:4.1f} (direct) and {formula:4.1f} (equation 8)")
 ```
 
-**Check 3: compound growth.** We let GDP per person grow by 1.9 percent a year for 155 years, one year at a time,
-and compare the result with equation (3). Then equation (4) must recover the growth rate, and the log formula must
-come close.
+**Check 3: compound growth.** We let GDP per person grow by 1.9 percent a year for 155 years, one year at a time, and compare the result with equation (3).
+Then equation (4) must recover the growth rate, and the log formula must come close.
 
 ```{python}
 # Step 1: grow a level of 1 by 1.9% a year. `range(155)` counts 0, 1, ..., 154, so
@@ -906,8 +996,7 @@ print(f"Log formula (ln y_T - ln y_0) / T   = {100 * (np.log(level) - np.log(1.0
 print(f"Tenfold in 100 years needs g        = {100 * average_growth(1, 10, 100):.2f}%")
 ```
 
-**Check 4: the rule of 70.** We compare equation (5) with the exact doubling time, and add the factor after 100
-years, as in the table above.
+**Check 4: the rule of 70.** We compare equation (5) with the exact doubling time, and add the factor after 100 years, as in the table above.
 
 ```{python}
 # for each growth rate: the exact doubling time, the rule of 70 and (1 + g)^100
@@ -941,8 +1030,7 @@ print(
 print(f"The two parts add up: {part_p + part_u:.4f} = {fall:.4f}")
 ```
 
-**Check 6: compounding prices and the log form of the gap.** A year of 3,080 percent inflation, two years of
-10 percent, and equation (2) against its log form for small and large gaps.
+**Check 6: compounding prices and the log form of the gap.** A year of 3,080 percent inflation, two years of 10 percent, and equation (2) against its log form for small and large gaps.
 
 ```{python}
 # Step 1: inflation compounds: prices are multiplied by (1 + inflation) each year
@@ -956,27 +1044,26 @@ for ratio_to_potential in (0.953, 0.83, 1.23):
         f"Y / Y_pot = {ratio_to_potential:.3f}: gap {exact:+6.1f}% (equation 2), {approx:+6.1f}% (log form)")
 ```
 
-The log form is within a tenth of a point for a gap like 2009's, but it is off by almost 2 points for the
-Great Depression's 17 percent, and by more than 2 for the wartime boom of 1944.
+The log form is within a tenth of a point for a gap like that of 2009.
+It is off by almost 2 points for the 17 percent of the Great Depression.
+For the wartime boom of 1944 it is off by more than 2.
 
 <!-- cell -->
 
 ## Income over time and across countries
 
-The first big fact of macroeconomics is how unequal incomes are, both across countries and across time. We compare GDP per person for six economies and for many more.
-
-**Explore the long record.** Open [GMD Snapshots](https://quarcs-lab.github.io/macro102-site/apps/gmd-snapshots.html#c=GBR,USA,JPN,CHN&y=1800-2031&p=gdppc), an app of the original book, to follow real GDP per capita in the United Kingdom, the United States, Japan and China since 1800, or any other country.
+The first big fact of macroeconomics is how unequal incomes are, both across countries and across time.
+We compare GDP per person for six economies and for many more.
+To explore the long record, open [GMD Snapshots](https://quarcs-lab.github.io/macro102-site/apps/gmd-snapshots.html#c=GBR,USA,JPN,CHN&y=1800-2031&p=gdppc), an app of the original book, and follow real GDP per capita in the United Kingdom, the United States, Japan and China since 1800, or in any other country.
 
 <!-- cell -->
 
 ### Fig. 1: GDP per person in six countries
 
-**Goal.** Document the first big fact of macroeconomics: income differs enormously across countries
-and over time.
-
-The data come from the Maddison Project, which estimates GDP per person for every country over
-long periods. GDP (gross domestic product) is the overall income of a country; [Chapter 2 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch02-measuring-the-macroeconomy.html) explains
-how it is measured. All values are in 2022 dollars, so they can be compared across years.
+**Goal.** Document the first big fact of macroeconomics: income differs enormously across countries and over time.
+The data come from the Maddison Project, which estimates GDP per person for every country over long periods.
+GDP (gross domestic product) is the overall income of a country; [Chapter 2 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch02-measuring-the-macroeconomy.html) explains how it is measured.
+All values are in 2022 dollars, so they can be compared across years.
 
 ```{python}
 # Load the data of Fig. 1. `pd.read_csv` reads a data file into a DataFrame, a
@@ -986,9 +1073,8 @@ six = pd.read_csv(data("fig1-1.csv"))
 six.head()
 ```
 
-The table is **wide**: one column per country, and only the benchmark years the textbook uses
-(1870, 1890, 1900, 1929 and every decade from 1950). Plotly Express prefers **long** tables, with
-one row per country and year.
+The table is **wide**: one column per country, and only the benchmark years the textbook uses (1870, 1890, 1900, 1929 and every decade from 1950).
+Plotly Express prefers **long** tables, with one row per country and year.
 
 ```{python}
 # From a wide table to a long one. A dictionary such as NAMES pairs keys (the
@@ -1013,10 +1099,10 @@ long.head()
 
 #### Beyond the textbook's six countries
 
-The Maddison Project covers far more than six countries. The file `maddison_world.csv` holds all
-of them, already in long form and in the same 2022 dollars, for every year with an estimate. A
-second file, `countries.csv`, lists every economy with its world region and its membership of the
-G7, the G20 and the OECD. Every data figure of this notebook uses it.
+The Maddison Project covers far more than six countries.
+The file `maddison_world.csv` holds all of them, already in long form and in the same 2022 dollars, for every year with an estimate.
+A second file, `countries.csv`, lists every economy with its world region and its membership of the G7, the G20 and the OECD.
+Every data figure of this notebook uses it.
 
 ```{python}
 # Load every country of the Maddison Project, and the table of country groups
@@ -1030,8 +1116,8 @@ print(
 world.head()
 ```
 
-Before we use a new file, we check that it agrees with the one we trust. For the six countries at
-the benchmark years, the two files should hold exactly the same numbers.
+Before we use a new file, we check that it agrees with the one we trust.
+For the six countries at the benchmark years, the two files should hold exactly the same numbers.
 
 ```{python}
 # Compare the two files at the textbook's benchmark years
@@ -1047,8 +1133,8 @@ print(
 )
 ```
 
-Every country keeps the same color in every figure. The textbook's countries get fixed colors of our
-palette, and each of the other countries one of 24 distinct colors.
+Every country keeps the same color in every figure.
+The countries of the textbook get fixed colors of our palette, and each of the other countries one of 24 distinct colors.
 
 ```{python}
 #| kind: drawing
@@ -1074,12 +1160,12 @@ for i, name in enumerate(countries.country):
         COLORS[name] = OTHER[i % len(OTHER)]
 ```
 
-The textbook draws this figure on a **ratio scale**: each step up the vertical axis doubles the
-value (1,000, 2,000, 4,000, ...). Equal distances then mean equal *percentage* changes, so a
-country growing at a steady rate draws a straight line (the log form of equation 3). [Chapter 3 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch03-an-overview-of-long-run-economic-growth.html) explains ratio scales in detail.
+The textbook draws this figure on a **ratio scale**: each step up the vertical axis doubles the value (1,000, 2,000, 4,000, ...).
+Equal distances then mean equal *percentage* changes, so a country growing at a steady rate draws a straight line (the log form of equation 3).
+[Chapter 3 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch03-an-overview-of-long-run-economic-growth.html) explains ratio scales in detail.
 
-The function `gdp_per_person` draws the chosen countries at the benchmark years, on a ratio or a linear
-scale. It is only drawing code, so it is folded: open it to see how it works.
+The function `gdp_per_person` draws the chosen countries at the benchmark years, on a ratio or a linear scale.
+It is only drawing code, so it is folded: open it to see how it works.
 
 ```{python}
 #| kind: drawing
@@ -1211,40 +1297,37 @@ country_menu(fig, extra, countries)
 add_bolivia(fig, on_benchmarks, "gdppc", fmt=",.0f", markers=True)
 ```
 
-**Sources.** Data: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)), converted from 2011 to 2022 dollars with the
-[U.S. Bureau of Economic Analysis GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA), via FRED.
+**Sources.** Data: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)), converted from 2011 to 2022 dollars with the [U.S. Bureau of Economic Analysis GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA), via FRED.
 Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/fig1-1.csv`]({{< book data_page_url >}}fig1-1.csv), [`data/ch01/maddison_world.csv`]({{< book data_page_url >}}maddison_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
-(see the [data notes]({{< book data_page_url >}}README.md)).
+Prepared files: [`data/ch01/fig1-1.csv`]({{< book data_page_url >}}fig1-1.csv), [`data/ch01/maddison_world.csv`]({{< book data_page_url >}}maddison_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the same Maddison Project data, in `maddison_world.csv`.
 Chart: inspired by Fig. 1.1 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
 
-On the website, the menu above the chart adds a group of countries; click a country in the legend
-to hide it, or double-click to show it alone.
+On the website, the menu above the chart adds a group of countries.
+Click a country in the legend to hide it, or double-click it to show it alone.
+In Colab, the list above the chart chooses the countries; hold Ctrl or Cmd to pick several.
 
 **What to notice.**
 
 - In every year, the richest of the six countries has several times the income of the poorest.
   In 2022 the United States leads and South Africa is last.
 - The U.K. was richer than the United States in 1870 and 1890; by 1900 the United States was ahead.
-- Japan's income fell between 1929 and 1950 (World War II) and then rose very fast: it passed
-  South Africa in the 1950s and Argentina in the 1960s. China was almost flat until 1950 and has grown
-  fast since, passing Argentina by 2020.
-- Switch to the linear scale: the lines for poorer countries are squeezed near zero, and the early
-  growth of every country becomes invisible. That is why the textbook uses a ratio scale.
-- Add South Korea: with 1,288 dollars per person in 1950 it was poorer than Japan was in 1870. It
-  grew so fast that by 2020 it had passed Japan. Many countries have no estimate before 1950, so
-  their lines start there.
+- Japan's income fell between 1929 and 1950 (World War II) and then rose very fast: it passed South Africa in the 1950s and Argentina in the 1960s.
+  China was almost flat until 1950 and has grown fast since, passing Argentina by 2020.
+- Switch to the linear scale: the lines for poorer countries are squeezed near zero, and the early growth of every country becomes invisible.
+  That is why the textbook uses a ratio scale.
+- Add South Korea: with 1,288 dollars per person in 1950 it was poorer than Japan was in 1870.
+  It grew so fast that by 2020 it had passed Japan.
+  Many countries have no estimate before 1950, so their lines start there.
 
 <!-- cell -->
 
 #### Key numbers: how much richer?
 
-The textbook asks why the typical American is "more than 10 times richer" than a century ago and
-"25 times richer" than the typical Ethiopian. A wider file holds every available year for the six
-countries and for Ethiopia, so we can check both numbers.
+The textbook asks why the typical American is "more than 10 times richer" than a century ago and "25 times richer" than the typical Ethiopian.
+A wider file holds every available year for the six countries and for Ethiopia, so we can check both numbers.
 
 ```{python}
 # Step 1: every year of the six countries and Ethiopia, as a wide table.
@@ -1266,21 +1349,22 @@ print("U.S. / Ethiopia in other years:")
 print((us / wide["ETH"]).loc[[1950, 1980, 2000, 2010, 2022]].round(1))
 ```
 
-The 25-fold gap with Ethiopia is confirmed: in 2022 the ratio is about 25.5. The "10 times richer than
-a century ago" is not: in the current Maddison data, U.S. income in 2022 is about 5.8 times its 1922
-level. A tenfold gap takes us back to 1879, about 140 years. (Fig. 7 checks the same claim with a
-different data source.) Notice too that the gap with Ethiopia
-was much larger around 2000 (about 59 times); the textbook's later mention of a "50-fold" gap fits
-those years. Ethiopia has grown fast since then. **Always check a claim against the data, and say
-which data and which year you used.**
+The 25-fold gap with Ethiopia is confirmed: in 2022 the ratio is about 25.5.
+The "10 times richer than a century ago" is not: in the current Maddison data, U.S. income in 2022 is about 5.8 times its 1922 level.
+A tenfold gap takes us back to 1879, about 140 years.
+(Fig. 7 checks the same claim with a different data source.)
+Notice too that the gap with Ethiopia was much larger around 2000 (about 59 times); the later mention in the textbook of a "50-fold" gap fits those years.
+Ethiopia has grown fast since then.
+**Always check a claim against the data, and say which data and which year you used.**
 
-**Your turn.** By what factor did GDP per person rise between 1950 and 2022 in Japan? And in the
-United States? Use the `wide` table.
+**Your turn.** By what factor did GDP per person rise between 1950 and 2022 in Japan?
+And in the United States?
+Use the `wide` table.
 
 <details><summary>Hint</summary>
 
-Divide `wide.loc[2022, "JPN"]` by `wide.loc[1950, "JPN"]`, then do the same with `"USA"`. Fast
-growth from a low starting point is called *catch-up*; Chapter 5 explains it.
+Divide `wide.loc[2022, "JPN"]` by `wide.loc[1950, "JPN"]`, then do the same with `"USA"`.
+Fast growth from a low starting point is called *catch-up*; Chapter 5 explains it.
 
 </details>
 
@@ -1292,16 +1376,17 @@ growth from a low starting point is called *catch-up*; Chapter 5 explains it.
 ## Recessions, inflation and unemployment
 
 Next come three facts about how economies move from year to year: jobs lost in recessions, bursts of inflation, and lasting differences in unemployment.
+Fig. 2 follows employment in the United States, Fig. 3 inflation in four rich economies, and Fig. 4 unemployment in the United States, Europe and Japan.
+Each figure starts from the series of the textbook and then widens the view to other countries.
 
 <!-- cell -->
 
 ### Fig. 2: The U.S. employment-population ratio
 
 **Goal.** See how recessions show up in the labor market.
-
-The employment-population ratio is the percentage of the adult population that has a job. It is
-monthly data, so we tell pandas that the `date` column holds dates. A second small file lists the
-start (peak) and end (trough) month of every U.S. recession since 1960, as dated by the NBER.
+The employment-population ratio is the percentage of the adult population that has a job.
+It is monthly data, so we tell pandas that the `date` column holds dates.
+A second small file lists the start (peak) and end (trough) month of every U.S. recession since 1960, as dated by the NBER.
 
 ```{python}
 # Load the monthly ratio and the recession dates. `parse_dates=["date"]` turns
@@ -1312,8 +1397,9 @@ recessions = pd.read_csv(data("recessions.csv"), parse_dates=["peak", "trough"])
 emp.tail()
 ```
 
-Look at the dates in the last rows: September 2025 is followed by November 2025. A whole month is
-missing. Let us check how many months should be there.
+Look at the dates in the last rows: September 2025 is followed by November 2025.
+A whole month is missing.
+Let us check how many months should be there.
 
 ```{python}
 # Which months are missing? `pd.date_range(..., freq="MS")` lists the first day
@@ -1328,8 +1414,8 @@ print(
 )
 ```
 
-October 2025 is missing because the Bureau of Labor Statistics did not collect its survey during
-the federal government shutdown of that autumn. The chart simply joins September and November.
+October 2025 is missing because the Bureau of Labor Statistics did not collect its survey during the federal government shutdown of that autumn.
+The chart simply joins September and November.
 Gaps like this are common in real data, which is why we check before we compute.
 
 ```{python}
@@ -1387,10 +1473,8 @@ hide_bolivia(fig)
 fig.show()
 ```
 
-**Sources.** Data: [U.S. Bureau of Labor Statistics, Current Population Survey, Employment-Population Ratio (`EMRATIO`)](https://fred.stlouisfed.org/series/EMRATIO), via FRED;
-recession dates: [NBER business cycle dates](https://www.nber.org/research/business-cycle-dating), as in [the NBER-based recession indicator (`USREC`)](https://fred.stlouisfed.org/series/USREC), via FRED.
-Prepared files: [`data/ch01/fig1-2.csv`]({{< book data_page_url >}}fig1-2.csv) and [`data/ch01/recessions.csv`]({{< book data_page_url >}}recessions.csv)
-(see the [data notes]({{< book data_page_url >}}README.md)).
+**Sources.** Data: [U.S. Bureau of Labor Statistics, Current Population Survey, Employment-Population Ratio (`EMRATIO`)](https://fred.stlouisfed.org/series/EMRATIO), via FRED; recession dates: [NBER business cycle dates](https://www.nber.org/research/business-cycle-dating), as in [the NBER-based recession indicator (`USREC`)](https://fred.stlouisfed.org/series/USREC), via FRED.
+Prepared files: [`data/ch01/fig1-2.csv`]({{< book data_page_url >}}fig1-2.csv) and [`data/ch01/recessions.csv`]({{< book data_page_url >}}recessions.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend, on its own scale): [International Labour Organization modelled estimates, Employment to population ratio, 15+ (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS), yearly, via the World Bank; file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
 Chart: inspired by Fig. 1.2 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
@@ -1399,18 +1483,16 @@ Chart: inspired by Fig. 1.2 in Jones (2024), [*Macroeconomics*, 6th ed.](https:/
 **What to notice.**
 
 - The ratio rose from about 56 percent in the early 1960s to a peak of 64.7 percent in April 2000.
-- It falls in every recession (the shaded bands), but the last two falls are far deeper than the
-  others: the 2007–09 recession and the Covid-19 collapse of spring 2020.
-- After 2009 the recovery was slow. After the Covid drop the ratio bounced back within two years,
-  but it has not returned to its February 2020 level of 61.1 percent.
+- It falls in every recession (the shaded bands), but the last two falls are far deeper than the others: the 2007–09 recession and the Covid-19 collapse of spring 2020.
+- After 2009 the recovery was slow.
+  After the Covid drop the ratio bounced back within two years, but it has not returned to its February 2020 level of 61.1 percent.
 
 <!-- cell -->
 
 #### Key numbers: how deep was each fall?
 
-The textbook says that the two latest recessions brought the sharpest declines in employment in more
-than 50 years. For each recession, we compare the ratio in the peak month with its lowest value up to
-two years after the trough (employment often keeps falling after a recession ends).
+The textbook says that the two latest recessions brought the sharpest declines in employment in more than 50 years.
+For each recession, we compare the ratio in the peak month with its lowest value up to two years after the trough (employment often keeps falling after a recession ends).
 
 ```{python}
 # The fall of the ratio in each recession. `set_index("date")` uses the dates as
@@ -1432,18 +1514,17 @@ pd.DataFrame(
 ).round(1)
 ```
 
-Before 2007, no recession lowered the ratio by more than 2.4 points. The 2007–09 recession lowered it by
-4.5 points and the Covid-19 recession by 9.9 points, from 61.1 to 51.2 percent in just two months. The
-textbook's claim holds.
+Before 2007, no recession lowered the ratio by more than 2.4 points.
+The 2007–09 recession lowered it by 4.5 points and the Covid-19 recession by 9.9 points, from 61.1 to 51.2 percent in just two months.
+The claim of the textbook holds.
 
 <!-- cell -->
 
 #### Beyond the United States: employment around the world
 
-The International Labour Organization (ILO) estimates the employment-population ratio for almost every
-country, once a year since 1991, and the World Bank publishes these estimates. The concept is the same as
-in the textbook's figure, with one difference: the ILO counts adults from age 15, the U.S. Bureau of Labor
-Statistics from age 16. Let us see how much that matters for the United States.
+The International Labour Organization (ILO) estimates the employment-population ratio for almost every country, once a year since 1991, and the World Bank publishes these estimates.
+The concept is the same as in the figure of the textbook, with one difference: the ILO counts adults from age 15, the U.S. Bureau of Labor Statistics from age 16.
+Let us see how much that matters for the United States.
 
 ```{python}
 # Step 1: load the ILO estimates of every country
@@ -1463,9 +1544,8 @@ print("ILO (ages 15+) minus BLS (ages 16+), U.S., percentage points:")
 print((ilo_us - us_yearly).dropna().round(1).loc[[1991, 2000, 2010, 2020, 2025]])
 ```
 
-The two U.S. series differ by about one point or less, because the ILO also counts 15-year-olds,
-few of whom work. The ups and downs are the same, so we can compare countries with the ILO series.
-
+The two U.S. series differ by about one point or less, because the ILO also counts 15-year-olds, few of whom work.
+The ups and downs are the same, so we can compare countries with the ILO series.
 The function `employment_chart` draws the ILO ratio of the chosen countries; its code is folded below.
 
 ```{python}
@@ -1538,33 +1618,31 @@ country_menu(
 add_bolivia(fig, employment, "emp_pop_ratio")
 ```
 
-**Sources.** Data: [International Labour Organization modelled estimates, Employment to population ratio, 15+ (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS),
-via the World Bank's World Development Indicators. Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/employment_world.csv`]({{< book data_page_url >}}employment_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
-(see the [data notes]({{< book data_page_url >}}README.md)).
+**Sources.** Data: [International Labour Organization modelled estimates, Employment to population ratio, 15+ (`SL.EMP.TOTL.SP.ZS`)](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS), via the World Bank's World Development Indicators.
+Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
+Prepared files: [`data/ch01/employment_world.csv`]({{< book data_page_url >}}employment_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the same ILO series.
 Chart: inspired by Fig. 1.2 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
 
-On the website, the menu above the chart adds a group of countries; click a country in the legend to hide it.
+On the website, the menu above the chart adds a group of countries, and a click on a country in the legend hides it.
+In Colab, the list above the chart chooses the countries; hold Ctrl or Cmd to pick several.
 
-- Add Germany and Japan. In 2020 the U.S. ratio (ILO, yearly) fell by 3.9 points, Germany's by only
-  1.2 and Japan's by 0.3. Both countries paid firms to keep workers on reduced hours instead of laying
-  them off, so the Covid-19 recession cost far fewer jobs there.
-- Germany's ratio rose from 53.9 percent in 2007 to 59.4 percent in 2019, while the U.S. ratio fell from
-  62.0 to 60.5 percent: a recession is not the only thing that moves employment.
-- Ratios differ a lot across countries, from below 30 percent (e.g. Yemen) to above 80 percent (e.g.
-  Tanzania, Qatar). Low ratios often mean that few women work for pay; very high ones often mean that
-  people cannot afford not to work. These numbers are model-based ILO estimates, so read single years
-  for poor countries with care.
+- Add Germany and Japan.
+  In 2020 the U.S. ratio (ILO, yearly) fell by 3.9 points, Germany's by only 1.2 and Japan's by 0.3.
+  Both countries paid firms to keep workers on reduced hours instead of laying them off, so the Covid-19 recession cost far fewer jobs there.
+- Germany's ratio rose from 53.9 percent in 2007 to 59.4 percent in 2019, while the U.S. ratio fell from 62.0 to 60.5 percent: a recession is not the only thing that moves employment.
+- Ratios differ a lot across countries, from below 30 percent (e.g. Yemen) to above 80 percent (e.g. Tanzania, Qatar).
+  Low ratios often mean that few women work for pay; very high ones often mean that people cannot afford not to work.
+  These numbers are model-based ILO estimates, so read single years for poor countries with care.
 
 **Your turn.** In which month after April 2020 did the ratio first get back to 60 percent?
 
 <details><summary>Hint</summary>
 
-`ratio["2020-05":]` keeps the months from May 2020 on. Add a condition in square brackets to keep the
-months with a value of at least 60, then look at the first row with `.head(1)`.
+`ratio["2020-05":]` keeps the months from May 2020 on.
+Add a condition in square brackets to keep the months with a value of at least 60, then look at the first row with `.head(1)`.
 
 </details>
 
@@ -1576,10 +1654,9 @@ months with a value of at least 60, then look at the first row with `.head(1)`.
 ### Fig. 3: Inflation rates in certain rich countries
 
 **Goal.** Document the history of inflation in four rich economies.
-
-The **inflation rate** is the percentage change in consumer prices over a year. The file
-`fig1-3.csv` has one column per economy, for the textbook's four. We rename the columns, because we will
-use this table to average inflation over eras below.
+The **inflation rate** is the percentage change in consumer prices over a year.
+The file `fig1-3.csv` has one column per economy, for the four economies of the textbook.
+We rename the columns, because we will use this table to average inflation over eras below.
 
 ```{python}
 # Load Fig. 3's data and give the columns short names;
@@ -1596,9 +1673,9 @@ inflation = inflation.rename(
 inflation.tail(3)
 ```
 
-The same inflation rates exist for about 200 economies. `inflation_world.csv` is a long table: the
-textbook's four economies (copied from `fig1-3.csv`), and every other country from the World Bank. The
-`source` column says where each number comes from.
+The same inflation rates exist for about 200 economies.
+`inflation_world.csv` is a long table: the four economies of the textbook (copied from `fig1-3.csv`), and every other country from the World Bank.
+The `source` column says where each number comes from.
 
 ```{python}
 # Load the inflation rates of every economy. `.value_counts()` counts how often
@@ -1608,14 +1685,13 @@ print(world_inflation.source.value_counts())
 world_inflation[world_inflation.country == "Argentina"].head(3)
 ```
 
-The World Bank's main database (WDI) has no Argentine inflation before 2018: from 2007 to 2015 the
-official price index was widely judged to understate inflation. For such gaps the file uses the
-World Bank's Global Inflation Database (`GID`), which collects the best available estimates. **Always look
-at where a number comes from.**
+The World Bank's main database (WDI) has no Argentine inflation before 2018: from 2007 to 2015 the official price index was widely judged to understate inflation.
+For such gaps the file uses the World Bank's Global Inflation Database (`GID`), which collects the best available estimates.
+Always look at where a number comes from.
 
-The chart below draws the chosen economies. The vertical axis runs from −5 to 25 percent, and it is widened
-in steps (to 50, 100, ... percent) when a chosen country had higher inflation. `add_hline` draws a horizontal
-line, here a dashed zero line: below it, prices fall (*deflation*).
+The chart below draws the chosen economies.
+The vertical axis runs from −5 to 25 percent, and it is widened in steps (to 50, 100, ... percent) when a chosen country had higher inflation.
+`add_hline` draws a horizontal line, here a dashed zero line: below it, prices fall (*deflation*).
 
 ```{python}
 #| kind: drawing
@@ -1707,36 +1783,32 @@ country_menu(
 add_bolivia(fig, world_inflation, "inflation", fmt=",.1f")
 ```
 
-**Sources.** Data: [World Bank, World Development Indicators, Inflation, consumer prices (`FP.CPI.TOTL.ZG`)](https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG), also via FRED for the
-[United Kingdom (`FPCPITOTLZGGBR`)](https://fred.stlouisfed.org/series/FPCPITOTLZGGBR), the [euro area (`FPCPITOTLZGEMU`)](https://fred.stlouisfed.org/series/FPCPITOTLZGEMU) and [Japan (`FPCPITOTLZGJPN`)](https://fred.stlouisfed.org/series/FPCPITOTLZGJPN);
-United States: [U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers (`CPIAUCNS`)](https://fred.stlouisfed.org/series/CPIAUCNS), via FRED;
-gaps filled from the [World Bank's Global Inflation Database](https://www.worldbank.org/en/research/brief/inflation-database)
-(Ha, Kose and Ohnsorge). Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/fig1-3.csv`]({{< book data_page_url >}}fig1-3.csv), [`data/ch01/inflation_world.csv`]({{< book data_page_url >}}inflation_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
-(see the [data notes]({{< book data_page_url >}}README.md)).
+**Sources.** Data: [World Bank, World Development Indicators, Inflation, consumer prices (`FP.CPI.TOTL.ZG`)](https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG), also via FRED for the [United Kingdom (`FPCPITOTLZGGBR`)](https://fred.stlouisfed.org/series/FPCPITOTLZGGBR), the [euro area (`FPCPITOTLZGEMU`)](https://fred.stlouisfed.org/series/FPCPITOTLZGEMU) and [Japan (`FPCPITOTLZGJPN`)](https://fred.stlouisfed.org/series/FPCPITOTLZGJPN); United States: [U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers (`CPIAUCNS`)](https://fred.stlouisfed.org/series/CPIAUCNS), via FRED; gaps filled from the [World Bank's Global Inflation Database](https://www.worldbank.org/en/research/brief/inflation-database) (Ha, Kose and Ohnsorge).
+Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
+Prepared files: [`data/ch01/fig1-3.csv`]({{< book data_page_url >}}fig1-3.csv), [`data/ch01/inflation_world.csv`]({{< book data_page_url >}}inflation_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the same [World Bank series (`FP.CPI.TOTL.ZG`)](https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG), from the consumer price index of Bolivia's [National Statistics Institute (INE)](https://www.ine.gob.bo/).
 Chart: inspired by Fig. 1.3 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
 
-On the website, the menu above the chart adds a group of countries; click a name in the legend to hide
-that line, or double-click it to show it alone.
+On the website, the menu above the chart adds a group of countries.
+Click a name in the legend to hide that line, or double-click it to show it alone.
+In Colab, the list above the chart chooses the countries; hold Ctrl or Cmd to pick several.
 
 **What to notice.**
 
-- Inflation peaked in the 1970s: Japan at 23 percent in 1974, the U.K. at 24 percent in 1975, the
-  United States at 13.5 percent in 1980.
+- Inflation peaked in the 1970s: Japan at 23 percent in 1974, the U.K. at 24 percent in 1975, the United States at 13.5 percent in 1980.
 - From the mid-1990s to 2019, inflation was low and stable everywhere, and Japan often had deflation.
-- In 2021–2022 inflation jumped in all four economies. Hover over 2022 to compare them.
-- Add Germany: its inflation peaked at only 7.0 percent in 1973, about as high as in 2022 (6.9
-  percent). Add Argentina: the axis jumps to 5,000 percent, because prices rose 3,080 percent in 1989
-  (*hyperinflation*); prices were almost stable from 1995 to 2001, and inflation was back above 100 percent in 2023–24.
+- In 2021–2022 inflation jumped in all four economies.
+  Hover over 2022 to compare them.
+- Add Germany: its inflation peaked at only 7.0 percent in 1973, about as high as in 2022 (6.9 percent).
+  Add Argentina: the axis jumps to 5,000 percent, because prices rose 3,080 percent in 1989 (*hyperinflation*); prices were almost stable from 1995 to 2001, and inflation was back above 100 percent in 2023–24.
 
 <!-- cell -->
 
 #### Key numbers: three eras of inflation
 
-To check the caption's story, we average inflation over eras.
+To check the story of the caption, we average inflation over eras.
 
 ```{python}
 # Step 1: sort each year into an era. `pd.cut` puts each year into a bin: the
@@ -1758,17 +1830,15 @@ inflation["era"] = pd.cut(
 ```
 
 Average inflation in the 1970s ranged from about 7 percent (United States) to almost 13 percent (U.K.).
-From 1990 to 2019 it averaged about 2.5 percent in the United States, the U.K. and the euro area, and
-0.5 percent in Japan. It then rose again after 2020. In our data, U.S. inflation in 2022 was 8.0 percent,
-higher than the 6.4 percent the textbook shows, probably because the full-year figure was not yet
-available when the book was written.
+From 1990 to 2019 it averaged about 2.5 percent in the United States, the U.K. and the euro area, and 0.5 percent in Japan.
+It then rose again after 2020.
+In our data, U.S. inflation in 2022 was 8.0 percent, higher than the 6.4 percent the textbook shows, probably because the full-year figure was not yet available when the book was written.
 
 **Your turn.** In which year did inflation reach its highest value in each of the four economies?
 
 <details><summary>Hint</summary>
 
-`inflation.set_index("year")[["U.S.", "U.K.", "Euro area", "Japan"]].idxmax()` gives, for each column,
-the row label (the year) of its largest value.
+`inflation.set_index("year")[["U.S.", "U.K.", "Euro area", "Japan"]].idxmax()` gives, for each column, the row label (the year) of its largest value.
 
 </details>
 
@@ -1780,10 +1850,8 @@ the row label (the year) of its largest value.
 ### Fig. 4: The unemployment rate in the U.S., Europe and Japan
 
 **Goal.** Compare unemployment across three large economies, and test a claim about Europe.
-
-The **unemployment rate** is the share of the labor force (people who have a job or are looking for
-one) that is looking for work but does not have a job. "Europe" here is the euro area of 12 countries,
-from the European Commission's AMECO database; it starts in 1960.
+The **unemployment rate** is the share of the labor force (people who have a job or are looking for one) that is looking for work but does not have a job.
+"Europe" here is the euro area of 12 countries, from the European Commission's AMECO database; it starts in 1960.
 
 ```{python}
 # Load Fig. 4's data and name the columns after the economies
@@ -1798,13 +1866,13 @@ unemp = unemp.rename(
 unemp.head(7)
 ```
 
-The empty cells (`NaN`, "not a number") in the Europe column are the years 1955–1959, before the
-series starts. pandas skips them when it computes averages.
+The empty cells (`NaN`, "not a number") in the Europe column are the years 1955–1959, before the series starts.
+pandas skips them when it computes averages.
+An average for Europe therefore covers only the years in which its series exists.
 
-Other countries publish unemployment rates too. `unemployment_world.csv` holds the textbook's three
-series (copied from `fig1-4.csv`), the European Commission's AMECO series for 40 other mostly European
-and rich countries (from 1960), and ILO estimates from the World Bank for the other OECD and G20 members
-(from 1991). All follow the same international (ILO) definition of unemployment.
+Other countries publish unemployment rates too.
+`unemployment_world.csv` holds the three series of the textbook (copied from `fig1-4.csv`), the European Commission's AMECO series for 40 other mostly European and rich countries (from 1960), and ILO estimates from the World Bank for the other OECD and G20 members (from 1991).
+All follow the same international (ILO) definition of unemployment.
 
 ```{python}
 # Load the rates of every economy, and count the countries from each source
@@ -1812,13 +1880,11 @@ world_unemp = pd.read_csv(data("unemployment_world.csv"))
 world_unemp.groupby("source").country.nunique()
 ```
 
-The textbook says that over the past two decades unemployment has been "nearly twice as high in
-Europe as in the United States" (Jones 2024). The function below draws the chosen economies, shades a period, and
-computes the average ratio of the European rate to the U.S. rate in that period. The vertical axis
-runs to 14 percent, and to 30 or 40 percent when a chosen country had higher unemployment.
+The textbook says that over the past two decades unemployment has been "nearly twice as high in Europe as in the United States" (Jones 2024).
+The function below draws the chosen economies, shades a period, and computes the average ratio of the European rate to the U.S. rate in that period.
+The vertical axis runs to 14 percent, and to 30 or 40 percent when a chosen country had higher unemployment.
 
-First the number in the title: `europe_us_ratio` divides Europe's rate by the U.S. rate in every year of the
-period, and averages the result.
+First the number in the title: `europe_us_ratio` divides Europe's rate by the U.S. rate in every year of the period, and averages the result.
 
 ```{python}
 def europe_us_ratio(period):
@@ -1927,30 +1993,27 @@ country_menu(fig, others, countries)
 add_bolivia(fig, world_unemp, "unrate")
 ```
 
-**Sources.** Data: [U.S. Bureau of Labor Statistics, Unemployment Rate (`UNRATE`)](https://fred.stlouisfed.org/series/UNRATE), via FRED;
-Japan: [OECD, Infra-annual labour statistics, unemployment rate (`LRHUTTTTJPA156S`)](https://fred.stlouisfed.org/series/LRHUTTTTJPA156S), via FRED;
-Europe (the euro area of 12) and 40 other countries: [European Commission, AMECO database, unemployment rate (`ZUTN`)](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en);
-other OECD and G20 members: [International Labour Organization modelled estimates, Unemployment, total (`SL.UEM.TOTL.ZS`)](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS),
-via the World Bank's World Development Indicators. Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/fig1-4.csv`]({{< book data_page_url >}}fig1-4.csv), [`data/ch01/unemployment_world.csv`]({{< book data_page_url >}}unemployment_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
-(see the [data notes]({{< book data_page_url >}}README.md)).
+**Sources.** Data: [U.S. Bureau of Labor Statistics, Unemployment Rate (`UNRATE`)](https://fred.stlouisfed.org/series/UNRATE), via FRED; Japan: [OECD, Infra-annual labour statistics, unemployment rate (`LRHUTTTTJPA156S`)](https://fred.stlouisfed.org/series/LRHUTTTTJPA156S), via FRED; Europe (the euro area of 12) and 40 other countries: [European Commission, AMECO database, unemployment rate (`ZUTN`)](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en); other OECD and G20 members: [International Labour Organization modelled estimates, Unemployment, total (`SL.UEM.TOTL.ZS`)](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS), via the World Bank's World Development Indicators.
+Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
+Prepared files: [`data/ch01/fig1-4.csv`]({{< book data_page_url >}}fig1-4.csv), [`data/ch01/unemployment_world.csv`]({{< book data_page_url >}}unemployment_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): [International Labour Organization modelled estimates, Unemployment, total (`SL.UEM.TOTL.ZS`)](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS), via the World Bank, from 1991.
 Chart: inspired by Fig. 1.4 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
 
-On the website, the menu above the chart adds a group of countries; click a country in the legend to hide it.
+On the website, the menu above the chart adds a group of countries, and a click on a country in the legend hides it.
+In Colab, the slider above the chart sets the period.
+The list below the slider chooses the countries; hold Ctrl or Cmd to pick several.
 
 **What to notice.**
 
-- Over the last 20 years (2006–2025), European unemployment was on average about 1.6 times the U.S.
-  rate: much higher, though a bit less than "nearly twice".
+- Over the last 20 years (2006–2025), European unemployment was on average about 1.6 times the U.S. rate: much higher, though a bit less than "nearly twice".
 - From 1960 to 1978 Europe's rate was *below* the U.S. rate every year, on average just over half of it.
   Choose the period 1960–1979 to see it.
 - Japan's unemployment rate stayed low throughout, never above 5.4 percent.
-- "Europe" hides large differences. Add Spain and Greece: both passed 26 percent in 2013, after the
-  euro-area debt crisis. Add Germany: its rate fell from 10.5 percent in 2005 to 3.8 percent in 2025,
-  below the U.S. rate.
+- "Europe" hides large differences.
+  Add Spain and Greece: both passed 26 percent in 2013, after the euro-area debt crisis.
+  Add Germany: its rate fell from 10.5 percent in 2005 to 3.8 percent in 2025, below the U.S. rate.
 
 <!-- cell -->
 
@@ -1972,11 +2035,12 @@ print(
 )
 ```
 
-Europe first overtook the United States in 1979. The two rates crossed back and forth in the early
-1980s; from 1984 on, Europe was higher in every year except 2020, when the Covid-19 shock sent U.S.
-unemployment to 8.1 percent.
+Europe first overtook the United States in 1979.
+The two rates crossed back and forth in the early 1980s.
+From 1984 on, Europe was higher in every year except 2020, when the Covid-19 shock sent U.S. unemployment to 8.1 percent.
 
-**Your turn.** Japan's unemployment rate was higher than the U.S. rate in only a few years. Which ones?
+**Your turn.** Japan's unemployment rate was higher than the U.S. rate in only a few years.
+Which ones?
 
 <details><summary>Hint</summary>
 
@@ -1991,17 +2055,18 @@ Copy the first line of the cell above, and compare the `"Japan"` column with the
 
 ## Budget and trade deficits
 
-Two deficits often make the news: the government spending more than it collects, and a country buying more from abroad than it sells. Here we look at both for the United States.
+Two deficits often make the news: the government spending more than it collects, and a country buying more from abroad than it sells.
+Here we look at both for the United States.
+Fig. 5 draws each as a share of GDP, for the reason given in Step 4 of the Model overview.
 
 <!-- cell -->
 
 ### Fig. 5: Budget and trade deficits in the United States
 
 **Goal.** Look at two deficits that often appear in the news.
-
-The **budget deficit** is what the federal government spends beyond its revenue, and the **trade
-deficit** is what the country imports beyond its exports. Both are measured as a percentage of GDP,
-so that years with very different GDP can be compared. A *negative* deficit is a surplus.
+The **budget deficit** is what the federal government spends beyond its revenue, and the **trade deficit** is what the country imports beyond its exports.
+Both are measured as a percentage of GDP, so that years with very different GDP can be compared.
+A *negative* deficit is a surplus.
 
 ```{python}
 # Load Fig. 5's data and give the two columns short names
@@ -2015,12 +2080,11 @@ deficits = deficits.rename(
 deficits.tail(3)
 ```
 
-`deficits_world.csv` has the same two deficits for about 200 countries. Its U.S. rows are the textbook's
-(the **federal** budget). For the other countries the budget deficit is that of the **general government**
-(federal, state and local governments together), from the IMF, and the trade deficit comes from the World
-Bank; IMF budget data start around 1980–2000. For the United States, the general-government deficit
-averaged about 1.2 points of GDP more than the federal one in 2001–2025, partly because states and
-cities borrow too. Keep this difference in mind when you compare countries.
+`deficits_world.csv` has the same two deficits for about 200 countries.
+Its U.S. rows are those of the textbook (the **federal** budget).
+For the other countries the budget deficit is that of the **general government** (federal, state and local governments together), from the IMF, and the trade deficit comes from the World Bank; IMF budget data start around 1980–2000.
+For the United States, the general-government deficit averaged about 1.2 points of GDP more than the federal one in 2001–2025, partly because states and cities borrow too.
+Keep this difference in mind when you compare countries.
 
 ```{python}
 # Load the two deficits of every country, and look at Germany's last rows
@@ -2028,8 +2092,7 @@ world_deficits = pd.read_csv(data("deficits_world.csv"))
 world_deficits[world_deficits.country == "Germany"].tail(3)
 ```
 
-The function `deficits_chart` draws both deficits of one country, with a dashed zero line; its code is folded
-below.
+The function `deficits_chart` draws both deficits of one country, with a dashed zero line; its code is folded below.
 
 ```{python}
 #| kind: drawing
@@ -2108,28 +2171,27 @@ for trace in fig.data[-len(deficits_chart("Bolivia").data):]:
 fig
 ```
 
-**Sources.** Data: U.S. Bureau of Economic Analysis, national accounts, via FRED: [federal government net saving (`FGDEF`)](https://fred.stlouisfed.org/series/FGDEF), [net exports (`NETEXP`)](https://fred.stlouisfed.org/series/NETEXP) and [GDP (`GDP`)](https://fred.stlouisfed.org/series/GDP);
-other countries: [IMF, World Economic Outlook, general government net lending/borrowing (`GGXCNL_NGDP`)](https://www.imf.org/external/datamapper/GGXCNL_NGDP) and
-[World Bank, World Development Indicators, External balance on goods and services (`NE.RSB.GNFS.ZS`)](https://data.worldbank.org/indicator/NE.RSB.GNFS.ZS). Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
-Prepared files: [`data/ch01/fig1-5.csv`]({{< book data_page_url >}}fig1-5.csv), [`data/ch01/deficits_world.csv`]({{< book data_page_url >}}deficits_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv)
-(see the [data notes]({{< book data_page_url >}}README.md)).
+**Sources.** Data: U.S. Bureau of Economic Analysis, national accounts, via FRED: [federal government net saving (`FGDEF`)](https://fred.stlouisfed.org/series/FGDEF), [net exports (`NETEXP`)](https://fred.stlouisfed.org/series/NETEXP) and [GDP (`GDP`)](https://fred.stlouisfed.org/series/GDP); other countries: [IMF, World Economic Outlook, general government net lending/borrowing (`GGXCNL_NGDP`)](https://www.imf.org/external/datamapper/GGXCNL_NGDP) and [World Bank, World Development Indicators, External balance on goods and services (`NE.RSB.GNFS.ZS`)](https://data.worldbank.org/indicator/NE.RSB.GNFS.ZS).
+Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
+Prepared files: [`data/ch01/fig1-5.csv`]({{< book data_page_url >}}fig1-5.csv), [`data/ch01/deficits_world.csv`]({{< book data_page_url >}}deficits_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (last in the menu): the same IMF and World Bank series (general government budget).
 Chart: inspired by Fig. 1.5 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
 
-The website's menu lists the G20 and OECD members, and Bolivia; in Colab you can choose any of the countries.
+The menu of the website lists the G20 and OECD members, and Bolivia.
+In Colab, the menu above the chart lists every country of the file.
+Choosing a country redraws the chart at once.
 
 **What to notice.**
 
-- The budget deficit jumps in recessions (1975, the early 1980s, 2009–2010) and above all in 2020,
-  when it reached almost 14 percent of GDP.
-- The trade deficit was near zero, usually a small surplus, until the mid-1970s. It peaked in 2006 at 5.7 percent of GDP.
+- The budget deficit jumps in recessions (1975, the early 1980s, 2009–2010) and above all in 2020, when it reached almost 14 percent of GDP.
+- The trade deficit was near zero, usually a small surplus, until the mid-1970s.
+  It peaked in 2006 at 5.7 percent of GDP.
 - In 2025 the budget deficit was still about 5.8 percent of GDP and the trade deficit about 3 percent.
-- Choose Germany: it runs trade *surpluses* (negative deficits), 7.4 percent of GDP in 2015. Its budget
-  deficit of 9.4 percent in 1995 is an accounting event, not a spending spree: that year the government took
-  over the debts of the agency that had privatized East German firms. Choose Greece: a budget deficit of
-  15.4 percent of GDP in 2009 started its debt crisis.
+- Choose Germany: it runs trade *surpluses* (negative deficits), 7.4 percent of GDP in 2015.
+  Its budget deficit of 9.4 percent in 1995 is an accounting event, not a spending spree: that year the government took over the debts of the agency that had privatized East German firms.
+  Choose Greece: a budget deficit of 15.4 percent of GDP in 2009 started its debt crisis.
 
 <!-- cell -->
 
@@ -2150,12 +2212,13 @@ for column in ["Budget deficit", "Trade deficit"]:
     )
 ```
 
-**Your turn.** In how many years since 1960 were *both* deficits above 3 percent of GDP? Which years?
+**Your turn.** In how many years since 1960 were *both* deficits above 3 percent of GDP?
+Which years?
 
 <details><summary>Hint</summary>
 
-Combine two conditions with `&`, as in Fig. 4:
-`deficits[(deficits["Budget deficit"] > 3) & (deficits["Trade deficit"] > 3)]`. `len(...)` counts the rows.
+Combine two conditions with `&`, as in Fig. 4: `deficits[(deficits["Budget deficit"] > 3) & (deficits["Trade deficit"] > 3)]`.
+`len(...)` counts the rows.
 
 </details>
 
@@ -2166,32 +2229,32 @@ Combine two conditions with `&`, as in Fig. 4:
 
 ## What a model does
 
-With the facts in hand, we turn to the tool that explains them. A small live model shows how inputs go in and outcomes come out.
+With the facts in hand, we turn to the tool that explains them.
+A small live model shows how inputs go in and outcomes come out.
+Its sliders change the inputs, and the chart shows the outcomes at once.
 
 <!-- cell -->
 
 ### Fig. 6: The structure of economic models
 
 **Goal.** See what a model does: it takes **inputs** and determines **outcomes**.
-
-Every economic model has the same structure. The model builder picks the inputs:
+Every economic model has the same structure.
+The model builder picks the inputs:
 
 - **parameters**, fixed numbers such as $\bar{a}$, $\bar{\ell}$, $\bar{f}$, or a minimum wage set by law;
-- **exogenous variables**, inputs that may change over time in a way the model builder decides in
-  advance, such as the number of people in the economy.
+- **exogenous variables**, inputs that may change over time in a way the model builder decides in advance, such as the number of people in the economy.
 
-The model, a set of equations, then determines the **endogenous variables**, here the wage and
-employment. The textbook draws this as three boxes: inputs → MODEL → outcomes. Below, the boxes are
-live: every slider is an input, and the right box shows the outcomes the model computes.
+The model, a set of equations, then determines the **endogenous variables**, here the wage and employment.
+The textbook draws this as three boxes: inputs → MODEL → outcomes.
+Below, the boxes are live: every slider is an input, and the right box shows the outcomes the model computes.
 
-We add one input the textbook mentions as an example of a parameter: a **minimum wage**. If it is
-below $w^*$, it has no effect. If it is above $w^*$, the wage equals the minimum wage, firms hire only the
-hours they demand at that wage, and the hours that workers offer but cannot sell are unemployment,
-$L^s - L^d$, which is equation (8) of the Model overview. (Think of $\bar{\ell}$ as growing with the number of people in the economy: more people
-offer more hours at any wage.)
+We add one input the textbook mentions as an example of a parameter: a **minimum wage**.
+If it is below $w^*$, it has no effect.
+If it is above $w^*$, the wage equals the minimum wage, firms hire only the hours they demand at that wage, and the hours that workers offer but cannot sell are unemployment, $L^s - L^d$, which is equation (8) of the Model overview.
+(Think of $\bar{\ell}$ as growing with the number of people in the economy: more people offer more hours at any wage.)
 
-First we compute the outcomes. `labor_outcomes` puts the inputs into the model: it finds $w^*$, applies the
-minimum wage, and returns the wage, employment and unemployment.
+First we compute the outcomes.
+`labor_outcomes` puts the inputs into the model: it finds $w^*$, applies the minimum wage, and returns the wage, employment and unemployment.
 
 ```{python}
 def labor_outcomes(a, l, f, w_min):
@@ -2359,15 +2422,16 @@ slider_figure(
 
 **What to notice.**
 
-- With the textbook's inputs, the outcomes are $w^* = 10$ and $L^* = 50$, and nobody who wants to work
-  at that wage is left out.
-- A minimum wage of 5 or 10 changes nothing, because it is not above the market wage. A minimum wage
-  of 12 raises the wage to 12, cuts employment to 48, and leaves 6 hours of unemployment.
-- You never set the wage or employment directly: they are *endogenous*. You only change inputs, and the
-  model works out the outcomes. That is what the textbook means by running an **experiment** with a model.
+- With the inputs of the textbook, the outcomes are $w^* = 10$ and $L^* = 50$, and nobody who wants to work at that wage is left out.
+- A minimum wage of 5 or 10 changes nothing, because it is not above the market wage.
+  A minimum wage of 12 raises the wage to 12, cuts employment to 48, and leaves 6 hours of unemployment.
+- You never set the wage or employment directly: they are *endogenous*.
+  You only change inputs, and the model works out the outcomes.
+  That is what the textbook means by running an **experiment** with a model.
 
-**Your turn.** Set the minimum wage to 15. How much unemployment does the model predict? Then check the
-number with `labor_supply` and `labor_demand` in the cell below.
+**Your turn.** Set the minimum wage to 15.
+How much unemployment does the model predict?
+Then check the number with `labor_supply` and `labor_demand` in the cell below.
 
 <details><summary>Hint</summary>
 
@@ -2383,18 +2447,18 @@ Unemployment is `labor_supply(15) - labor_demand(15)`, with the default values o
 ## The long run and the short run
 
 One chart organizes the whole textbook: the steady rise of U.S. income per person over 150 years, and the swings around that trend.
+The steady rise is what the long run studies, and the swings are what the short run studies.
+Fig. 7 draws the chart and measures both parts.
 
 <!-- cell -->
 
 ### Fig. 7: Per capita GDP in the United States
 
-**Goal.** See the three features of the graph that organizes the whole textbook: long-run growth,
-short-run fluctuations, and the question of what comes next.
-
-The file has two columns. `gdppc_actual` is real GDP per person. `gdppc_potential` is **potential
-output**: what GDP per person would be if prices were fully flexible and all resources were fully
-employed. From 1949 on, potential output comes from the Congressional Budget Office (CBO); before
-1949 it is a smooth statistical trend of the actual series, so the early years should be read with care.
+**Goal.** See the three features of the graph that organizes the whole textbook: long-run growth, short-run fluctuations, and the question of what comes next.
+The file has two columns.
+`gdppc_actual` is real GDP per person.
+`gdppc_potential` is **potential output**: what GDP per person would be if prices were fully flexible and all resources were fully employed.
+From 1949 on, potential output comes from the Congressional Budget Office (CBO); before 1949 it is a smooth statistical trend of the actual series, so the early years should be read with care.
 
 ```{python}
 # Load Fig. 7's data: actual and potential GDP per person, year by year
@@ -2402,8 +2466,7 @@ usgdp = pd.read_csv(data("fig1-7.csv"))
 usgdp.head()
 ```
 
-The average annual growth rate $g$ between 1870 and 2025 is the constant rate that turns the 1870 value
-into the 2025 value in 155 years: $y_{2025} = y_{1870}(1+g)^{155}$ (equation 3), so $g = (y_{2025}/y_{1870})^{1/155} - 1$ (equation 4).
+The average annual growth rate $g$ between 1870 and 2025 is the constant rate that turns the 1870 value into the 2025 value in 155 years: $y_{2025} = y_{1870}(1+g)^{155}$ (equation 3), so $g = (y_{2025}/y_{1870})^{1/155} - 1$ (equation 4).
 
 ```{python}
 # Average annual growth, equation (4). `usgdp.set_index("year").gdppc_actual`
@@ -2413,11 +2476,9 @@ g = (y[2025] / y[1870]) ** (1 / 155) - 1
 print(f"Average annual growth, 1870-2025: {100 * g:.2f}%")
 ```
 
-The same chart can be drawn for any country in the Maddison file of Fig. 1. Only the United States has an
-official estimate of potential output (from the CBO), so other countries show actual GDP per person only.
-
-`long_run_growth` picks the data of one country and computes its average growth rate, equation (4), between
-its first and its last year.
+The same chart can be drawn for any country in the Maddison file of Fig. 1.
+Only the United States has an official estimate of potential output (from the CBO), so other countries show actual GDP per person only.
+`long_run_growth` picks the data of one country and computes its average growth rate, equation (4), between its first and its last year.
 
 ```{python}
 def long_run_growth(country):
@@ -2544,28 +2605,25 @@ for trace in fig.data[-len(per_capita_chart("Bolivia").data):]:
 fig
 ```
 
-**Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA), [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA)
-and [GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED;
-before 1929 and for other countries: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2))
-(the textbook uses the Barro-Ursúa data before 1929).
-Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv) and [`data/ch01/maddison_world.csv`]({{< book data_page_url >}}maddison_world.csv)
-(see the [data notes]({{< book data_page_url >}}README.md)).
+**Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA), [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA) and [GDP deflator (`A191RD3A086NBEA`)](https://fred.stlouisfed.org/series/A191RD3A086NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED; before 1929 and for other countries: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)) (the textbook uses the Barro-Ursúa data before 1929).
+Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv) and [`data/ch01/maddison_world.csv`]({{< book data_page_url >}}maddison_world.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (last in the menu): the same Maddison Project data.
 Chart: inspired by Fig. 1.7 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
 
-The website's menu lists the G20 and OECD members, and Bolivia; in Colab you can choose any of the countries.
+The menu of the website lists the G20 and OECD members, and Bolivia.
+In Colab, the menu above the chart lists every country of the file.
+Choosing a country redraws the chart at once.
 
 **What to notice.**
 
-- **The long run.** Income per person rose enormously, and on a ratio scale the line is close to
-  straight: growth of almost 2 percent a year, sustained for over 150 years.
-- **The short run.** Actual GDP (solid) moves around potential output (dashed). The Great Depression of
-  the 1930s and the World War II boom of the 1940s are the only deviations you can see easily.
+- **The long run.** Income per person rose enormously, and on a ratio scale the line is close to straight: growth of almost 2 percent a year, sustained for over 150 years.
+- **The short run.** Actual GDP (solid) moves around potential output (dashed).
+  The Great Depression of the 1930s and the World War II boom of the 1940s are the only deviations you can see easily.
 - **The future.** The line raises an obvious question: will growth continue at the same rate?
-- Choose Japan: 2.1 percent a year from 1870 to 2022, faster than the United States. Choose Argentina:
-  only 1.4 percent, so its income fell from about half of the U.S. level in 1870 to less than a third in
+- Choose Japan: 2.1 percent a year from 1870 to 2022, faster than the United States.
+  Choose Argentina: only 1.4 percent, so its income fell from about half of the U.S. level in 1870 to less than a third in
   2022. Small differences in growth rates add up to large differences in income.
 
 <!-- cell -->
@@ -2580,31 +2638,30 @@ print(f"Rise from 1922 to 2022: a factor of {y[2022] / y[1922]:.1f}")
 print(f"Average growth, 1870-2025: {100 * g:.2f}% a year")
 ```
 
-The textbook reports \$4,200 in 1870 and \$76,000 in 2022, "more than a factor of 15". Our 2022 value is
-close (\$77,942). Our 1870 value is about 10 percent higher, because we use newer historical estimates
-(the Maddison Project) for the years before 1929. The rise is a factor of almost 17, and average growth
-is 1.9 percent a year, which the textbook rounds to 2 percent.
+The textbook reports \$4,200 in 1870 and \$76,000 in 2022, "more than a factor of 15".
+Our 2022 value is close (\$77,942).
+Our 1870 value is about 10 percent higher, because we use newer historical estimates (the Maddison Project) for the years before 1929.
+The rise is a factor of almost 17, and average growth is 1.9 percent a year, which the textbook rounds to 2 percent.
 
-This series also lets us revisit the claim of Fig. 1. Here, U.S. income in 2022 is about 8.1 times its
-1922 level: more than the 5.8 of the Maddison data, but still short of "more than 10 times". The two
-sources disagree because estimating income a century ago is hard, and they measure prices differently.
+This series also lets us revisit the claim of Fig. 1.
+Here, U.S. income in 2022 is about 8.1 times its 1922 level: more than the 5.8 of the Maddison data, but still short of "more than 10 times".
+The two sources disagree because estimating income a century ago is hard, and they measure prices differently.
 When sources disagree, report the range.
 
 <!-- cell -->
 
 #### The short run: the output gap
 
-This part stays U.S.-only, apart from Bolivia's gap (hidden in the legend), which is the book's own
-estimate: potential output comes from the CBO, which estimates it only for the United States. (The IMF and the OECD publish output-gap estimates for rich countries, but only since about 1980
-and from models that differ from the CBO's.)
+This part stays U.S.-only, apart from Bolivia's gap (hidden in the legend), which the original book estimated.
+The reason is that potential output comes from the CBO, which estimates it only for the United States.
+(The IMF and the OECD publish output-gap estimates for rich countries, but only since about 1980 and from models that differ from the CBO's.)
 
-The gap between actual and potential output, in percent, is
-$100 \times (\text{actual} / \text{potential} - 1)$ (equation 2). It is negative in recessions. The chart below plots
-it for every year, and the title converts the gap of the chosen year into dollars per person and for a
-family of four.
+The gap between actual and potential output, in percent, is $100 \times (\text{actual} / \text{potential} - 1)$ (equation 2).
+It is negative in recessions.
+The chart below plots it for every year, and the title converts the gap of the chosen year into dollars per person and for a family of four.
 
-First the numbers. A new column holds the gap of every year, and `gap_in_year` reads the gap of one year, in
-percent and in dollars per person.
+First the numbers.
+A new column holds the gap of every year, and `gap_in_year` reads the gap of one year, in percent and in dollars per person.
 
 ```{python}
 # the output gap of every year, equation (2). `usgdp["gap"] = ...` adds a new
@@ -2727,11 +2784,8 @@ fig.update_layout(
 )
 ```
 
-**Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA) and [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA);
-[Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED, from 1949 (before 1949 a smooth
-statistical trend); before 1929: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)).
-Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv)
-(see the [data notes]({{< book data_page_url >}}README.md)).
+**Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA) and [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED, from 1949 (before 1949 a smooth statistical trend); before 1929: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [doi:10.34894/INZBF2](https://doi.org/10.34894/INZBF2)).
+Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): the output gap estimated by the original book, from a Hodrick-Prescott trend (λ = 100) of [World Bank real GDP (`NY.GDP.MKTP.KN`)](https://data.worldbank.org/indicator/NY.GDP.MKTP.KN) extended with the [IMF World Economic Outlook](https://www.imf.org/en/Publications/WEO) projections (see the [Bolivia data notes of the original book](https://github.com/quarcs-lab/macro102-site/blob/a67bb8232689308d63d492901128810b3495f85c/data/bolivia/README.md)); file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
 Chart: inspired by Fig. 1.7 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
@@ -2739,21 +2793,20 @@ Chart: inspired by Fig. 1.7 in Jones (2024), [*Macroeconomics*, 6th ed.](https:/
 
 **What to notice.**
 
-- The Great Depression is by far the deepest gap: 17 percent below potential in 1933. The World War II
-  boom put output 23 percent *above* potential in 1944.
-- Since 1949 (the CBO years), no gap has been larger than about 6 percent. The largest is 1982
-  (6.2 percent below potential).
-- The textbook says output in 2009 was about 6 percent below potential, a loss of about \$4,000 per
-  person. With today's revised data the 2009 gap is 4.7 percent, or about \$3,100 per person and
-  \$12,300 for a family of four. Statistical agencies revise their estimates of the past as new information
-  arrives.
+- The Great Depression is by far the deepest gap: 17 percent below potential in 1933.
+  The World War II boom put output 23 percent *above* potential in 1944.
+- Since 1949 (the CBO years), no gap has been larger than about 6 percent.
+  The largest is 1982 (6.2 percent below potential).
+- The textbook says output in 2009 was about 6 percent below potential, a loss of about \$4,000 per person.
+  With the data as revised today, the 2009 gap is 4.7 percent, or about \$3,100 per person and \$12,300 for a family of four.
+  Statistical agencies revise their estimates of the past as new information arrives.
 
 <!-- cell -->
 
 #### Key numbers: issues for the future
 
-The textbook asks whether the next century will bring another tenfold rise in income. We compute what
-a tenfold rise would mean and what growth rate it would need.
+The textbook asks whether the next century will bring another tenfold rise in income.
+We compute what a tenfold rise would mean and what growth rate it would need.
 
 ```{python}
 # A tenfold rise in a century: the level it means, where the historical growth
@@ -2769,16 +2822,16 @@ print(
 )
 ```
 
-Ten times today's income is about \$780,000 per person, close to the textbook's \$750,000. At the
-historical growth rate of 1.9 percent, income would rise by a factor of about 6.4 in a century; a tenfold
-rise needs about 2.3 percent a year (equation 4 with a factor of 10). Small differences in growth rates add up over long periods.
+Ten times the income of today is about \$780,000 per person, close to the \$750,000 of the textbook.
+At the historical growth rate of 1.9 percent, income would rise by a factor of about 6.4 in a century; a tenfold rise needs about 2.3 percent a year (equation 4 with a factor of 10).
+Small differences in growth rates add up over long periods.
 
 **Your turn.** Find the year after 1949 in which actual output was furthest *above* potential.
 
 <details><summary>Hint</summary>
 
-`usgdp[usgdp.year >= 1949]` keeps the CBO years. Then use `.gap.idxmax()` to find the row with the
-largest gap, and read its `year` with `usgdp.loc[row, "year"]`.
+`usgdp[usgdp.year >= 1949]` keeps the CBO years.
+Then use `.gap.idxmax()` to find the row with the largest gap, and read its `year` with `usgdp.loc[row, "year"]`.
 
 </details>
 
@@ -2790,21 +2843,21 @@ largest gap, and read its `year` with `usgdp.loc[row, "year"]`.
 ## Solving a model: the labor market
 
 Finally, we draw the labor-market model from the Model overview and use it for experiments, changing one input at a time.
+Experiments are the fourth step of the method.
+Fig. 8 has a slider for each of the three parameters of the model.
 
 <!-- cell -->
 
 ### Fig. 8: The labor market
 
-**Goal.** Draw the supply-and-demand diagram of the labor market and see how the equilibrium moves
-when a parameter changes.
+**Goal.** Draw the supply-and-demand diagram of the labor market and see how the equilibrium moves when a parameter changes.
+The diagram puts employment $L$ on the horizontal axis and the wage $w$ on the vertical axis.
+Labor supply $L^s = \bar{a}w + \bar{\ell}$ slopes up, and labor demand $L^d = \bar{f} - w$ slopes down.
+They cross at the equilibrium $(L^*, w^*)$.
+When you move a slider away from the values of the textbook, the curves of the textbook stay on the chart as dashed gray lines, so you can see the shift.
 
-The diagram puts employment $L$ on the horizontal axis and the wage $w$ on the vertical axis. Labor supply
-$L^s = \bar{a}w + \bar{\ell}$ slopes up, and labor demand $L^d = \bar{f} - w$ slopes down. They cross at the
-equilibrium $(L^*, w^*)$. When you move a slider away from the textbook's values, the textbook's curves stay
-on the chart as dashed gray lines, so you can see the shift.
-
-The function `labor_market` draws the two curves and the equilibrium that `equilibrium` computes. It is only
-drawing code, in three folded parts: the curves, their labels and the equilibrium, then the figure.
+The function `labor_market` draws the two curves and the equilibrium that `equilibrium` computes.
+It is only drawing code, in three folded parts: the curves, their labels and the equilibrium, then the figure.
 
 ```{python}
 #| kind: drawing
@@ -2984,19 +3037,18 @@ slider_figure(
 
 **What to notice.**
 
-- With the textbook's parameters the curves cross at $w^* = 10$ and $L^* = 50$, the answer to the textbook's
-  worked exercise.
+- With the parameters of the textbook the curves cross at $w^* = 10$ and $L^* = 50$, the answer to the worked exercise of the textbook.
 - A higher $\bar{f}$ shifts labor demand to the right: the wage **and** employment both rise.
 - A higher $\bar{\ell}$ shifts labor supply to the right: employment rises but the wage **falls**.
-- A larger $\bar{a}$ makes supply respond more to the wage. The supply curve gets flatter in this diagram,
-  and it pivots around the point where the wage is zero.
+- A larger $\bar{a}$ makes supply respond more to the wage.
+  The supply curve gets flatter in this diagram, and it pivots around the point where the wage is zero.
 
 <!-- cell -->
 
 #### Key numbers: three experiments
 
-Equations (6) and (7), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ and $L^* = \bar{f} - w^*$, show how much each parameter moves the
-outcomes. With $\bar{a} = 2$, raising $\bar{f}$ by 3 raises $w^*$ by $3/3 = 1$; raising $\bar{\ell}$ by 3 lowers $w^*$ by 1.
+Equations (6) and (7), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ and $L^* = \bar{f} - w^*$, show how much each parameter moves the outcomes.
+With $\bar{a} = 2$, raising $\bar{f}$ by 3 raises $w^*$ by $3/3 = 1$; raising $\bar{\ell}$ by 3 lowers $w^*$ by 1.
 
 ```{python}
 # Three experiments: the textbook's inputs, then l-bar or f-bar 3 higher. The loop
@@ -3011,13 +3063,14 @@ for name, a, l, f in [
     print(f"{name:10}  w* = {w_new:5.2f}   L* = {L_new:5.2f}")
 ```
 
-**Your turn.** Find values of $\bar{\ell}$ and $\bar{f}$ that keep the wage at $w^* = 10$ but raise employment to
-$L^* = 60$ (keep $\bar{a} = 2$). Check your answer with `equilibrium`.
+**Your turn.** Find values of $\bar{\ell}$ and $\bar{f}$ that keep the wage at $w^* = 10$ but raise employment to $L^* = 60$ (keep $\bar{a} = 2$).
+Check your answer with `equilibrium`.
 
 <details><summary>Hint</summary>
 
-$L^* = \bar{f} - w^*$, so $L^* = 60$ with $w^* = 10$ needs $\bar{f} = 70$. Then choose $\bar{\ell}$ so that
-$(\bar{f} - \bar{\ell})/3 = 10$. Try it with the sliders too.
+$L^* = \bar{f} - w^*$, so $L^* = 60$ with $w^* = 10$ needs $\bar{f} = 70$.
+Then choose $\bar{\ell}$ so that $(\bar{f} - \bar{\ell})/3 = 10$.
+Try it with the sliders too.
 
 </details>
 
@@ -3028,33 +3081,26 @@ $(\bar{f} - \bar{\ell})/3 = 10$. Try it with the sliders too.
 
 ## Concluding remarks
 
-- Macroeconomics studies the economy as a whole. Its big questions start from facts like these: huge
-  income gaps across countries, deep recessions such as 2008–09 and 2020, the inflation of the 1970s and
-  of 2021–22, high unemployment in Europe, and large U.S. budget and trade deficits. It answers them in four
-  steps: document the facts, build a model, compare the model with the facts, and use the model for experiments.
-- A model takes **parameters** and **exogenous variables** as inputs and determines the **endogenous
-  variables**. In the labor-market model, equations (6) and (7) give $w^* = (\bar{f} - \bar{\ell})/(1 + \bar{a})$
-  and $L^* = (\bar{a}\bar{f} + \bar{\ell})/(1 + \bar{a})$. A demand shift moves both in the same direction, a supply
-  shift moves them in opposite directions, and a binding minimum wage creates the unemployment of equation (8).
-- Growth compounds, equation (3). The average growth rate is equation (4), and the rule of 70, equation (5), turns
-  a growth rate into a doubling time. U.S. GDP per person has grown at almost 2 percent a year since 1870
-  (**the long run**), doubling about every 37 years, with output gaps, equation (2), that are small except in the
-  Great Depression and World War II (**the short run**).
-- The employment-population ratio is the participation rate times the employed share of the labor force,
-  equation (1). Checking claims against the data matters: some textbook numbers hold exactly, others change
-  with newer data.
+- Macroeconomics studies the economy as a whole.
+  Its big questions start from facts like these: huge income gaps across countries, deep recessions such as 2008–09 and 2020, the inflation of the 1970s and of 2021–22, high unemployment in Europe, and large U.S. budget and trade deficits.
+  It answers them in four steps: document the facts, build a model, compare the model with the facts, and use the model for experiments.
+- A model takes **parameters** and **exogenous variables** as inputs and determines the **endogenous variables**.
+  In the labor-market model, equations (6) and (7) give $w^* = (\bar{f} - \bar{\ell})/(1 + \bar{a})$ and $L^* = (\bar{a}\bar{f} + \bar{\ell})/(1 + \bar{a})$.
+  A demand shift moves both in the same direction, a supply shift moves them in opposite directions, and a binding minimum wage creates the unemployment of equation (8).
+- Growth compounds, equation (3).
+  The average growth rate is equation (4), and the rule of 70, equation (5), turns a growth rate into a doubling time.
+  U.S. GDP per person has grown at almost 2 percent a year since 1870 (**the long run**), doubling about every 37 years, with output gaps, equation (2), that are small except in the Great Depression and World War II (**the short run**).
+- The employment-population ratio is the participation rate times the employed share of the labor force, equation (1).
+  Checking claims against the data matters: some textbook numbers hold exactly, others change with newer data.
 - The next chapter shows how GDP, the measure behind most of these figures, is defined and measured.
 
 <!-- cell -->
 
 ## Practice problems
 
-These problems practise the chapter in three ways: **conceptual problems** apply its equations to real
-episodes, **data-based problems** send you back to its data files, and **modeling problems** use the
-labor-market model to answer policy questions. Each one is labeled Basic, Intermediate or Challenge: try it
-in the answer cell first, and only then open the Hint and the Solution. The sliders of the modeling problems
-run in Colab (open the notebook with the badge at the top); on the website, use the website versions of
-Figs. 6 and 8 above.
+These problems practise the chapter in three ways: **conceptual problems** apply its equations to real episodes, **data-based problems** send you back to its data files, and **modeling problems** use the labor-market model to answer policy questions.
+Each one is labeled Basic, Intermediate or Challenge: try it in the answer cell first, and only then open the Hint and the Solution.
+The sliders of the modeling problems run in Colab (open the notebook with the badge at the top); on the website, use the website versions of Figs. 6 and 8 above.
 
 <!-- cell -->
 
@@ -3062,22 +3108,20 @@ Figs. 6 and 8 above.
 
 <!-- cell -->
 
-**Problem 1 (Basic): How much did U.S. prices rise in 2021–23?** In the data of Fig. 3 (the consumer price
-index of the [U.S. Bureau of Labor Statistics (`CPIAUCNS`), via FRED](https://fred.stlouisfed.org/series/CPIAUCNS)),
-U.S. inflation was 4.7 percent in 2021, 8.0 percent in 2022 and 4.1 percent in 2023.
+**Problem 1 (Basic): How much did U.S. prices rise in 2021–23?** In the data of Fig. 3 (the consumer price index of the [U.S. Bureau of Labor Statistics (`CPIAUCNS`), via FRED](https://fred.stlouisfed.org/series/CPIAUCNS)), U.S. inflation was 4.7 percent in 2021, 8.0 percent in 2022 and 4.1 percent in 2023.
 
 (a) By what percentage was the price level of 2023 higher than that of 2020?
 
-(b) Suppose a news report adds up the three rates and says that prices rose 16.8 percent. Why is that too low?
+(b) Suppose a news report adds up the three rates and says that prices rose 16.8 percent.
+Why is that too low?
 
 (c) The Federal Reserve aims for [inflation of 2 percent a year over the longer run](https://www.federalreserve.gov/faqs/economy_14400.htm).
-It measures inflation with a different price index, but take the target at face value: how many years of 2 percent
-inflation would raise prices as much as these three years did?
+It measures inflation with a different price index, but take the target at face value: how many years of 2 percent inflation would raise prices as much as these three years did?
 
 <details><summary>Hint</summary>
 
-Step 1 of the Model overview: each year multiplies the price level by $1 + \pi_t/100$. For (c), set $1.02^T$
-equal to your factor from (a) and take logs, as in the derivation of the rule of 70.
+Step 1 of the Model overview: each year multiplies the price level by $1 + \pi_t/100$.
+For (c), set $1.02^T$ equal to your factor from (a) and take logs, as in the derivation of the rule of 70.
 
 </details>
 
@@ -3093,34 +3137,30 @@ equal to your factor from (a) and take logs, as in the derivation of the rule of
 
 $$\frac{P_{2023}}{P_{2020}} = 1.047 \times 1.080 \times 1.041 = 1.1771,$$
 
-so the 2023 price level was 17.7 percent above that of 2020. By equation (4), that is an average of
-$1.1771^{1/3} - 1 = 5.6$ percent a year.
+so the 2023 price level was 17.7 percent above that of 2020.
+By equation (4), that is an average of $1.1771^{1/3} - 1 = 5.6$ percent a year.
 
-(b) Adding the rates ignores compounding. Multiply out the product:
+(b) Adding the rates ignores compounding.
+Multiply out the product:
 
 $$(1 + 0.047)(1 + 0.080)(1 + 0.041) = 1 + \underbrace{0.047 + 0.080 + 0.041}_{0.168} + \underbrace{0.047 \times 0.080 + 0.047 \times 0.041 + 0.080 \times 0.041 + 0.047 \times 0.080 \times 0.041}_{0.0091}.$$
 
-The sum, 16.8 percent, is only the first part. The cross terms, 0.9 points, are there because the 8.0 percent of
-2022 applied to prices that were already 4.7 percent higher, and so on. The longer and higher the inflation, the
-bigger the error from adding.
+The sum, 16.8 percent, is only the first part.
+The cross terms, 0.9 points, are there because the 8.0 percent of 2022 applied to prices that were already 4.7 percent higher, and so on.
+The longer and higher the inflation, the bigger the error from adding.
 
 (c) Set $1.02^T = 1.1771$ and take logs:
 
 $$T = \frac{\ln 1.1771}{\ln 1.02} = \frac{0.1631}{0.0198} = 8.2 \text{ years}.$$
 
-In three years, prices rose as much as they would in about eight years at the Fed's target. Prices do not go back
-down when inflation falls: in 2023 the price level was 10.9 percent above the path of 2 percent inflation
-($1.1771/1.02^3 = 1.109$).
+In three years, prices rose as much as they would in about eight years at the Fed's target.
+Prices do not go back down when inflation falls: in 2023 the price level was 10.9 percent above the path of 2 percent inflation ($1.1771/1.02^3 = 1.109$).
 
 </details>
 
 <!-- cell -->
 
-**Problem 2 (Intermediate): Spain and the United States in the Great Recession: lost jobs or lost workers?**
-The table holds two ratios from this chapter's data: the employment-population ratio $e$ (ages 15 and over,
-[ILO modelled estimates via the World Bank](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS)) and the
-unemployment rate $u$ (Spain: [European Commission, AMECO](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en);
-United States: [Bureau of Labor Statistics (`UNRATE`), via FRED](https://fred.stlouisfed.org/series/UNRATE)).
+**Problem 2 (Intermediate): Spain and the United States in the Great Recession: lost jobs or lost workers?** The table holds two ratios from the data of this chapter: the employment-population ratio $e$ (ages 15 and over, [ILO modelled estimates via the World Bank](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS)) and the unemployment rate $u$ (Spain: [European Commission, AMECO](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en); United States: [Bureau of Labor Statistics (`UNRATE`), via FRED](https://fred.stlouisfed.org/series/UNRATE)).
 
 | | $e$, percent | $u$, percent |
 |---|---|---|
@@ -3129,19 +3169,19 @@ United States: [Bureau of Labor Statistics (`UNRATE`), via FRED](https://fred.st
 | United States, 2007 | 62.0 | 4.6 |
 | United States, 2013 | 58.1 | 7.4 |
 
-(a) Use equation (1) to compute the participation rate $p$ of each country in both years. (The ratios come from
-different sources, so treat $p$ as an approximation.)
+(a) Use equation (1) to compute the participation rate $p$ of each country in both years.
+(The ratios come from different sources, so treat $p$ as an approximation.)
 
-(b) Split the change of $\ln e$ from 2007 to 2013 into a participation part and an unemployment part, as in
-Check 5 of "Model in code". What share of the fall does each part explain, in each country?
+(b) Split the change of $\ln e$ from 2007 to 2013 into a participation part and an unemployment part, as in Check 5 of "Model in code".
+What share of the fall does each part explain, in each country?
 
-(c) In which country did the crisis show up partly as people leaving the labor force? Suggest one reason why
-participation could even *rise* in a deep recession.
+(c) In which country did the crisis show up partly as people leaving the labor force?
+Suggest one reason why participation could even *rise* in a deep recession.
 
 <details><summary>Hint</summary>
 
-Solve equation (1) for $p$, with $u$ written as a decimal. Taking logs of equation (1) turns the product into a
-sum, so the change of $\ln e$ is the change of $\ln p$ plus the change of $\ln(1-u)$.
+Solve equation (1) for $p$, with $u$ written as a decimal.
+Taking logs of equation (1) turns the product into a sum, so the change of $\ln e$ is the change of $\ln p$ plus the change of $\ln(1-u)$.
 
 </details>
 
@@ -3164,46 +3204,40 @@ sum, so the change of $\ln e$ is the change of $\ln p$ plus the change of $\ln(1
 
 (b) In logs, $\ln e = \ln p + \ln(1-u)$, so $\Delta\ln e = \Delta\ln p + \Delta\ln(1-u)$.
 
-- **Spain:** $\Delta\ln e = \ln(43.7/53.5) = -0.202$. The participation part is $\ln(59.13/58.28) = +0.015$, and the
-  unemployment part is $\ln(0.739/0.918) = -0.217$. Higher unemployment explains 107 percent of the fall;
-  participation explains $-7$ percent, because it rose and so softened the fall.
-- **United States:** $\Delta\ln e = \ln(58.1/62.0) = -0.065$. The participation part is $-0.035$ (54 percent of the
-  fall), and the unemployment part is $-0.030$ (46 percent).
+- **Spain:** $\Delta\ln e = \ln(43.7/53.5) = -0.202$.
+  The participation part is $\ln(59.13/58.28) = +0.015$, and the unemployment part is $\ln(0.739/0.918) = -0.217$.
+  Higher unemployment explains 107 percent of the fall; participation explains $-7$ percent, because it rose and so softened the fall. - **United States:** $\Delta\ln e = \ln(58.1/62.0) = -0.065$.
+  The participation part is $-0.035$ (54 percent of the fall), and the unemployment part is $-0.030$ (46 percent).
 
-(c) In the United States, about half of the drop in the share of adults with a job came from people who stopped
-looking for work. Spain lost far more jobs (its ratio fell by 9.8 points, against 3.9 in the United States), but
-almost all of the loss shows up in its 26 percent unemployment rate. One reason participation can rise in a slump
-is the *added-worker effect*: when one earner of a family loses a job, others start to look for work to keep up
-the family's income. The lesson for reading Figs. 2 and 4 is that the same fall of $e$ can mean very different
-things for $u$, so look at both.
+(c) In the United States, about half of the drop in the share of adults with a job came from people who stopped looking for work.
+Spain lost far more jobs (its ratio fell by 9.8 points, against 3.9 in the United States), but almost all of the loss shows up in its 26 percent unemployment rate.
+One reason participation can rise in a slump is the *added-worker effect*: when one earner of a family loses a job, others start to look for work to keep up the income of the family.
+The lesson for reading Figs. 2 and 4 is that the same fall of $e$ can mean very different things for $u$, so look at both.
 
 </details>
 
 <!-- cell -->
 
-**Problem 3 (Challenge): When could China catch up with the United States?** In the Maddison data of Fig. 1
-([Maddison Project Database 2023](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023)),
-GDP per person in 2022 was 75,459 dollars in the United States and 24,821 dollars in China, a ratio of 3.04. In
-these data, China's income per person grew 7.4 percent a year from 2000 to 2010 and 5.9 percent a year from 2010
-to 2022. The IMF's [World Economic Outlook of October 2026](https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/CHN)
-projects that China's real GDP growth will slow from 5.0 percent in 2025 to 3.3 percent in 2030.
+**Problem 3 (Challenge): When could China catch up with the United States?** In the Maddison data of Fig. 1 ([Maddison Project Database 2023](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023)), GDP per person in 2022 was 75,459 dollars in the United States and 24,821 dollars in China, a ratio of 3.04.
+In these data, China's income per person grew 7.4 percent a year from 2000 to 2010 and 5.9 percent a year from 2010 to 2022.
+The IMF's [World Economic Outlook of October 2026](https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/CHN) projects that China's real GDP growth will slow from 5.0 percent in 2025 to 3.3 percent in 2030.
 
-(a) Suppose both countries grow at constant rates, $g_C$ and $g_U$, from 2022 on. Use equation (3) to derive the
-number of years $T$ until China's income per person reaches the U.S. level. Give the approximate version for
-small growth rates too.
+(a) Suppose both countries grow at constant rates, $g_C$ and $g_U$, from 2022 on.
+Use equation (3) to derive the number of years $T$ until China's income per person reaches the U.S. level.
+Give the approximate version for small growth rates too.
 
 (b) Compute $T$ for $g_C = 5$ percent and $g_U = 1.5$ percent (a scenario, not a forecast).
 
-(c) Compute $T$ again for $g_C = 3.3$ percent, using the IMF's projection for 2030 as a rough stand-in for growth
-per person.
+(c) Compute $T$ again for $g_C = 3.3$ percent, using the IMF's projection for 2030 as a rough stand-in for growth per person.
 
-(d) What constant growth rate would China need to catch up by 2050, if U.S. income per person grows 1.5 percent a
-year? Why might any constant-growth answer be too optimistic for a country that is catching up?
+(d) What constant growth rate would China need to catch up by 2050, if U.S. income per person grows 1.5 percent a year?
+Why might any constant-growth answer be too optimistic for a country that is catching up?
 
 <details><summary>Hint</summary>
 
-Write equation (3) once for each country, set the two incomes equal in year $T$, and move both growth factors to
-one side. Taking logs turns the powers into products. For (d), solve the same equation for $g_C$, with $T = 28$.
+Write equation (3) once for each country, set the two incomes equal in year $T$, and move both growth factors to one side.
+Taking logs turns the powers into products.
+For (d), solve the same equation for $g_C$, with $T = 28$.
 
 </details>
 
@@ -3219,7 +3253,8 @@ one side. Taking logs turns the powers into products. For (d), solve the same eq
 
 <details><summary>Solution</summary>
 
-(a) Catch-up happens when $y_{C,0}(1+g_C)^T = y_{U,0}(1+g_U)^T$. Divide both sides by $y_{C,0}(1+g_U)^T$:
+(a) Catch-up happens when $y_{C,0}(1+g_C)^T = y_{U,0}(1+g_U)^T$.
+Divide both sides by $y_{C,0}(1+g_U)^T$:
 
 $$\left(\frac{1+g_C}{1+g_U}\right)^T = \frac{y_{U,0}}{y_{C,0}}.$$
 
@@ -3227,21 +3262,20 @@ Take logs, using $\ln(x^T) = T\ln x$ and $\ln(a/b) = \ln a - \ln b$:
 
 $$T\left[\ln(1+g_C) - \ln(1+g_U)\right] = \ln\frac{y_{U,0}}{y_{C,0}} \quad\Longrightarrow\quad T = \frac{\ln(y_{U,0}/y_{C,0})}{\ln(1+g_C) - \ln(1+g_U)} \approx \frac{\ln(y_{U,0}/y_{C,0})}{g_C - g_U},$$
 
-where the last step uses $\ln(1+g) \approx g$. China has to close a log gap of $\ln 3.04 = 1.112$, and it closes it
-at a speed equal to the *difference* of the growth rates. This is the "small differences add up" result of the Model
-overview, read backwards.
+where the last step uses $\ln(1+g) \approx g$.
+China has to close a log gap of $\ln 3.04 = 1.112$, and it closes it at a speed equal to the *difference* of the growth rates.
+This is the "small differences add up" result of the Model overview, read backwards.
 
-(b) $T = 1.112/(\ln 1.05 - \ln 1.015) = 1.112/(0.0488 - 0.0149) = 1.112/0.0339 = 32.8$ years, so around 2055. The
-approximation gives $1.112/0.035 = 31.8$ years.
+(b) $T = 1.112/(\ln 1.05 - \ln 1.015) = 1.112/(0.0488 - 0.0149) = 1.112/0.0339 = 32.8$ years, so around 2055.
+The approximation gives $1.112/0.035 = 31.8$ years.
 
-(c) $T = 1.112/(\ln 1.033 - \ln 1.015) = 1.112/0.0176 = 63.3$ years, so around 2085. Growth of 3.3 instead of 5
-percent cuts the speed of catch-up from 3.5 to 1.8 points a year, and so almost doubles the time.
+(c) $T = 1.112/(\ln 1.033 - \ln 1.015) = 1.112/0.0176 = 63.3$ years, so around 2085.
+Growth of 3.3 instead of 5 percent cuts the speed of catch-up from 3.5 to 1.8 points a year, and so almost doubles the time.
 
-(d) With $T = 28$, solve for $g_C$: $1 + g_C = 1.015 \times 3.04^{1/28} = 1.015 \times 1.0405 = 1.0561$, so China
-would need 5.6 percent a year in every year until 2050. That is faster than the 5.0 percent of 2025 and far above
-the projected 3.3 percent. A constant rate is optimistic because catch-up growth tends to slow down as a country
-gets richer: it can no longer grow fast just by building machines from a low base and copying technologies that
-already exist. Chapter 5 and [Chapter 6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) explain why.
+(d) With $T = 28$, solve for $g_C$: $1 + g_C = 1.015 \times 3.04^{1/28} = 1.015 \times 1.0405 = 1.0561$, so China would need 5.6 percent a year in every year until 2050.
+That is faster than the 5.0 percent of 2025 and far above the projected 3.3 percent.
+A constant rate is optimistic because catch-up growth tends to slow down as a country gets richer: it can no longer grow fast just by building machines from a low base and copying technologies that already exist.
+Chapter 5 and [Chapter 6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) explain why.
 
 ```python
 ratio = 75459 / 24821
@@ -3259,21 +3293,22 @@ print(f"Growth needed to catch up by 2050: {100 * (1.015 * ratio ** (1 / 28) - 1
 
 <!-- cell -->
 
-**Problem 4 (Basic): The misery index.** Adding the inflation rate and the unemployment rate gives a rough measure of
-economic hardship, often called the *misery index*. Use the U.S. columns of `fig1-3.csv` (consumer prices from the
-[Bureau of Labor Statistics (`CPIAUCNS`)](https://fred.stlouisfed.org/series/CPIAUCNS)) and `fig1-4.csv` (the
-[Bureau of Labor Statistics unemployment rate (`UNRATE`)](https://fred.stlouisfed.org/series/UNRATE)), both via FRED.
+**Problem 4 (Basic): The misery index.** Adding the inflation rate and the unemployment rate gives a rough measure of economic hardship, often called the *misery index*.
+Use the U.S. columns of `fig1-3.csv` (consumer prices from the [Bureau of Labor Statistics (`CPIAUCNS`)](https://fred.stlouisfed.org/series/CPIAUCNS)) and `fig1-4.csv` (the [Bureau of Labor Statistics unemployment rate (`UNRATE`)](https://fred.stlouisfed.org/series/UNRATE)), both via FRED.
 
 (a) Compute the U.S. misery index for every year in both files.
 
-(b) Which five years had the highest index? What do they have in common?
+(b) Which five years had the highest index?
+What do they have in common?
 
-(c) Inflation reached 8.0 percent in 2022. Where does 2022 rank, and why was it a less miserable year than 1980?
+(c) Inflation reached 8.0 percent in 2022.
+Where does 2022 rank, and why was it a less miserable year than 1980?
 
 <details><summary>Hint</summary>
 
-`.merge(other, on="year")` keeps the years that are in both tables. Add the columns `inflation_us` and `unrate_us`,
-then use `.sort_values(..., ascending=False)`. To find the rank of 2022, count the years with a higher index.
+`.merge(other, on="year")` keeps the years that are in both tables.
+Add the columns `inflation_us` and `unrate_us`, then use `.sort_values(..., ascending=False)`.
+To find the rank of 2022, count the years with a higher index.
 
 </details>
 
@@ -3298,35 +3333,32 @@ print(f"2022: index {value_2022:.1f}, rank {len(higher) + 1} of {len(misery)} ye
 print("Years with a higher index:", higher.year.tolist())
 ```
 
-The five worst years are 1980 with an index of 20.7 (inflation 13.5 percent plus unemployment 7.2 percent), then 1981
-with 18.0, 1975 with 17.6, 1979 with 17.1 and 1974 with 16.7. All of them fall in the high-inflation decade of Fig. 3,
-and each has inflation above 9 percent. The 2022 index is 11.7, only 13th of the 66 years: every year from 1974 to 1984 was worse, and so was 2011
-(low inflation, but unemployment near 9 percent). In 2022 high inflation came with very low unemployment, 3.65
-percent, while in 1980 it came with a recession. The index treats a point of inflation and a point of unemployment as
-equally painful, which is a strong assumption, so read it as a rough summary.
+The five worst years are 1980 with an index of 20.7 (inflation 13.5 percent plus unemployment 7.2 percent), then 1981 with 18.0, 1975 with 17.6, 1979 with 17.1 and 1974 with 16.7.
+All of them fall in the high-inflation decade of Fig. 3, and each has inflation above 9 percent.
+The 2022 index is 11.7, only 13th of the 66 years: every year from 1974 to 1984 was worse, and so was 2011 (low inflation, but unemployment near 9 percent).
+In 2022 high inflation came with very low unemployment, 3.65 percent, while in 1980 it came with a recession.
+The index treats a point of inflation and a point of unemployment as equally painful, which is a strong assumption, so read it as a rough summary.
 
 </details>
 
 <!-- cell -->
 
-**Problem 5 (Intermediate): Growth miracles and growth disasters since 1950.** Use `maddison_world.csv`, GDP per person
-from the [Maddison Project Database 2023](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023)
-(Bolt and van Zanden 2024).
+**Problem 5 (Intermediate): Growth miracles and growth disasters since 1950.** Use `maddison_world.csv`, GDP per person from the [Maddison Project Database 2023](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024).
 
-(a) For every country with an estimate in both 1950 and 2022, compute the average annual growth rate of GDP per person
-with equation (4).
+(a) For every country with an estimate in both 1950 and 2022, compute the average annual growth rate of GDP per person with equation (4).
 
 (b) Which five countries grew fastest, and which five slowest?
 
-(c) How many countries were poorer in 2022 than in 1950? Which ones?
+(c) How many countries were poorer in 2022 than in 1950?
+Which ones?
 
 (d) What is the median growth rate, and how often does income double at that rate (equation (5))?
 
 <details><summary>Hint</summary>
 
-Keep the rows of one year with `maddison[maddison.year == 1950]`, and use `.set_index("country").gdppc` to get a
-column labeled by country; do the same for 2022. Dividing the two columns matches the countries, and `.dropna()`
-drops the countries that miss one of the years. The period is 72 years long.
+Keep the rows of one year with `maddison[maddison.year == 1950]`, and use `.set_index("country").gdppc` to get a column labeled by country; do the same for 2022.
+Dividing the two columns matches the countries, and `.dropna()` drops the countries that miss one of the years.
+The period is 72 years long.
 
 </details>
 
@@ -3336,7 +3368,7 @@ drops the countries that miss one of the years. The period is 72 years long.
 
 <details><summary>Solution</summary>
 
-Take each country's 1950 and 2022 values, apply equation (4) with $T = 72$, and sort.
+Take the 1950 and 2022 values of each country, apply equation (4) with $T = 72$, and sort.
 
 ```python
 maddison = pd.read_csv(data("maddison_world.csv"))
@@ -3351,40 +3383,38 @@ print("Poorer in 2022 than in 1950:", sorted(growth[growth < 0].index))
 print(f"Median: {growth.median():.2f}% a year, doubling every {70 / growth.median():.0f} years")
 ```
 
-146 countries have both estimates. The fastest growers are Oman with 5.53 percent a year, South Korea with 5.31,
-Taiwan with 5.12, Botswana with 5.00 and Equatorial Guinea with 4.76; China is sixth, with 4.52. At 5.3 percent a year, South Korea's
-income doubled about every 13 years, so it rose about 41-fold. The slowest are Liberia ($-1.87$ percent a year), the
-Central African Republic ($-1.08$), Mozambique ($-0.70$), Venezuela ($-0.66$) and Syria ($-0.60$).
+146 countries have both estimates.
+The fastest growers are Oman with 5.53 percent a year, South Korea with 5.31, Taiwan with 5.12, Botswana with 5.00 and Equatorial Guinea with 4.76; China is sixth, with 4.52.
+At 5.3 percent a year, South Korea's income doubled about every 13 years, so it rose about 41-fold.
+The slowest are Liberia ($-1.87$ percent a year), the Central African Republic ($-1.08$), Mozambique ($-0.70$), Venezuela ($-0.66$) and Syria ($-0.60$).
 
-Eight countries were poorer in 2022 than in 1950: the Central African Republic, DR Congo, Haiti, Liberia,
-Madagascar, Mozambique, Syria and Venezuela. The median country grew 2.08 percent a year, so its income doubled
-about every 34 years. The United States grew 1.89 percent a year in the same data (`growth["United States"]`), so the
-median country grew a little faster than the United States. Estimates for poor countries
-in 1950 are rough (Liberia's 4,065 dollars is more than three times South Korea's 1,288), so check the extremes
-before you build a story on them.
+Eight countries were poorer in 2022 than in 1950: the Central African Republic, DR Congo, Haiti, Liberia, Madagascar, Mozambique, Syria and Venezuela.
+The median country grew 2.08 percent a year, so its income doubled about every 34 years.
+The United States grew 1.89 percent a year in the same data (`growth["United States"]`), so the median country grew a little faster than the United States.
+Estimates for poor countries in 1950 are rough (Liberia's 4,065 dollars is more than three times South Korea's 1,288), so check the extremes before you build a story on them.
 
 </details>
 
 <!-- cell -->
 
-**Problem 6 (Challenge): Output gaps and unemployment.** When output falls below potential, firms need fewer workers,
-so the output gap of Fig. 7 and the unemployment rate of Fig. 4 should move together. Use `fig1-7.csv` (real GDP from
-the [Bureau of Economic Analysis (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA) and potential output from the
-[Congressional Budget Office (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), both via FRED) and the U.S. column
-of `fig1-4.csv`.
+**Problem 6 (Challenge): Output gaps and unemployment.** When output falls below potential, firms need fewer workers, so the output gap of Fig. 7 and the unemployment rate of Fig. 4 should move together.
+Use `fig1-7.csv` (real GDP from the [Bureau of Economic Analysis (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA) and potential output from the [Congressional Budget Office (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), both via FRED) and the U.S. column of `fig1-4.csv`.
 
-(a) Compute the output gap with equation (2) and merge it with the unemployment rate. Which years do both files cover?
+(a) Compute the output gap with equation (2) and merge it with the unemployment rate.
+Which years do both files cover?
 
-(b) Compute the correlation of the gap and the unemployment rate. Then fit a straight line
-$u = \alpha + \beta \times \text{gap}$. What do $\alpha$ and $\beta$ mean?
+(b) Compute the correlation of the gap and the unemployment rate.
+Then fit a straight line $u = \alpha + \beta \times \text{gap}$.
+What do $\alpha$ and $\beta$ mean?
 
-(c) Which two years lie furthest above the line, and which two furthest below? Suggest a reason for one of them.
+(c) Which two years lie furthest above the line, and which two furthest below?
+Suggest a reason for one of them.
 
 <details><summary>Hint</summary>
 
-`.corr()` gives the correlation of two columns. `np.polyfit(x, y, 1)` fits the best straight line through the points
-and returns its slope first and its intercept second. The distance of a year from the line is its actual
-unemployment rate minus the rate that the line predicts.
+`.corr()` gives the correlation of two columns.
+`np.polyfit(x, y, 1)` fits the best straight line through the points and returns its slope first and its intercept second.
+The distance of a year from the line is its actual unemployment rate minus the rate that the line predicts.
 
 </details>
 
@@ -3394,8 +3424,8 @@ unemployment rate minus the rate that the line predicts.
 
 <details><summary>Solution</summary>
 
-The merged table covers 1955–2025, the years of the unemployment file. The fitted line gives each year's predicted
-rate, and the "miss" is the actual rate minus the prediction.
+The merged table covers 1955–2025, the years of the unemployment file.
+The fitted line gives the predicted rate of each year, and the "miss" is the actual rate minus the prediction.
 
 ```python
 okun = pd.read_csv(data("fig1-7.csv")).merge(pd.read_csv(data("fig1-4.csv")), on="year")
@@ -3410,19 +3440,19 @@ print(okun.sort_values("miss")[["year", "gap", "unrate_us", "miss"]].round(2).il
 
 (a) 71 years, 1955–2025.
 
-(b) The correlation is $-0.86$: years with output below potential are years of high unemployment. The line is
-$u = 5.71 - 0.64 \times \text{gap}$. The slope $\beta = -0.64$ says that each point of output below potential comes with
-about 0.64 points more unemployment. The intercept $\alpha = 5.71$ is the unemployment rate the line predicts when output
-equals potential, a rough estimate of the rate that does not come from the business cycle. This relation is known as
-*Okun's law*. [Ball, Leigh and Loungani (2013)](https://www.nber.org/papers/w18668) test it on U.S. data since 1948 and on
-twenty advanced economies, and find a strong and stable relationship in most countries. [Chapter 9 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch09-an-introduction-to-the-short-run.html) returns to it.
+(b) The correlation is $-0.86$: years with output below potential are years of high unemployment.
+The line is $u = 5.71 - 0.64 \times \text{gap}$.
+The slope $\beta = -0.64$ says that each point of output below potential comes with about 0.64 points more unemployment.
+The intercept $\alpha = 5.71$ is the unemployment rate the line predicts when output equals potential, a rough estimate of the rate that does not come from the business cycle.
+This relation is known as *Okun's law*.
+[Ball, Leigh and Loungani (2013)](https://www.nber.org/papers/w18668) test it on U.S. data since 1948 and on twenty advanced economies, and find a strong and stable relationship in most countries.
+[Chapter 9 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch09-an-introduction-to-the-short-run.html) returns to it.
 
-(c) Furthest above the line: 2010 (unemployment 9.61 percent, 1.76 points above the line) and 1966 (1.47 above). Furthest
-below: 2017 (1.75 below) and 2018 (1.65 below). In 2010 the gap was closing, but unemployment had not yet come down: a
-possible reason is that firms waited to see whether the recovery after the financial crisis would last before they hired
-again. In 2016–2019 unemployment fell to rates that the line would only predict for a boom: the rate that does not come
-from the business cycle may have fallen, or the CBO's estimate of potential output may be too high for those years. Either way, a fitted line summarizes the average year, and the exceptions are where the
-interesting questions are.
+(c) Furthest above the line: 2010 (unemployment 9.61 percent, 1.76 points above the line) and 1966 (1.47 above).
+Furthest below: 2017 (1.75 below) and 2018 (1.65 below).
+In 2010 the gap was closing, but unemployment had not yet come down: a possible reason is that firms waited to see whether the recovery after the financial crisis would last before they hired again.
+In 2016–2019 unemployment fell to rates that the line would only predict for a boom: the rate that does not come from the business cycle may have fallen, or the CBO's estimate of potential output may be too high for those years.
+Either way, a fitted line summarizes the average year, and the exceptions are where the interesting questions are.
 
 </details>
 
@@ -3432,10 +3462,9 @@ interesting questions are.
 
 <!-- cell -->
 
-**Problem 7 (Basic): A city council's minimum-wage menu.** The labor market of a hypothetical city is the model of Fig. 6, with the
-baseline values $\bar{a} = 2$, $\bar{\ell} = 30$ and $\bar{f} = 60$. The council considers minimum wages of 11, 12, 13 and
-14 dollars. It wants to raise the total pay of employed workers, $w \times L$, by at least 20 percent over its value
-without a minimum wage, and to keep unemployment below 10 hours.
+**Problem 7 (Basic): The minimum-wage menu of a city council.** The labor market of a hypothetical city is the model of Fig. 6, with the baseline values $\bar{a} = 2$, $\bar{\ell} = 30$ and $\bar{f} = 60$.
+The council considers minimum wages of 11, 12, 13 and 14 dollars.
+It wants to raise the total pay of employed workers, $w \times L$, by at least 20 percent over its value without a minimum wage, and to keep unemployment below 10 hours.
 
 (a) Use the slider to read employment and unemployment at each floor, and compute total pay.
 
@@ -3445,8 +3474,9 @@ without a minimum wage, and to keep unemployment below 10 hours.
 
 <details><summary>Hint</summary>
 
-Without a minimum wage, total pay is $w^* L^* = 10 \times 50$. Raising it by 20 percent sets the target. Read
-employment and unemployment off the OUTCOMES box at each floor.
+Without a minimum wage, total pay is $w^* L^* = 10 \times 50$.
+Raising it by 20 percent sets the target.
+Read employment and unemployment off the OUTCOMES box at each floor.
 
 </details>
 
@@ -3464,8 +3494,8 @@ interact(structure_of_models, a=fixed(2.0), l=fixed(30.0), f=fixed(60.0),
 
 <details><summary>Solution</summary>
 
-(a) Without a floor, total pay is $10 \times 50 = 500$, so the target is $1.2 \times 500 = 600$. Above $w^* = 10$, employment
-is read off the demand curve, $L = 60 - \bar{w}_{\min}$, and unemployment is equation (8), $U = 3(\bar{w}_{\min} - 10)$:
+(a) Without a floor, total pay is $10 \times 50 = 500$, so the target is $1.2 \times 500 = 600$.
+Above $w^* = 10$, employment is read off the demand curve, $L = 60 - \bar{w}_{\min}$, and unemployment is equation (8), $U = 3(\bar{w}_{\min} - 10)$:
 
 | Floor | Employment $L$ | Unemployment $U$ | Total pay $\bar{w}_{\min} \times L$ |
 |---|---|---|---|
@@ -3474,14 +3504,13 @@ is read off the demand curve, $L = 60 - \bar{w}_{\min}$, and unemployment is equ
 | 13 | 47 | 9 | 611 |
 | 14 | 46 | 12 | 644 |
 
-(b) Only a floor of 13 meets both goals: total pay of 611 is above 600, and unemployment of 9 hours is below 10. A floor of
-12 does not raise pay enough, and a floor of 14 creates too much unemployment.
+(b) Only a floor of 13 meets both goals: total pay of 611 is above 600, and unemployment of 9 hours is below 10.
+A floor of 12 does not raise pay enough, and a floor of 14 creates too much unemployment.
 
-(c) Workers who keep their hours gain: their pay rises 30 percent, from 10 to 13 an hour, so total pay rises although
-3 fewer hours are worked. Workers who lose those 3 hours lose, and 6 more hours are offered by people drawn in by the higher
-wage who find no job, which makes 9 hours of unemployment. Firms pay more and hire less. The U.S. Congressional Budget Office's
-[2019 study of a \$15 federal minimum wage](https://www.cbo.gov/publication/55410) weighs the same trade-off for the whole
-country: higher pay for many low-wage workers and fewer jobs for some, with a lot of uncertainty about how many.
+(c) Workers who keep their hours gain: their pay rises 30 percent, from 10 to 13 an hour, so total pay rises although 3 fewer hours are worked.
+Workers who lose those 3 hours lose, and 6 more hours are offered by people drawn in by the higher wage who find no job, which makes 9 hours of unemployment.
+Firms pay more and hire less.
+The U.S. Congressional Budget Office's [2019 study of a \$15 federal minimum wage](https://www.cbo.gov/publication/55410) weighs the same trade-off for the whole country: higher pay for many low-wage workers and fewer jobs for some, with a lot of uncertainty about how many.
 
 ```python
 w_star, L_star = equilibrium()
@@ -3496,27 +3525,28 @@ for w_min in (11, 12, 13, 14):
 
 <!-- cell -->
 
-**Problem 8 (Intermediate): A hiring subsidy.** Instead of a minimum wage, the government pays firms $s$ dollars for every
-hour of work they hire. Real wage subsidies are close to this: the U.S. [Work Opportunity Tax Credit](https://www.irs.gov/businesses/small-businesses-self-employed/work-opportunity-tax-credit),
-for example, gave employers a tax credit on the first-year wages of job seekers from certain groups whom they hired
-(generally up to \$2,400 per worker, for hires who started by the end of 2025). Start from the baseline of Fig. 8.
+**Problem 8 (Intermediate): A hiring subsidy.** Instead of a minimum wage, the government pays firms $s$ dollars for every hour of work they hire.
+Real wage subsidies are close to this: the U.S. [Work Opportunity Tax Credit](https://www.irs.gov/businesses/small-businesses-self-employed/work-opportunity-tax-credit), for example, gave employers a tax credit on the first-year wages of job seekers from certain groups whom they hired (generally up to \$2,400 per worker, for hires who started by the end of 2025).
+Start from the baseline of Fig. 8.
 
-(a) Show that with the subsidy, labor demand becomes $L^d = (\bar{f} + s) - w$, where $w$ is the wage workers receive. Which
-curve moves?
+(a) Show that with the subsidy, labor demand becomes $L^d = (\bar{f} + s) - w$, where $w$ is the wage workers receive.
+Which curve moves?
 
-(b) The government wants employment of 54 hours. Use the sliders to find the subsidy. By how much do the wage of workers
-and the net cost of an hour to firms change, and what does the subsidy cost the government?
+(b) The government wants employment of 54 hours.
+Use the sliders to find the subsidy.
+By how much do the wage of workers and the net cost of an hour to firms change, and what does the subsidy cost the government?
 
-(c) In Problem 7, a minimum wage of 12 also raised the wage to 12. Compare the two policies: employment, unemployment,
-and who pays.
+(c) In Problem 7, a minimum wage of 12 also raised the wage to 12.
+Compare the two policies: employment, unemployment, and who pays.
 
-(d) Set $\bar{a} = 4$, so that workers respond more to pay, and keep the subsidy from (b). What share of the subsidy do
-workers get now?
+(d) Set $\bar{a} = 4$, so that workers respond more to pay, and keep the subsidy from (b).
+What share of the subsidy do workers get now?
 
 <details><summary>Hint</summary>
 
-With the subsidy, an hour of work costs the firm $w - s$. Use that cost in place of $w$ in the demand equation. For (b),
-equation (7) with $\bar{f} + s$ in place of $\bar{f}$ gives employment as a function of $s$.
+With the subsidy, an hour of work costs the firm $w - s$.
+Use that cost in place of $w$ in the demand equation.
+For (b), equation (7) with $\bar{f} + s$ in place of $\bar{f}$ gives employment as a function of $s$.
 
 </details>
 
@@ -3543,23 +3573,27 @@ interact(subsidy_market,
 
 <details><summary>Solution</summary>
 
-(a) Without a subsidy, the firm hires $\bar{f} - w$ hours when an hour costs it $w$. With the subsidy, an hour costs only
-$w - s$, so it hires $\bar{f} - (w - s) = (\bar{f} + s) - w$ hours. At any wage, the firm wants $s$ more hours: the demand
-curve shifts right by $s$, exactly like a rise of $\bar{f}$ by $s$. The supply curve does not move.
+(a) Without a subsidy, the firm hires $\bar{f} - w$ hours when an hour costs it $w$.
+With the subsidy, an hour costs only $w - s$, so it hires $\bar{f} - (w - s) = (\bar{f} + s) - w$ hours.
+At any wage, the firm wants $s$ more hours: the demand curve shifts right by $s$, exactly like a rise of $\bar{f}$ by $s$.
+The supply curve does not move.
 
-(b) Equation (7) with $\bar{f} + s$: $L^* = \left(2(60 + s) + 30\right)/3 = 50 + 2s/3$. Employment of 54 needs $2s/3 = 4$,
-so $s = 6$. Equation (6) gives the wage workers receive, $w^* = (66 - 30)/3 = 12$: it rises by 2. Firms pay $12 - 6 = 6$
-an hour, 4 less than before. The subsidy costs $6 \times 54 = 324$ dollars. Workers get a third of the subsidy,
-$1/(1+\bar{a})$, and firms two thirds, $\bar{a}/(1+\bar{a})$.
+(b) Equation (7) with $\bar{f} + s$: $L^* = \left(2(60 + s) + 30\right)/3 = 50 + 2s/3$.
+Employment of 54 needs $2s/3 = 4$, so $s = 6$.
+Equation (6) gives the wage workers receive, $w^* = (66 - 30)/3 = 12$: it rises by 2.
+Firms pay $12 - 6 = 6$ an hour, 4 less than before.
+The subsidy costs $6 \times 54 = 324$ dollars.
+Workers get a third of the subsidy, $1/(1+\bar{a})$, and firms two thirds, $\bar{a}/(1+\bar{a})$.
 
-(c) Both policies raise the wage to 12. The minimum wage of 12 cuts employment to 48 hours and leaves 6 hours of
-unemployment, but it costs the government nothing: firms and the workers who lose hours pay for it. The subsidy raises
-employment to 54 hours with no unemployment, but taxpayers pay 324 dollars. The choice is between a cost that falls on some
-workers and firms and a cost that falls on taxpayers.
+(c) Both policies raise the wage to 12.
+The minimum wage of 12 cuts employment to 48 hours and leaves 6 hours of unemployment, but it costs the government nothing: firms and the workers who lose hours pay for it.
+The subsidy raises employment to 54 hours with no unemployment, but taxpayers pay 324 dollars.
+The choice is between a cost that falls on some workers and firms and a cost that falls on taxpayers.
 
-(d) With $\bar{a} = 4$, the market starts at $w^* = 30/5 = 6$ and $L^* = 54$. With $s = 6$, $w^* = 36/5 = 7.2$ and
-$L^* = 58.8$. Workers get $1.2$ of the 6 dollars, a fifth, which is $1/(1+\bar{a})$. When workers respond strongly to pay,
-a small rise in the wage draws out many hours, so the wage needs to rise less and firms keep most of the subsidy.
+(d) With $\bar{a} = 4$, the market starts at $w^* = 30/5 = 6$ and $L^* = 54$.
+With $s = 6$, $w^* = 36/5 = 7.2$ and $L^* = 58.8$.
+Workers get $1.2$ of the 6 dollars, a fifth, which is $1/(1+\bar{a})$.
+When workers respond strongly to pay, a small rise in the wage draws out many hours, so the wage needs to rise less and firms keep most of the subsidy.
 
 ```python
 for a in (2.0, 4.0):
@@ -3573,32 +3607,32 @@ for a in (2.0, 4.0):
 
 <!-- cell -->
 
-**Problem 9 (Challenge): A wave of new workers, with and without a minimum wage.** In 1980, the Mariel boatlift brought
-Cuban immigrants to Miami and raised the city's labor force by about 7 percent. Yet [Card (1990)](https://www.nber.org/papers/w3069)
-found almost no effect on the wages or the unemployment of the less-skilled workers who already lived there. Use the model
-of Fig. 6 to think about such an inflow, which shifts labor supply to the right by raising $\bar{\ell}$.
+**Problem 9 (Challenge): A wave of new workers, with and without a minimum wage.** In 1980, the Mariel boatlift brought Cuban immigrants to Miami and raised the labor force of the city by about 7 percent.
+Yet [Card (1990)](https://www.nber.org/papers/w3069) found almost no effect on the wages or the unemployment of the less-skilled workers who already lived there.
+Use the model of Fig. 6 to think about such an inflow, which shifts labor supply to the right by raising $\bar{\ell}$.
 
-(a) Without a minimum wage, how large an inflow would cut the market wage by a tenth, from 10 to 9 dollars? Find the new
-$\bar{\ell}$ with the slider and check it with equation (6). Before the inflow, the city's workers offer 50 hours at
-$w^* = 10$. What wage cut, in percent, does the model predict for an inflow of Miami's size, 7 percent of those hours?
+(a) Without a minimum wage, how large an inflow would cut the market wage by a tenth, from 10 to 9 dollars?
+Find the new $\bar{\ell}$ with the slider and check it with equation (6).
+Before the inflow, the workers of the city offer 50 hours at $w^* = 10$.
+What wage cut, in percent, does the model predict for an inflow of Miami's size, 7 percent of those hours?
 
-(b) Now let the inflow raise $\bar{\ell}$ from 30 to 35, with a minimum wage of 12 in place before and after it. Show that
-employment does not change and that unemployment rises by the full 5 hours. Then derive the general result: when the
-floor binds, how do $L$ and $U$ change with $\bar{\ell}$?
+(b) Now let the inflow raise $\bar{\ell}$ from 30 to 35, with a minimum wage of 12 in place before and after it.
+Show that employment does not change and that unemployment rises by the full 5 hours.
+Then derive the general result: when the floor binds, how do $L$ and $U$ change with $\bar{\ell}$?
 
-(c) The newcomers also spend their income, so firms may want more workers. Without a floor, which rise of $\bar{f}$ would
-keep the market wage at 10 after the inflow of (b)? What then happens to employment, and to unemployment under the floor
-of 12?
+(c) The newcomers also spend their income, so firms may want more workers.
+Without a floor, which rise of $\bar{f}$ would keep the market wage at 10 after the inflow of (b)?
+What then happens to employment, and to unemployment under the floor of 12?
 
-(d) Policy question: does a minimum wage protect the workers already in a city from an inflow of new workers? Use your
-results, and say what Card's finding suggests about the model.
+(d) Policy question: does a minimum wage protect the workers already in a city from an inflow of new workers?
+Use your results, and say what Card's finding suggests about the model.
 
 <details><summary>Hint</summary>
 
-For (a), equation (6) tells you by how much $w^*$ falls for each extra hour of $\bar{\ell}$; turn it around. An inflow of
-7 percent adds the same number of hours at every wage. When the floor binds, employment is read off the demand curve at
-the floor: which parameters appear in $L = \bar{f} - \bar{w}_{\min}$? For (c), equation (6) shows that $w^*$ depends on
-$\bar{f}$ and $\bar{\ell}$ only through their difference.
+For (a), equation (6) tells you by how much $w^*$ falls for each extra hour of $\bar{\ell}$; turn it around.
+An inflow of 7 percent adds the same number of hours at every wage.
+When the floor binds, employment is read off the demand curve at the floor: which parameters appear in $L = \bar{f} - \bar{w}_{\min}$?
+For (c), equation (6) shows that $w^*$ depends on $\bar{f}$ and $\bar{\ell}$ only through their difference.
 
 </details>
 
@@ -3618,31 +3652,30 @@ interact(structure_of_models, a=fixed(2.0),
 
 <details><summary>Solution</summary>
 
-(a) By equation (6), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ falls by $1/(1+\bar{a}) = 1/3$ of a dollar for each extra hour
-of $\bar{\ell}$. A cut of 1 dollar therefore needs $\bar{\ell}$ to rise by $1 + \bar{a} = 3$ hours, to 33: the slider shows
-$w^* = (60 - 33)/3 = 9$. An inflow of 7 percent of the 50 hours adds $0.07 \times 50 = 3.5$ hours at every wage, so
-$\bar{\ell}$ rises to 33.5 and $w^* = (60 - 33.5)/3 = 8.83$: a cut of 1.17 dollars, or 11.7 percent. In the model, the wage
-falls by a larger percentage than the labor force rises. Employment rises by only 1.17 hours, to 51.17, a third of the
-3.5 extra hours offered, because the lower wage makes everyone offer fewer hours. Card found almost no wage cut at all.
+(a) By equation (6), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ falls by $1/(1+\bar{a}) = 1/3$ of a dollar for each extra hour of $\bar{\ell}$.
+A cut of 1 dollar therefore needs $\bar{\ell}$ to rise by $1 + \bar{a} = 3$ hours, to 33: the slider shows $w^* = (60 - 33)/3 = 9$.
+An inflow of 7 percent of the 50 hours adds $0.07 \times 50 = 3.5$ hours at every wage, so $\bar{\ell}$ rises to 33.5 and $w^* = (60 - 33.5)/3 = 8.83$: a cut of 1.17 dollars, or 11.7 percent.
+In the model, the wage falls by a larger percentage than the labor force rises.
+Employment rises by only 1.17 hours, to 51.17, a third of the 3.5 extra hours offered, because the lower wage makes everyone offer fewer hours.
+Card found almost no wage cut at all.
 
-(b) Before the inflow, the floor of 12 gives $w = 12$, $L = 60 - 12 = 48$ and $U = 3(12 - 10) = 6$. After it, equation (6)
-gives $w^* = (60 - 35)/3 = 8.33$, still below 12, so the floor binds again: $w = 12$ and $L = 48$, but $U = (2 \times 12 + 35) - 48 = 11$. In general, when
-the floor binds,
+(b) Before the inflow, the floor of 12 gives $w = 12$, $L = 60 - 12 = 48$ and $U = 3(12 - 10) = 6$.
+After it, equation (6) gives $w^* = (60 - 35)/3 = 8.33$, still below 12, so the floor binds again: $w = 12$ and $L = 48$, but $U = (2 \times 12 + 35) - 48 = 11$.
+In general, when the floor binds,
 
 $$L = \bar{f} - \bar{w}_{\min}, \qquad U = (1 + \bar{a})\,\bar{w}_{\min} - (\bar{f} - \bar{\ell}),$$
 
-(the second is equation (8) with $w^*$ written out), so $\partial L/\partial\bar{\ell} = 0$ and $\partial U/\partial\bar{\ell} = 1$:
-every extra hour offered becomes an hour of unemployment.
+(the second is equation (8) with $w^*$ written out), so $\partial L/\partial\bar{\ell} = 0$ and $\partial U/\partial\bar{\ell} = 1$: every extra hour offered becomes an hour of unemployment.
 
 (c) By equation (6), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ stays at 10 if $\bar{f}$ rises by as much as $\bar{\ell}$, to 65.
-Then $L^* = 65 - 10 = 55$: employment rises by the full 5 hours, and nobody's wage falls. Under the floor of 12,
-$L = 65 - 12 = 53$, also 5 more hours, and $U = (24 + 35) - 53 = 6$, the same as before the inflow.
+Then $L^* = 65 - 10 = 55$: employment rises by the full 5 hours, and no wage falls.
+Under the floor of 12, $L = 65 - 12 = 53$, also 5 more hours, and $U = (24 + 35) - 53 = 6$, the same as before the inflow.
 
-(d) A binding minimum wage protects the *wage* of those who work, but if demand does not grow, it does not protect *jobs*: the
-same 48 hours are shared among more people offering work, and unemployment absorbs the whole inflow. Without a floor, the
-wage falls instead, by almost 12 percent for an inflow of Miami's size (a). Card's finding of almost no effect on wages or unemployment fits neither case on its own; it fits case (c),
-in which demand grows with the newcomers. The model is too simple to say how much demand grows. That is a question for data,
-and a good example of the third step of the method: compare the model's predictions with the facts.
+(d) A binding minimum wage protects the *wage* of those who work, but if demand does not grow, it does not protect *jobs*: the same 48 hours are shared among more people offering work, and unemployment absorbs the whole inflow.
+Without a floor, the wage falls instead, by almost 12 percent for an inflow of Miami's size (a).
+Card's finding of almost no effect on wages or unemployment fits neither case on its own; it fits case (c), in which demand grows with the newcomers.
+The model is too simple to say how much demand grows.
+That is a question for data, and a good example of the third step of the method: compare the predictions of the model with the facts.
 
 ```python
 cases = [(30, 60, 0), (33, 60, 0), (33.5, 60, 0), (35, 60, 0), (30, 60, 12), (35, 60, 12), (35, 65, 0), (35, 65, 12)]
