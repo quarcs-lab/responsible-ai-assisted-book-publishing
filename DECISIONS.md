@@ -192,3 +192,33 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
   A chapter whose code reads its own markdown, or a cell whose output depends on the time or the network, would break the premise of reuse.
   `--fresh` executes every chapter, and a reviewer who suspects either case should use it.
 - **Trail:** issue #13; `code/03_execute.py` (`reuse`), `code/notebook.py` (`cell_key`, `differences`), `code/chapters.py` (`build`), `code/04_validate.py` (rule F), `scripts/checks/risk_gate.py` (`prose_only`); `scripts/tests/test_execute_validate.py`, `test_risk_gate.py`.
+
+## D-0008: The public site is assembled into its own folder and copied to a sibling checkout that remembers what it wrote
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** Stage 06 writes the whole public site into `build/site/`, from `book.yml`, the pages in `src/`, the skeleton in `site/` and the executed notebooks.
+  Quarto renders that folder with execution turned off, locally and in CI, with Quarto checked against a pinned digest.
+  `code/tools/publish.py site` copies the folder into the local checkout of the public site repository and records the hash of every file it wrote.
+  A file changed or deleted there by hand stops the next publish until the fix is ported back to the sources.
+- **Context / question:** The authoring repository is private, and the readers see a separate public repository whose issues they use to report mistakes.
+  Something must decide which files go public, render them without executing code, and move them across without losing a fix made on the public side.
+- **Alternatives rejected:**
+  - Rendering at the root of the authoring repository with a committed `_quarto.yml`: the render would see `src/`, `vault/` and the pipeline, and nothing would list what goes public.
+    An assembled folder holds exactly the published files.
+  - Letting Quarto execute the notebooks, with or without its freeze cache: that would bypass the Colab-pinned kernel and the freshness record of D-0005.
+  - Publishing from CI with a token that can push to the public repository: a write credential would sit in the private CI.
+    A merge would then publish without the owner asking.
+  - Mirroring the folder with a deleting sync: it would erase a fix a maintainer made in public.
+    It would also delete the files only the public repository holds, such as a `CNAME` or a workflow.
+  - Detecting hand edits from the commit history of the public repository: authorship and messages change under a squash or a rebase, while a hash compares the content itself.
+  - Installing Quarto with the `quarto-dev/quarto-actions` setup action: it installs whatever it downloads without checking a digest, which breaks the hash-lock rule the Python packages follow.
+  - Embedding plotly.js in every chart: each chart would carry several megabytes.
+    The site loads one copy from a CDN, held by a subresource-integrity hash equal to the copy in the notebook environment.
+- **Rationale:** One folder defines the public site, so a reviewer can read the list of what goes out.
+  Copying is separate from committing and pushing, and each of those steps asks the owner first.
+  The record lives beside the files it describes, so a publish from any clone knows which files are its own.
+- **Confidence:** Medium.
+  The first real publish to the demo repositories has not happened yet.
+  If `quarto publish gh-pages` writes into the checkout in a way the record mishandles, or the public repository needs a file the build also writes, this decision needs revisiting.
+- **Trail:** issue #15; `code/06_assemble.py`, `code/run_all.py` (`stages`), `site/`, `src/index.qmd`, `src/disclosure.qmd`, `src/license.qmd`, `code/tools/publish.py`, the `build` job of `.github/workflows/build-book.yml`; `scripts/tests/test_assemble.py`, `test_publish.py`, `test_pipeline.py`.

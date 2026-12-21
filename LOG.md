@@ -62,3 +62,12 @@ Template:
   Code cells keep their identifiers when a paragraph is added, and a new rule refuses a notebook whose cells differ from what its source builds.
   Verified: pytest reports 645 passed, and the checks runner exits 0.
   On a fixture copy, a prose edit kept every output, an added code cell executed the chapter again, and `--fresh` executed both chapters.
+- **The book now has a public site, assembled and checked before it leaves (#15, D-0008).**
+  Stage 06 gathers the preface, the AI-use disclosure, the license page and the executed chapters into `build/site/`.
+  The site keeps the look of the Macro 102 site, and every book token is filled from `book.yml`.
+  Quarto renders that folder without executing any code, and a new CI job does the same with a Quarto whose digest it checks first.
+  A publish tool copies the folder into the checkout of the public site repository and remembers what it wrote.
+  A fix made there by hand then stops the next publish instead of being overwritten.
+  Two security reviews hardened the new code, after which stage 06 writes only into `build/site/` and the publish tool refuses paths into `.git` in any letter case.
+  Verified: pytest reports 746 passed, including a Quarto render of the fixture book and a publish into a real `git init` checkout; the checks runner exits 0.
+  The disclosure page still holds four `[FILL]` markers for the author.
