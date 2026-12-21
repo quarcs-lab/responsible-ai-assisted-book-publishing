@@ -1,0 +1,134 @@
+/*-- scss:defaults --*/
+// Dark theme (the site's default): navy, cyan and gold, taken from the cover of the macro102 book.
+// A new book sets its own colors in the variables below; styles.css reads only the --book-* roles.
+// Layered on cosmo, so both themes share fonts and layout. The Plotly charts take their
+// dark colors from _includes/plotly-theme.html; keep the two palettes in sync.
+
+$navy:        #021b2e;   // cover background
+$navy-raised: #06253e;   // code blocks, charts, panels
+$navy-high:   #0c3252;   // hover and active items
+$navy-line:   #1c3e5e;   // borders and rules
+$ink:         #d8e3ee;   // body text
+$ink-strong:  #f3f6fa;   // titles (the cover's white)
+$ink-muted:   #9fb3c8;
+$sky:         #a2c9ee;   // cover subtitle
+$azure:       #6cc6f7;   // links
+$cyan:        #54dbe6;   // cover chart line, softened for text
+$teal:        #3dd6c4;
+$gold:        #f5c842;   // cover rule and author name
+
+$body-bg: $navy;
+$body-color: $ink;
+$body-emphasis-color: $ink-strong;
+$body-secondary-color: $ink-muted;
+$body-secondary-bg: $navy-raised;
+$body-tertiary-bg: $navy-raised;
+$text-muted: $ink-muted;
+$headings-color: $ink-strong;
+$link-color: $azure;
+$link-hover-color: $gold;
+$primary: #2f8fd8;
+$border-color: $navy-line;
+$hr-border-color: $navy-line;
+$table-border-color: $navy-line;
+$input-bg: $navy-raised;
+$input-color: $ink;
+$input-border-color: $navy-line;
+$dropdown-bg: $navy-raised;
+$dropdown-color: $ink;
+$dropdown-link-color: $ink;
+$dropdown-link-hover-bg: $navy-high;
+$popover-bg: $navy-raised;
+$tooltip-bg: $navy-high;
+
+// Quarto layout
+$navbar-bg: #011627;
+$navbar-fg: $ink;
+$navbar-hl: $gold;
+$sidebar-bg: $navy;
+$sidebar-fg: $ink-muted;
+$sidebar-hl: $cyan;
+$toc-color: $ink-muted;
+$toc-active-border: $gold;
+$toc-inactive-border: $navy-line;
+$footer-bg: $navy;
+$footer-fg: $ink-muted;
+$footer-border-color: $navy-line;
+
+// Code: dark panels with the cover's code colors (see _includes/highlight-dark.theme)
+$code-block-bg: $navy-raised;
+$code-block-border-left: $navy-line;
+$code-color: $gold;
+$code-bg: rgba(245, 200, 66, .08);
+
+// Mermaid diagrams (the preface cycle)
+$mermaid-bg-color: $navy-raised;
+$mermaid-edge-color: $sky;
+$mermaid-node-fg-color: $ink;
+$mermaid-fg-color: $ink;
+$mermaid-fg-color--lighter: $ink-muted;
+$mermaid-fg-color--lightest: $navy-line;
+$mermaid-label-bg-color: $navy;
+$mermaid-label-fg-color: $ink;
+$mermaid-node-bg-color: $navy-raised;
+
+/*-- scss:rules --*/
+// Palette roles used by _includes/styles.css
+:root {
+  --book-h1: #{$ink-strong};
+  --book-h2: #{$sky};
+  --book-h3: #{$cyan};
+  --book-blue: #{$azure};
+  --book-teal: #{$teal};
+  --book-panel-blue: rgba(108, 198, 247, .07);
+  --book-panel-teal: rgba(61, 214, 196, .07);
+  --book-shadow: rgba(0, 0, 0, .45);
+  --book-rule: #{$navy-line};
+  // layout (styles.css "Book layout"): gold rules and active bars, as on the cover
+  --book-accent: #{$gold};
+  --book-page: #{$navy};
+  --book-panel: #{$navy-raised};
+  --book-muted: #{$ink-muted};
+  --book-stripe: rgba(162, 201, 238, .035);
+  --book-tint: rgba(108, 198, 247, .10);
+  --book-tint-soft: rgba(108, 198, 247, .05);
+  --book-glow: rgba(108, 198, 247, .25);
+  --book-on-blue: #{$navy};
+  --book-h2-line: rgba(162, 201, 238, .30);
+  --book-title-bg: linear-gradient(135deg, #{$navy-raised} 0%, rgba(108, 198, 247, .07) 100%);
+  --book-toc-bg: #{$navy-raised};
+  // Model overview "Key result" boxes (styles.css .mo-key): the cover's gold
+  --book-gold: #{$gold};
+  --book-panel-gold: rgba(245, 200, 66, .07);
+}
+
+// Code cells and their printed output
+div.sourceCode, pre.sourceCode { border: 1px solid $navy-line; border-radius: 6px; }
+.cell-output pre, .cell-output-stdout pre { color: $ink; }
+.cell-output-display table, table.dataframe { color: $ink; }
+table.dataframe thead th { border-bottom-color: $navy-line; }
+table.dataframe tbody tr:nth-of-type(odd) { background: rgba(162, 201, 238, .035); }
+
+// Plotly charts: a raised navy card like the panels on the cover
+// (on the chart div: Plotly's inner .svg-container has zero height, so clipping it hides the chart)
+.cell-output-display .js-plotly-plot {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px $navy-line;
+}
+.js-plotly-plot .modebar-btn path { fill: rgba(216, 227, 238, .5); }
+.js-plotly-plot .modebar-btn:hover path, .js-plotly-plot .modebar-btn.active path { fill: $gold; }
+
+// Mermaid (the preface cycle): blue data steps, green model steps. Mermaid writes classDef colors
+// inline, so the classDefs carry none and the colors live here (ids beat Mermaid's own #mermaid-N rules).
+#quarto-content svg[id^="mermaid"] .node.data > rect { fill: rgba(108, 198, 247, .10); stroke: $azure; }
+#quarto-content svg[id^="mermaid"] .node.data .nodeLabel { color: $sky; }
+#quarto-content svg[id^="mermaid"] .node.model > rect { fill: rgba(61, 214, 196, .10); stroke: $teal; }
+#quarto-content svg[id^="mermaid"] .node.model .nodeLabel { color: $teal; }
+#quarto-content svg[id^="mermaid"] .edgeLabel,
+#quarto-content svg[id^="mermaid"] .edgeLabel p { background-color: $navy; color: $ink-muted; }
+#quarto-content svg[id^="mermaid"] .flowchart-link { stroke: $ink-muted; }
+#quarto-content svg[id^="mermaid"] marker path { fill: $ink-muted; stroke: $ink-muted; }
+
+// Screenshots of Colab (Appendix A) are light: soften them a little
+#quarto-content img[src*="/images/appA/"] { filter: brightness(.9); border: 1px solid $navy-line; border-radius: 6px; }
