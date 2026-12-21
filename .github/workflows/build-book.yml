@@ -1,0 +1,83 @@
+name: build-book
+
+# The machine half of the verification checklist in CLAUDE.md section 9.
+#
+# NO PATH FILTERS. A ruleset on main REQUIRES these checks, and a required
+# check that a path filter skips stays "expected" forever, so the pull request
+# can never merge. Running every job on every pull request costs a few runner
+# minutes and makes the required checks mean what they say.
+#
+# Independent jobs, so a red check names the thing that broke and one failure
+# never hides another. The job that renders the book site joins them when the
+# site skeleton exists (step 6 of issue #1).
+#
+# SUPPLY CHAIN (D-0018 of research-102). Every action is pinned to a full
+# commit SHA, with its release tag in a comment, because a tag can be moved to
+# different code after we read it and a commit cannot. Dependabot proposes
+# updates to these pins as pull requests. Every checkout sets
+# persist-credentials: false, so no step after it can read the token from
+# .git/config. Python comes from .python-version, and the install is
+# --require-hashes against the generated lock, so CI tests the interpreter and
+# the exact packages a contributor uses.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege. Nothing here writes to the repository.
+permissions:
+  contents: read
+
+jobs:
+
+  # Catches: a gate that stopped catching what it was built to catch, a guard
+  # or hook that stopped refusing what it must refuse, and a pipeline tool that
+  # no longer does what its tests pin down.
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install pinned dependencies
+        run: pip install --require-hashes -r requirements.txt
+
+      - name: Make sure the fixture world exists
+        # WITHOUT THIS STEP A FIXTURE SUITE COULD SKIP AND CI STILL GO GREEN.
+        # A skipped test is not a passed test. The generator is optional: a
+        # repository with no fixture generator has no fixture suite to skip.
+        run: |
+          if [ -f scripts/tests/fixtures/make_fixtures.py ] \
+             && [ ! -f scripts/tests/fixtures/generated/planted_truth.json ]; then
+            python scripts/tests/fixtures/make_fixtures.py
+          fi
+
+      - name: Run the test suite
+        run: python -m pytest -q
+
+  # Catches: a hard style violation in a chapter source and a bibliography
+  # entry that is cited but undefined. Hard rules fail the build; warnings do
+  # not. The chapter gates of issue #6 join this job through
+  # scripts/checks/run_all.py.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install pinned dependencies
+        run: pip install --require-hashes -r requirements.txt
+
+      - name: Run the prose gates
+        run: python scripts/checks/run_all.py
