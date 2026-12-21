@@ -1,0 +1,28 @@
+# A two-chapter book that the tests build, execute and validate. It exercises
+# every rule of the source format (code/notebook.py) in as few lines as it can.
+book:
+  title: "Fixture Book"
+  author: "Test Author"
+  year: 2026
+  language: en
+
+license:
+  content: "CC BY-NC 4.0"
+  content_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  code: "MIT"
+
+public:
+  site:
+    repo: example-org/fixture-site
+    url: "https://example-org.github.io/fixture-site/"
+    checkout: ../fixture-site
+  hub:
+    repo: example-org/fixture-hub
+    url: "https://example-org.github.io/fixture-hub/"
+    checkout: ../fixture-hub
+
+toc:
+  parts:
+    - title: "Part I"
+      chapters: [ch01-alpha, ch02-beta]
+  appendices: []

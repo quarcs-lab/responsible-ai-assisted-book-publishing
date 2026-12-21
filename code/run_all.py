@@ -4,7 +4,7 @@
     python code/run_all.py --strict     any skipped stage is a failure
     python code/run_all.py --force      rerun every stage, cached or not
 
-A STAGE WHOSE INPUTS HAVE NOT CHANGED IS NOT RERUN. Each stage in STAGES below
+A STAGE WHOSE INPUTS HAVE NOT CHANGED IS NOT RERUN. Each stage that stages() declares
 declares the files it reads and the files it writes, and `code/cache.py` keys it
 by the hash of those inputs, its code and the environment (issue #12 of
 research-102). A stage is "up to date" only when that key matches its last
@@ -25,9 +25,19 @@ would report a green run for a pipeline that ran nothing.
 STAGES RUN AS SUBPROCESSES, NOT AS IMPORTS, so each starts from a fresh
 interpreter and no state leaks from one stage into the next.
 
-The book stages (data, notebooks, execution, validation, companions, assembly)
-are declared from step 4 of issue #1 on; until then STAGES is empty and the
-runner says so.
+THE STAGES COME FROM book.yml. For every chapter of its table of contents:
+
+    02_notebooks.py <slug>   src/<slug>.qmd -> data/derived/notebooks/<slug>.ipynb
+    03_execute.py <slug>     -> notebooks/<slug>.ipynb, executed, with a freshness record
+
+and once for the book, 04_validate.py, the hard gates on every notebook. Each
+chapter is its own stage, so editing one chapter rebuilds and re-executes that
+chapter only. Before a notebook is executed, the Colab-pinned environment is
+built if it is missing or stale (code/tools/nbenv.py build). An empty table of
+contents declares no stage, and the runner says so.
+
+`--root DIR` runs the pipeline on another book folder, with its own cache; the
+tests use it on the fixture book.
 """
 from __future__ import annotations
 
@@ -40,12 +50,36 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import chapters as CH  # noqa: E402
+from book import BookError  # noqa: E402
 from cache import Cache, Stage  # noqa: E402
 
-# What each stage reads and writes. The code a stage imports from code/ and the
-# environment are added by cache.py, so only data and sources belong here.
-STAGES: list[Stage] = []
-MANIFEST = ROOT / "data" / "derived" / "_cache" / "manifest.json"
+LOCK = ROOT / "requirements-notebook.txt"
+NBENV = HERE / "tools" / "nbenv.py"
+
+
+def manifest(root: pathlib.Path) -> pathlib.Path:
+    return root / "data" / "derived" / "_cache" / "manifest.json"
+
+
+def stages(root: pathlib.Path = ROOT) -> list[Stage]:
+    """What each stage reads and writes. The code a stage imports from code/
+    and the environment are added by cache.py, so only data and sources
+    belong here."""
+    slugs = CH.load(root).slugs()
+    extra = () if root == ROOT else ("--root", str(root))
+    build = [Stage(HERE / "02_notebooks.py", args=(*extra, slug),
+                   inputs=(CH.source(root, slug), root / "book.yml"),
+                   outputs=(CH.built(root, slug),))
+             for slug in slugs]
+    execute = [Stage(HERE / "03_execute.py", args=(*extra, slug),
+                     inputs=(CH.built(root, slug), LOCK)
+                     + ((CH.data_dir(root, slug),) if CH.data_dir(root, slug).is_dir() else ()),
+                     outputs=(CH.notebook(root, slug),))
+               for slug in slugs]
+    validate = [Stage(HERE / "04_validate.py", args=extra,
+                      inputs=(root / "notebooks", root / "src", root / "book.yml", LOCK))]
+    return build + execute + validate if slugs else []
 
 
 def banner(lines: list[str]) -> None:
@@ -56,13 +90,13 @@ def banner(lines: list[str]) -> None:
     print("+" + "-" * width + "+")
 
 
-def run_stage(stage: str, env: dict) -> None:
-    path = (HERE / stage).resolve()
-    print(f"=== running {pathlib.Path(stage).name} ===", flush=True)
-    result = subprocess.run([sys.executable, str(path)], env=env, cwd=str(ROOT))
+def run_stage(stage: Stage, env: dict) -> None:
+    print(f"=== running {stage.name} ===", flush=True)
+    result = subprocess.run([sys.executable, str(stage.script.resolve()), *stage.args],
+                            env=env, cwd=str(ROOT))
     if result.returncode != 0:
         raise SystemExit(
-            f"{pathlib.Path(stage).name} exited {result.returncode}. "
+            f"{stage.name} exited {result.returncode}. "
             "Nothing after it ran, so the committed outputs are still "
             "consistent with the last successful run.")
 
@@ -70,7 +104,7 @@ def run_stage(stage: str, env: dict) -> None:
 def run_cached(stages: list[Stage], env: dict, cache: Cache, force: bool,
                run=None) -> int:
     """Run each stage unless it is up to date; return how many ran."""
-    run = run or (lambda stage: run_stage(stage.name, env))
+    run = run or (lambda stage: run_stage(stage, env))
     cache.use_environment(env)
     ran = 0
     for stage in stages:
@@ -88,25 +122,55 @@ def run_cached(stages: list[Stage], env: dict, cache: Cache, force: bool,
     return ran
 
 
-def main() -> None:
+def kernel_ready(env: dict) -> str | None:
+    """Build the notebook environment if needed; the reason it cannot be, or None."""
+    result = subprocess.run([sys.executable, str(NBENV), "build"], env=env, cwd=str(ROOT))
+    if result.returncode != 0:
+        return "code/tools/nbenv.py build failed (is uv installed?)"
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--strict", action="store_true",
                     help="treat a skipped stage as a failure (CI mode)")
     ap.add_argument("--force", action="store_true",
                     help="rerun every stage even when its inputs are unchanged")
-    args = ap.parse_args()
+    ap.add_argument("--root", type=pathlib.Path, default=ROOT,
+                    help="the book folder (default: this repository)")
+    args = ap.parse_args(argv)
+    root = args.root.resolve()
 
-    if not STAGES:
+    try:
+        declared = stages(root)
+    except BookError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    if not declared:
         banner([
-            "No pipeline stage is declared yet.",
+            "No chapter is listed in book.yml, so no stage is declared.",
             "Ran: nothing.  Every committed file is untouched.",
         ])
-        return
+        return 0
 
     env = dict(os.environ)
-    ran = run_cached(STAGES, env, Cache(ROOT, MANIFEST), args.force)
-    print(f"=== done: {ran} stage(s) ran, {len(STAGES) - ran} up to date ===")
+    cache = Cache(root, manifest(root))
+    cache.use_environment(env)
+    pending = [s for s in declared if s.script.name == "03_execute.py"
+               and (args.force or not cache.check(s)[0])]
+    if pending:
+        why = kernel_ready(env)
+        if why:
+            banner([f"Skipped: executing {len(pending)} notebook(s) and everything after it.",
+                    f"Reason: {why}.",
+                    "Every committed notebook is untouched."])
+            if args.strict:
+                return 1
+            declared = [s for s in declared if s.script.name == "02_notebooks.py"]
+    ran = run_cached(declared, env, cache, args.force)
+    print(f"=== done: {ran} stage(s) ran, {len(declared) - ran} up to date ===")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

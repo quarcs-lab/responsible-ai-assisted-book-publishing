@@ -1,0 +1,50 @@
+# Alpha
+
+[Open in Colab]({{< book colab_url >}})
+
+<!-- cell -->
+
+## Learning goals
+
+- read a data file of the chapter;
+- print a sentence whose numbers come from code.
+
+<!-- cell -->
+
+## Setup
+
+```{python}
+#| kind: helper
+# @title Setup (run this cell)
+from pathlib import Path
+
+import pandas as pd
+from IPython.display import Markdown
+
+DATA_DIR = Path("{{< book data_dir >}}")   # the data in a copy of the book
+DATA_URL = "{{< book data_url >}}"         # the same files on GitHub, for Colab
+
+
+def data(name):
+    """Where to read a data file of this chapter: the local copy, else GitHub."""
+    local = DATA_DIR / name
+    return local if local.exists() else DATA_URL + name
+```
+
+## The data
+
+### Reading the file
+
+```{python}
+values = pd.read_csv(data("values.csv"))
+growth = values.value.iloc[-1] / values.value.iloc[0] - 1
+Markdown(f"The value grew by {growth:.0%} from {values.year.iloc[0]} to {values.year.iloc[-1]}.")
+```
+
+### Fig. 1: the values
+
+```{python}
+#| kind: drawing
+# @title Draw the values
+print(values.to_string(index=False))
+```

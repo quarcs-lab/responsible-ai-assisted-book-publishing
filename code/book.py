@@ -44,8 +44,8 @@ KEYS = {
     "book": {"title", "subtitle", "author", "year", "language", "description"},
     "license": {"content", "content_url", "code", "credit"},
     "public": {"site", "hub"},
-    "public.site": {"repo", "url", "checkout"},
-    "public.hub": {"repo", "url", "checkout"},
+    "public.site": {"repo", "url", "checkout", "branch"},
+    "public.hub": {"repo", "url", "checkout", "branch"},
     "toc": {"parts", "appendices"},
     "toc.parts[]": {"title", "chapters"},
     "companion_guard": {"enabled", "source", "source_url"},
@@ -77,6 +77,7 @@ class Public:
     repo: str
     url: str
     checkout: Path
+    branch: str = "main"
 
 
 @dataclass(frozen=True)
@@ -158,7 +159,10 @@ def _public(name: str, value, root: Path, problems: list[str]) -> Public:
     if checkout and (path == root.resolve() or root.resolve() in path.parents):
         problems.append(f"public.{name}.checkout: {checkout!r} is inside this "
                         "repository; the public checkout must be a sibling folder")
-    return Public(repo, url, path)
+    branch = _text(f"public.{name}.branch", v.get("branch", "main"), problems)
+    if branch and not re.fullmatch(r"[A-Za-z0-9._/-]+", branch):
+        problems.append(f"public.{name}.branch: {branch!r} is not a branch name")
+    return Public(repo, url, path, branch)
 
 
 def _slug_list(where: str, value, pattern: re.Pattern, problems: list[str]) -> tuple[str, ...]:

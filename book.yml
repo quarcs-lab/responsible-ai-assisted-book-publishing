@@ -33,7 +33,8 @@ license:
 
 # The two public repositories the book publishes into, and the local folders
 # where their checkouts live (relative to this repository). The publish tool
-# writes only into these folders.
+# writes only into these folders. `branch` (default main) is the branch Colab
+# opens the notebooks from and the data files are read from.
 public:
   site:
     repo: quarcs-lab/rai-book-demo-site
