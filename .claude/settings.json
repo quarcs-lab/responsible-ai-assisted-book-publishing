@@ -61,6 +61,8 @@
       "Bash(.venv/bin/python code/02_notebooks.py*)",
       "Bash(.venv/bin/python code/03_execute.py*)",
       "Bash(.venv/bin/python code/04_validate.py*)",
+      "Bash(.venv/bin/python code/06_assemble.py*)",
+      "Bash(quarto render build/site*)",
       "Bash(.venv/bin/python -m pytest*)",
       "Bash(.venv/bin/python scripts/checks/run_all.py*)",
       "Bash(.venv/bin/python scripts/checks/style.py*)",

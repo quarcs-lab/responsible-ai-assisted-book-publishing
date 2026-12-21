@@ -1,6 +1,6 @@
 # Preface {.unnumbered}
 
-<!-- The home page of the site. code/06_assemble.py fills each {{< book KEY >}} token from book.yml,
+<!-- The home page of the site. code/06_assemble.py fills each book token (page_tokens) from book.yml,
      so the title, the author and the licenses are typed once, there. A new book rewrites this page. -->
 
 This is the Sample Book of the responsible-ai-assisted-book-publishing template.

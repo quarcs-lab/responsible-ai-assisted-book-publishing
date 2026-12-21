@@ -1,6 +1,6 @@
 # License {.unnumbered}
 
-<!-- code/06_assemble.py fills each {{< book KEY >}} token from the license section of book.yml,
+<!-- code/06_assemble.py fills each book token (page_tokens) from the license section of book.yml,
      so a license is named once, there. A new book may rewrite this page. -->
 
 ## The text, the figures and the notebooks

@@ -1,0 +1,5 @@
+# How this book uses AI {.unnumbered}
+
+The fixture uses no AI tool.
+Its pages exist so that every page of a site is assembled.
+The tests check that their tokens are filled.

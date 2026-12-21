@@ -1,0 +1,48 @@
+# The format block of _quarto.yml, the same in every book. code/06_assemble.py
+# reads it and writes it after the book block it renders from book.yml, so the
+# look of the site is reviewed here, once, and never typed into a generated file.
+# Ported from the macro102 site, without its podcast player (step 14 of issue #1),
+# its country highlight and its Google Translate widget.
+format:
+  html:
+    # Dark is listed first, so it is the default; the toggle in the sidebar
+    # switches to light and Quarto remembers the choice of the reader. The
+    # charts follow the theme through plotly-theme.html.
+    theme:
+      dark: [cosmo, _includes/theme-dark.scss]
+      light: [cosmo, _includes/theme-light.scss]
+    highlight-style:
+      dark: _includes/highlight-dark.theme
+      light: arrow
+    css: _includes/styles.css
+    # plotly.js must load before the require.js that Quarto adds for notebook
+    # outputs, or the saved charts stay blank. plotly-theme.html must come
+    # right after it, before the charts are drawn, and plotly-controls.html
+    # right after that.
+    include-in-header:
+      - _includes/plotly-head.html
+      - _includes/plotly-theme.html
+      - _includes/plotly-controls.html
+    # window.BOOK first, then the layout script that reads it.
+    include-after-body:
+      - _includes/book-data.html
+      - _includes/book-layout.html
+    mainfont: Inter
+    monofont: JetBrains Mono
+    fontsize: 1.05em
+    linestretch: 1.6
+    toc: true
+    toc-depth: 3
+    number-sections: false
+    code-tools: true
+    anchor-sections: true
+    smooth-scroll: true
+    link-external-icon: true
+    link-external-newwindow: true
+    grid:
+      sidebar-width: 260px
+      body-width: 920px
+      margin-width: 240px
+    code-copy: true
+    code-overflow: wrap
+    html-math-method: mathjax
