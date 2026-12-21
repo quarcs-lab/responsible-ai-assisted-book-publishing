@@ -9,10 +9,11 @@ name: supply-chain
 # pull request, so a workflow cannot be weakened in the same change that uses
 # the weakness.
 #
-# pip-audit compares every package in the hash-locked requirements.txt with
-# the public vulnerability databases. It also runs weekly, because a package
-# that was clean when it was pinned can be found vulnerable later without any
-# change to this repository.
+# pip-audit compares every package in the two hash locks, requirements.txt
+# (the tooling) and requirements-notebook.txt (the notebooks, at the versions
+# Google Colab ships), with the public vulnerability databases. It also runs
+# weekly, because a package that was clean when it was pinned can be found
+# vulnerable later without any change to this repository.
 #
 # The two tools are run through uvx at pinned versions, so the auditor is as
 # fixed as the thing it audits. Nothing here writes to the repository.
@@ -62,3 +63,17 @@ jobs:
         # --disable-pip reads the fully pinned, hashed lock as it is, without
         # resolving or installing anything.
         run: uvx pip-audit@2.10.1 -r requirements.txt --require-hashes --disable-pip --progress-spinner off
+      - name: Audit the notebook lock (the versions Google Colab ships)
+        # The notebook packages are pinned to Colab, so a flaw in one of them is
+        # fixed by Colab, not here, and an exception is named one advisory at a
+        # time, with its reason, so every new advisory still fails this job.
+        #
+        # PYSEC-2023-17 (CVE-2023-24816), ipython 7.34.0, fixed in 8.10.0: a
+        # command injection that needs IPython.utils.terminal.set_term_title
+        # called on Windows, in a Python without ctypes, with untrusted input.
+        # The notebook environment runs on macOS or Linux and executes only the
+        # author's own chapters, and raising ipython would break the Colab match
+        # (issue #7, D-0004).
+        run: >-
+          uvx pip-audit@2.10.1 -r requirements-notebook.txt --require-hashes --disable-pip
+          --progress-spinner off --ignore-vuln PYSEC-2023-17
