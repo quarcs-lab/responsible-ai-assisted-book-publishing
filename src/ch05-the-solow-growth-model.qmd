@@ -513,6 +513,7 @@ import plotly.express as px                     # quick charts from data tables
 import plotly.graph_objects as go               # charts built piece by piece
 import plotly.io as pio                         # settings shared by every chart
 from plotly.subplots import make_subplots       # several panels in one figure
+from IPython.display import Markdown            # sentences whose numbers come from the code
 # sliders and buttons for the interactive figures
 from ipywidgets import interact, interact_manual, FloatSlider, ToggleButtons, Dropdown, fixed
 
@@ -1299,7 +1300,7 @@ slider_figure(
 - Productivity $\bar{A}$ moves *both* the output curve and the investment curve.
   That is why it has such a large effect on $y^*$: the exponent on $\bar{A}$ in equation (4) is $3/2$.
 
-**Your turn.** Move the investment rate up step by step from 0.1 and watch the consumption readout in the title.
+**Your turn.** Move the investment rate up step by step from $\bar{s} = 0.1$ and watch the consumption readout in the title.
 Which investment rate gives the *highest* steady-state consumption?
 
 <details><summary>Hint</summary>
@@ -1345,7 +1346,7 @@ capital.head()
 Each row is a country.
 `inv_rate_avg_1990_2023` is the average investment rate (percent of GDP) and `ky_2023` is the capital-output ratio in 2023.
 The prediction of the model is equation (5), $K/Y = s/d$, and `predicted_ky` computes it.
-The investment rate in the data is in percent, so the function divides it by 100 first.
+The investment rate in the data is in percent, so the function divides it by a hundred first.
 The drawing code then plots the countries and adds the line of the model with `add_curve`.
 
 ```{python}
@@ -1431,8 +1432,8 @@ fig = slider_figure(
 hide_bolivia_steps(fig)
 ```
 
-**Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI 10.34894/FABVLR](https://doi.org/10.34894/FABVLR)), variables `csh_i` (investment share) and `rgdpo` (real GDP); cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review* 105(10).
-Capital is our own perpetual-inventory estimate from PWT investment, with 5 percent depreciation.
+**Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI](https://doi.org/10.34894/FABVLR)), variables `csh_i` (investment share) and `rgdpo` (real GDP); cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review*.
+Capital is our own perpetual-inventory estimate from PWT investment, with a depreciation rate of $0.05$ a year (see the [data notes]({{< book data_page_url >}}README.md)).
 The straight line is the prediction of the Solow model, $K/Y = s/d$.
 Bolivia (the ringed point, in the legend): the same [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/) data, also in [`data/ch05/fig5-3.csv`]({{< book data_page_url >}}fig5-3.csv).
 Prepared file: [`data/ch05/fig5-3.csv`]({{< book data_page_url >}}fig5-3.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
@@ -1442,10 +1443,27 @@ Chart: inspired by Fig. 5.3 in Jones (2024), [*Macroeconomics*, 6th ed.](https:/
 
 **What to notice.**
 
-- The points slope upward, as the model predicts: countries that invest more have more capital relative to output.
-- Hover over the points.
-  Singapore, China and South Korea invest the most and sit at the far right, and the United States lies in the middle.
-- A depreciation rate of about 7–9 percent makes the model line run through the middle of the cloud of points.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 3
+s_data = capital.inv_rate_avg_1990_2023 / 100          # the investment rate as a share
+assert s_data.corr(capital.ky_2023) > 0                   # the points slope upward
+top3 = set(capital.nlargest(3, "inv_rate_avg_1990_2023").country)
+us_rank = capital.inv_rate_avg_1990_2023.rank(pct=True)[capital.country == "United States"].item()
+assert top3 == {"Singapore", "China", "Republic of Korea"} and 0.25 < us_rank < 0.75
+# the rate each country implies, s / (K/Y): half of them lie between the quartiles
+low, high = (s_data / capital.ky_2023).quantile([0.25, 0.75])
+Markdown(
+    "- The points slope upward, as the model predicts: countries that invest more have more capital "
+    "relative to output.\n"
+    "- Hover over the points.\n"
+    "  Singapore, China and South Korea invest the most and sit at the far right, and the United States "
+    "lies in the middle.\n"
+    f"- A depreciation rate of about {100 * low:.0f} to {100 * high:.0f} percent makes the model line run "
+    "through the middle "
+    "of the cloud of points: half of the countries imply a rate in that range."
+)
+```
 
 **Your turn.** Use the slider to find the depreciation rate whose line fits the data best by eye.
 Then hover over three countries that lie far from the line and write down their names.
@@ -1468,8 +1486,20 @@ With equal depreciation rates, equation (7) splits the income ratio between rich
 
 $$\frac{y^*_{rich}}{y^*_{poor}} = \left(\frac{\bar{A}_{rich}}{\bar{A}_{poor}}\right)^{3/2} \times \left(\frac{\bar{s}_{rich}}{\bar{s}_{poor}}\right)^{1/2}$$
 
-In the textbook, the five richest countries are 75 times richer than the five poorest, and investment rates differ by a factor of about 4.
-Investment therefore explains a factor of $\sqrt{4}=2$, which leaves $75/2 = 37.5$ for productivity.
+```{python}
+#| kind: helper
+# @title The calculation of the textbook
+# The numbers of the textbook, Jones (2024), as the original chapter quotes them
+BOOK_INCOME, BOOK_INVEST = 75, 4
+Markdown(
+    f"In the textbook, the five richest countries are {BOOK_INCOME} times richer than the five poorest, "
+    f"and investment rates differ by a factor of about {BOOK_INVEST}.\n"
+    rf"Investment therefore explains a factor of $\sqrt{{{BOOK_INVEST}}} = {BOOK_INVEST ** 0.5:g}$, "
+    rf"which leaves ${BOOK_INCOME}/{BOOK_INVEST ** 0.5:g} = {BOOK_INCOME / BOOK_INVEST ** 0.5:g}$ "
+    "for productivity."
+)
+```
+
 Let us redo the calculation with the latest data.
 We load a wider data file: GDP per person and investment rates for every country and year.
 
@@ -1483,11 +1513,20 @@ latest = panel[panel.year == 2023].dropna(subset=["gdp_pc"])
 latest.sort_values("gdp_pc").head()
 ```
 
-Look at the first row.
-GDP per person in Venezuela appears to be about 160 dollars a year, which is not plausible.
-During Venezuela's hyperinflation the price data behind this number broke down.
-**Always look at your data before using it.**
-We drop Venezuela and continue.
+```{python}
+#| kind: helper
+# @title What the first row says
+first = latest.sort_values("gdp_pc").iloc[0]
+assert first.country.startswith("Venezuela") and first.gdp_pc < 1_000
+Markdown(
+    "Look at the first row.\n"
+    f"GDP per person in Venezuela appears to be about {round(first.gdp_pc, -1):.0f} dollars a year, "
+    "which is not plausible.\n"
+    "During Venezuela's hyperinflation the price data behind this number broke down.\n"
+    "Always look at your data before using it.\n"
+    "We drop Venezuela and continue."
+)
+```
 
 ```{python}
 # Step 1: drop Venezuela, then sort the countries of 2023 from poorest to richest;
@@ -1520,7 +1559,7 @@ The lesson is the same as in the textbook.
 Differences in investment rates explain only a small part of the income gap, and productivity explains most of it.
 This is the comparative statics of the Model overview at work: the elasticity of $y^*$ is three times larger for $\bar{A}$ than for $\bar{s}$.
 
-**Look at the investment data too.** Investment is a share of output, so a rate far above 100 percent is a warning sign.
+**Look at the investment data too.** Investment is a share of output, so a rate far above a hundred percent is a warning sign.
 The next cell lists the largest investment rates in the table.
 
 ```{python}
@@ -1529,10 +1568,32 @@ The next cell lists the largest investment rates in the table.
 panel.nlargest(8, "inv_rate")[["country", "year", "inv_rate"]]
 ```
 
-Bermuda's investment rate in 2000 appears to be almost 10,000 percent of GDP, and Turks and Caicos reaches almost 900 percent in 2003.
-These are tiny island economies, where one large construction project, or an error in the investment price data, can swamp measured output.
-None of them is among the five richest or the five poorest countries, so the calculation above does not change.
-Before you average investment over *all* countries, though, drop such rows, for example with `panel[panel.inv_rate <= 100]`.
+```{python}
+#| kind: helper
+# @title What the largest rates say
+def almost(x):
+    """x rounded up to one significant digit: 9,672 gives 10,000."""
+    step = 10 ** np.floor(np.log10(x))
+    return np.ceil(x / step) * step
+
+
+top = panel.nlargest(8, "inv_rate")
+bermuda = top.iloc[0]
+turks = top[top.country.str.startswith("Turks")].iloc[0]
+assert bermuda.country == "Bermuda" and turks.inv_rate > 0.9 * almost(turks.inv_rate)
+assert bermuda.inv_rate > 0.9 * almost(bermuda.inv_rate)
+assert not set(top.country) & (set(richest.country) | set(poorest.country))
+Markdown(
+    f"Bermuda's investment rate in {bermuda.year} appears to be almost {almost(bermuda.inv_rate):,.0f} "
+    f"percent of GDP, and Turks and Caicos reaches almost {almost(turks.inv_rate):,.0f} percent in {turks.year}.\n"
+    "These are tiny island economies, where one large construction project, or an error in the investment "
+    "price data, can swamp measured output.\n"
+    "None of them is among the five richest or the five poorest countries, so the calculation above does "
+    "not change.\n"
+    "Before you average investment over *all* countries, though, drop such rows, for example with "
+    "`panel[panel.inv_rate <= 100]`."
+)
+```
 
 <!-- cell -->
 
@@ -1653,10 +1714,10 @@ slider_figure(
 
 **What to notice.**
 
-- With $\bar{s}$ going from 0.4 to 0.6, steady-state capital rises by a factor of $(0.6/0.4)^{3/2} \approx 1.84$.
+- With $\bar{s}$ going from $0.4$ to $0.6$, steady-state capital rises by a factor of $(0.6/0.4)^{3/2} \approx 1.84$.
 - Set $\bar{s}' < \bar{s}$ and the experiment runs in reverse: capital falls to a lower steady state.
 
-**Your turn.** By what factor does $k^*$ rise when $\bar{s}$ doubles from 0.3 to 0.6?
+**Your turn.** By what factor does $k^*$ rise when $\bar{s}$ doubles from $0.3$ to $0.6$?
 Read it off the title, then confirm it with equation (3) in the cell below.
 
 <details><summary>Hint</summary>
@@ -1930,7 +1991,7 @@ fig
 - The higher investment rate raises the *level* of output for good, but it does not raise the *growth rate* for good.
   In the long run, growth goes back to zero.
 
-**Your turn.** Set the new investment rate *below* 0.4 (a policy that discourages investment).
+**Your turn.** Set the new investment rate *below* $0.4$ (a policy that discourages investment).
 Describe what happens to output and to its growth rate after 2030.
 
 <details><summary>Hint</summary>
@@ -2057,7 +2118,7 @@ slider_figure(
 
 **What to notice.**
 
-- With $\bar{d}$ going from 0.10 to 0.15, steady-state capital falls to about 54 percent of its old level, because $(0.10/0.15)^{3/2} \approx 0.54$.
+- With $\bar{d}$ going from $0.10$ to $0.15$, steady-state capital falls to about $54\%$ of its old level, because $(0.10/0.15)^{3/2} \approx 0.54$.
 - Only the line that contains the changed parameter moves.
   This is the first step in every Solow experiment.
 
@@ -2311,7 +2372,7 @@ To explore any country, open [PWT Snapshots](https://quarcs-lab.github.io/macro1
 
 **Goal.** Use the principle of transition dynamics to read real growth data.
 If rich countries share similar steady states, those that were poorer at the start should be further below their steady state, and so they should grow faster.
-We check this for the 24 OECD countries that the textbook uses, measuring growth from a starting year up to 2023.
+We check this for the OECD countries that the textbook uses, measuring growth from a starting year up to 2023.
 
 ```{python}
 def growth_since(start, end=2023):
@@ -2349,9 +2410,7 @@ growth = pd.concat(tables)
 growth.head()
 ```
 
-The 24 countries of the textbook were OECD members by the 1970s.
-Fourteen more countries have joined since, from Mexico in 1994 to Costa Rica in 2021.
-The file `oecd_members.csv` lists all 38 members, the year each joined, and whether it is in the figure of the textbook.
+The file `oecd_members.csv` lists the members of the OECD, the year each joined, and whether it is in the figure of the textbook.
 
 ```{python}
 # The 38 members, the year each joined, and whether it is in the figure of the textbook.
@@ -2360,7 +2419,20 @@ members = pd.read_csv(data("oecd_members.csv"))
 members[~members.in_textbook]
 ```
 
-We keep the countries that are OECD members today, and give each a group name for the legend: among the 24 of the textbook, or joined later.
+```{python}
+#| kind: helper
+# @title Who joined when
+book, later = members[members.in_textbook], members[~members.in_textbook].sort_values("joined")
+assert book.joined.max() < 1980 and later.joined.min() > book.joined.max()
+Markdown(
+    f"The {len(book)} countries of the textbook were OECD members by the 1970s.\n"
+    f"Since then, {len(later)} more countries have joined, from {later.country.iloc[0]} in "
+    f"{later.joined.iloc[0]} to {later.country.iloc[-1]} in {later.joined.iloc[-1]}, which makes "
+    f"{len(members)} members today."
+)
+```
+
+We keep the countries that are OECD members today, and give each a group name for the legend: in the textbook, or joined later.
 
 ```{python}
 # Today's members only: `growth.iso3.isin(members.iso3)` keeps the rows whose
@@ -2430,7 +2502,7 @@ for frame in fig.frames:
 fig.show()
 ```
 
-**Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI 10.34894/FABVLR](https://doi.org/10.34894/FABVLR)), variables `rgdpo` (real GDP) and `pop` (population); GDP per person is `rgdpo` / `pop`, in 2021 dollars; cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review* 105(10).
+**Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI](https://doi.org/10.34894/FABVLR)), variables `rgdpo` (real GDP) and `pop` (population); GDP per person is `rgdpo` / `pop`, in 2021 dollars; cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review*.
 OECD membership and accession years: [OECD, Members and partners](https://www.oecd.org/en/about/members-partners.html).
 Bolivia (the ringed point, in the legend; not an OECD member and not in the fitted lines): the same [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/) data, also in [`data/ch05/pwt_panel.csv`]({{< book data_page_url >}}pwt_panel.csv).
 Prepared files: [`data/ch05/pwt_panel.csv`]({{< book data_page_url >}}pwt_panel.csv), [`data/ch05/oecd_members.csv`]({{< book data_page_url >}}oecd_members.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
@@ -2440,19 +2512,51 @@ Chart: inspired by Fig. 5.8 in Jones (2024), [*Macroeconomics*, 6th ed.](https:/
 
 **What to notice.**
 
-- In 1960, Japan, Portugal, Spain and Ireland were relatively poor, and they grew fastest.
-  Countries that were rich in 1960, such as the United States, Canada, New Zealand and Switzerland, grew slowly.
-- The regression line slopes down: the OECD countries **converged** toward similar income levels.
-- Press play.
-  The line slopes down for every starting year, from 1960 to 2000: within the OECD, the countries that were poorer at the start kept growing faster.
-- Click "Joined the OECD later".
-  For 1960, six of them have data.
-  South Korea, the poorest of all in 1960, grew fastest (6.0 percent a year).
-  But Mexico, Colombia, Chile and Costa Rica, with 4,500 to 8,000 dollars per person in 1960, were about as poor as Portugal, Greece and Türkiye.
-  They grew only 1.5 to 2.4 percent a year, against about 3 percent for those three.
-  The 24 of the textbook are countries that joined early, when they were already rich or catching up fast.
-  **Who is in the sample can shape the answer.**
-  Here the slope barely changes, but the cloud around the line is wider.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 8
+def slope(rows):
+    """The slope of the least-squares line of growth on log10 GDP per person."""
+    return np.polyfit(np.log10(rows.gdp_pc_start), rows.growth, 1)[0]
+
+
+y1960 = oecd[oecd.start_year == 1960].set_index("country")
+book60, later60 = y1960[y1960.oecd], y1960[~y1960.oecd]
+poor_fast = ["Japan", "Portugal", "Spain", "Ireland"]
+rich_slow = ["United States", "Canada", "New Zealand", "Switzerland"]
+assert (book60.loc[poor_fast].gdp_pc_start < book60.gdp_pc_start.median()).all()
+assert (book60.loc[rich_slow].gdp_pc_start > book60.gdp_pc_start.median()).all()
+assert (book60.loc[poor_fast].growth > book60.growth.median()).all()
+assert (book60.loc[rich_slow].growth < book60.growth.median()).all()
+assert all(slope(oecd[(oecd.start_year == y) & oecd.oecd]) < 0 for y in oecd.start_year.unique())
+korea = later60.loc["Republic of Korea"]
+assert korea.gdp_pc_start == y1960.gdp_pc_start.min() and korea.growth == y1960.growth.max()
+four = later60.loc[["Mexico", "Colombia", "Chile", "Costa Rica"]]
+three = book60.loc[["Portugal", "Greece", "Türkiye"]]
+assert abs(slope(y1960) - slope(book60)) < 0.2
+Markdown(
+    "- In 1960, Japan, Portugal, Spain and Ireland were relatively poor, and they grew fastest.\n"
+    "  Countries that were rich in 1960, such as the United States, Canada, New Zealand and Switzerland, "
+    "grew slowly.\n"
+    "- The regression line slopes down: the OECD countries **converged** toward similar income levels.\n"
+    "- Press play.\n"
+    "  The line slopes down for every starting year, from 1960 to 2000: within the OECD, the countries "
+    "that were poorer at the start kept growing faster.\n"
+    '- Click "Joined the OECD later".\n'
+    f"  For 1960, {len(later60)} of them have data.\n"
+    f"  South Korea, the poorest of all in 1960, grew fastest ({korea.growth:.1f} percent a year).\n"
+    f"  But Mexico, Colombia, Chile and Costa Rica, with {500 * round(four.gdp_pc_start.min() / 500):,.0f} to "
+    f"{500 * round(four.gdp_pc_start.max() / 500):,.0f} dollars per person in 1960, were about as poor as "
+    "Portugal, "
+    "Greece and Türkiye.\n"
+    f"  They grew only {four.growth.min():.1f} to {four.growth.max():.1f} percent a year, against about "
+    f"{three.growth.mean():.0f} percent for those three.\n"
+    f"  The {len(members[members.in_textbook])} of the textbook are countries that joined early, when they "
+    "were already rich or catching up fast.\n"
+    "  Who is in the sample can shape the answer.\n"
+    "  Here the slope barely changes, but the cloud around the line is wider."
+)
+```
 
 **Your turn.** Compute the growth rate of Ireland from 1960 to 2023 yourself, from the two values of GDP per person in the `panel` table.
 Check that your number matches the chart.
@@ -2540,7 +2644,7 @@ for frame in fig.frames:
 fig.show()
 ```
 
-**Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI 10.34894/FABVLR](https://doi.org/10.34894/FABVLR)), variables `rgdpo` (real GDP) and `pop` (population); GDP per person is `rgdpo` / `pop`, in 2021 dollars; cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review* 105(10).
+**Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI](https://doi.org/10.34894/FABVLR)), variables `rgdpo` (real GDP) and `pop` (population); GDP per person is `rgdpo` / `pop`, in 2021 dollars; cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review*.
 Bolivia (the ringed point, in the legend): the same [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/) data, also in [`data/ch05/pwt_panel.csv`]({{< book data_page_url >}}pwt_panel.csv).
 Prepared file: [`data/ch05/pwt_panel.csv`]({{< book data_page_url >}}pwt_panel.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Chart: inspired by Fig. 5.9 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
@@ -2579,7 +2683,7 @@ Since then Korea's GDP per person has grown much faster.
 The Solow model points to investment: if Korea's investment rate rose sharply, its steady state moved up, and transition dynamics produced fast growth.
 
 The function below draws any two countries next to the United States.
-Its title reports the average investment rate of each country since 1990, with short names (`short` drops the part of an official name in parentheses, and writes U.S. for the United States), and the vertical axis widens, in steps, when a country invests more than 60 percent of GDP, as a few tiny economies do (see the warning in Fig. 3).
+Its title reports the average investment rate of each country since 1990, with short names (`short` drops the part of an official name in parentheses, and writes U.S. for the United States), and the vertical axis widens, in steps, when a country invests more than $60\%$ of GDP, as a few tiny economies do (see the warning in Fig. 3).
 
 ```{python}
 #| kind: drawing
@@ -2846,7 +2950,7 @@ for trace in fig.data:
 hide_bolivia(fig)
 ```
 
-**Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI 10.34894/FABVLR](https://doi.org/10.34894/FABVLR)), variable `csh_i` (investment as a share of GDP); cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review* 105(10).
+**Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI](https://doi.org/10.34894/FABVLR)), variable `csh_i` (investment as a share of GDP); cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review*.
 Regions for the website menu: [World Bank country and lending groups](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
 Bolivia (in the legend of every menu entry): the same [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/) data, also in [`data/ch05/pwt_panel.csv`]({{< book data_page_url >}}pwt_panel.csv).
 Prepared files: [`data/ch05/pwt_panel.csv`]({{< book data_page_url >}}pwt_panel.csv), [`data/ch05/regions.csv`]({{< book data_page_url >}}regions.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
@@ -2855,17 +2959,34 @@ Chart: inspired by Fig. 5.10 in Jones (2024), [*Macroeconomics*, 6th ed.](https:
 <!-- cell -->
 
 *On the website: choose a region in the menu above the chart, then click a country in the legend to add it.
-The vertical axis stays at 0–60 percent.
+The vertical axis stays between $0$ and $60\%$.
 Drag on the chart to zoom out for the few countries above it.*
 
 **What to notice.**
 
-- Korea's investment rate rose from about 13 percent in the 1950s to more than 40 percent in the 1990s.
-  Investment in the United States and the Philippines stayed much flatter.
-- Choose Singapore and Botswana, two other fast growers of Fig. 9.
-  Singapore already invested about 40 percent of GDP around 1960 and peaked at 68 percent in 1982 (the vertical axis widens to show it).
-  Botswana's rate jumped from below 10 percent in 1965 to about 60 percent in the early 1970s, when its first diamond mines were built.
-  In small economies one large project can move the rate by 10 points or more in a year.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 10
+inv = panel.pivot(index="year", columns="country", values="inv_rate")
+korea, sing, bots = inv["Republic of Korea"], inv["Singapore"], inv["Botswana"]
+early, late = korea.loc[1950:1959].mean(), korea.loc[1990:1999].mean()
+for flat in ("United States", "Philippines"):
+    assert inv[flat].max() - inv[flat].min() < korea.max() - korea.min()
+jump = bots.diff()
+assert bots[1965] < 10 and bots.loc[1970:1973].max() > 55
+Markdown(
+    f"- Korea's investment rate rose from about {early:.0f} percent in the 1950s to about {late:.0f} percent "
+    "in the 1990s.\n"
+    "  Investment in the United States and the Philippines stayed much flatter.\n"
+    "- Choose Singapore and Botswana, two other fast growers of Fig. 9.\n"
+    f"  Singapore already invested about {round(sing.loc[1960:1962].mean(), -1):.0f} percent of GDP around 1960 "
+    f"and peaked at {sing.max():.0f} percent in {sing.idxmax()} (the vertical axis widens to show it).\n"
+    f"  Botswana's rate jumped from below ten percent in 1965 to about {round(bots.loc[1970:1973].max(), -1):.0f} "
+    "percent in the early 1970s, when its first diamond mines were built.\n"
+    f"  In small economies one large project can move the rate a long way: in Botswana it rose by "
+    f"{jump.max():.0f} points from {jump.idxmax() - 1} to {jump.idxmax()}."
+)
+```
 - A permanently higher investment rate means a higher steady state, and Korea grew fast during its transition toward it.
 
 #### Key numbers: Korea relative to the United States
@@ -3034,7 +3155,7 @@ slider_figure(
 
 **Your turn.** Set $\bar{n} = 0$.
 Which earlier figure do you get back?
-Then find the population growth rate that lowers $y^*$ by 10 percent compared with $\bar{n}=0.02$.
+Then find the population growth rate that lowers $y^*$ by $10\%$ compared with $\bar{n}=0.02$.
 
 <details><summary>Hint</summary>
 
@@ -3211,7 +3332,7 @@ slider_figure(
 
 **What to notice.**
 
-- Losing half of the capital stock lowers output by only about 21 percent, because $(1/2)^{1/3} \approx 0.79$.
+- Losing half of the capital stock lowers output by only about $1 - 0.79 = 21\%$, because $(1/2)^{1/3} \approx 0.79$.
   Diminishing returns work in reverse: the units of capital that are lost were the least productive ones.
 - The steady state does not change, so the economy eventually returns to exactly where it started.
 
@@ -3234,7 +3355,7 @@ Set it equal to $0.5\,y^*$ and solve for the share.
 
 **Goal.** Follow the recovery year by year.
 We reuse `simulate`, now with a `destroyed` share of capital in 2030.
-The recovery has two numbers: how much output falls in 2030, and the first year in which it is back within 1 percent of $y^*$.
+The recovery has two numbers: how much output falls in 2030, and the first year in which it is back within $1\%$ of $y^*$.
 `earthquake_recovery` simulates the economy and computes both.
 
 ```{python}
@@ -3383,7 +3504,7 @@ fig
 - Studies of cities rebuilt after wars, such as Hiroshima, Nagasaki and the bombed provinces of Vietnam, find this kind of recovery within one generation.
 
 **Your turn.** Does a larger disaster take *proportionally* longer to recover from?
-Compare the recovery year in the title for shares of 0.3, 0.5 and 0.9.
+Compare the recovery year in the title for shares of $0.3$, $0.5$ and $0.9$.
 
 <details><summary>Hint</summary>
 
