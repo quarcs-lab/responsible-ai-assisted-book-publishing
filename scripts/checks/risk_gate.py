@@ -64,6 +64,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from datetime import datetime
 from urllib.parse import quote
 
@@ -127,7 +128,11 @@ def classify_file(path: str, lines: list[str] | None) -> str | None:
 
 CHAPTER = re.compile(r"src/([a-z0-9][a-z0-9-]*)\.qmd")
 NOTEBOOK = re.compile(r"notebooks/([a-z0-9][a-z0-9-]*)\.ipynb")
-FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+# Two readings of a code fence. CommonMark allows at most three spaces before
+# a fence; a looser reader takes any indentation. The frame is taken under
+# both, so a line that either reading puts inside a fence is never prose.
+FENCE_STRICT = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+FENCE_LOOSE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 
 # A low chapter line is checked against an ALLOWLIST, never a list of known
 # dangers: whatever this does not name is high, so markup nobody thought of is
@@ -154,48 +159,62 @@ MATH_COMMANDS = set("""
     in notin forall exists cup cap subset subseteq setminus emptyset varnothing mid vert Vert
     langle rangle lbrace rbrace colon perp parallel neg land lor wedge vee top dagger
 """.split()) | set(",;:! {}|")
-YAML_KEY = re.compile(r"^\s*[A-Za-z_][\w-]*\s*:(\s|$)")
 HEADING = re.compile(r"^#{1,6}\s")
 LIST_ITEM = re.compile(r"^\s*[-*+]\s")
-CITE_BRACKET = re.compile(r"\[[^\[\]]*\bCITE\b[^\[\]]*\](?![(\[{])")
+# A citation key is replaced by a character no source may hold, so a bracket
+# that merely contains the word CITE is never taken for a citation, and a
+# bracket followed by a link target or a colon (a reference definition) stays.
+CITED = "\x00"
+CITE_BRACKET = re.compile(r"\[[^\[\]]*\x00[^\[\]]*\](?!\s*[(\[{:])")
 
 
-def qmd_frame(text: str) -> list[str]:
-    """What a chapter source holds besides prose: its front matter and every
-    fenced block, in order. A fence closes, as in CommonMark, only on a line of
-    the same character at least as long as the one that opened it."""
+def qmd_frame(text: str, strict: bool = True) -> list[str]:
+    """What a chapter source holds besides prose, in order: every fenced block,
+    and every block Pandoc could read as YAML metadata, the front matter among
+    them. Under `strict`, fences follow CommonMark (at most three spaces of
+    indent; closed only by the same character, at least as long); otherwise any
+    indentation opens or closes one. A YAML block opens on a `---` line followed
+    by a line that is not blank and runs to the next `---` or `...` line."""
+    fence = FENCE_STRICT if strict else FENCE_LOOSE
     lines = text.split("\n")
-    frame, start = [], 0
-    if lines and lines[0].strip() == "---":
-        end = next((j for j in range(1, len(lines)) if lines[j].strip() in ("---", "...")), len(lines) - 1)
-        frame.append("\n".join(lines[:end + 1]))
-        start = end + 1
-    block: list[str] | None = None
-    opener = ""
-    for line in lines[start:]:
-        m = FENCE.match(line)
-        if block is None:
-            if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
-                block, opener = [line], m.group(1)
+    frame: list[str] = []
+    i = 0
+    while i < len(lines):
+        line, m = lines[i], fence.match(lines[i])
+        if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+            opener, j = m.group(1), i + 1
+            while j < len(lines):
+                c = fence.match(lines[j])
+                if c and c.group(1)[0] == opener[0] and len(c.group(1)) >= len(opener) and not c.group(2).strip():
+                    break
+                j += 1
+        elif line.strip() == "---" and (i == 0 or (i + 1 < len(lines) and lines[i + 1].strip())):
+            j = next((k for k in range(i + 1, len(lines)) if lines[k].strip() in ("---", "...")), len(lines) - 1)
         else:
-            block.append(line)
-            if m and m.group(1)[0] == opener[0] and len(m.group(1)) >= len(opener) and not m.group(2).strip():
-                frame.append("\n".join(block))
-                block = None
-    if block is not None:
-        frame.append("\n".join(block))
+            i += 1
+            continue
+        frame.append("\n".join(lines[i:j + 1]))
+        i = j + 1
     return frame
+
+
+def strip_citations(line: str) -> str:
+    """The line with every citation key the references gate reads replaced by CITED.
+    A cross-reference such as @fig-growth stays, digits and all."""
+    return qmd.CITE_KEY.sub(lambda m: m.group(0) if qmd.CROSSREF.match(m.group(1)) else CITED, line)
 
 
 def prose_problem(line: str) -> str | None:
     """None when a changed line is plain prose a phone can check, else what it holds."""
     if not line.strip():
         return None
-    text = qmd.CITE_KEY.sub(lambda m: m.group(0) if qmd.CROSSREF.match(m.group(1)) else " CITE ", line)
+    if any(unicodedata.category(c) in ("Cc", "Cf") and c != "\t" for c in line):
+        return "a control or formatting character"
+    text = strip_citations(line)
     if re.search(r"\d", text):
         return "a digit"
-    if not re.search(r"[^\W\d_]", line) or YAML_KEY.match(line):
-        return "a block marker or a metadata key"
+    if not re.search(r"[^\W\d_]", line):
+        return "a line with no letters, such as a block marker"
     parts = text.replace("$$", "$").split("$")
     if len(parts) % 2 == 0:
         return "math that does not close on the line"
@@ -208,9 +227,9 @@ def prose_problem(line: str) -> str | None:
         else:
             if i == 0:
                 part = LIST_ITEM.sub(" ", HEADING.sub(" ", part))
-            part = CITE_BRACKET.sub(" ", part)
-            if "://" in part:
-                return "a web address"
+            part = CITE_BRACKET.sub(" ", part).replace(CITED, " ")
+            if re.search(r":\S|//", part):
+                return "a web address or a link scheme"
             bad = {c for c in part if not (c.isalpha() or c in PROSE_MARKS)}
         if bad:
             return "markup or a character outside plain prose (" + " ".join(sorted(repr(c) for c in bad)) + ")"
@@ -221,8 +240,8 @@ def chapter_edit(base: str, head: str, lines: list[str] | None) -> str | None:
     """None when a chapter source changed prose alone, else why it is high."""
     if lines is None:
         return "chapter sources; no patch text to read"
-    if qmd_frame(base) != qmd_frame(head):
-        return "chapter sources; a code cell or the front matter changed"
+    if qmd_frame(base) != qmd_frame(head) or qmd_frame(base, False) != qmd_frame(head, False):
+        return "chapter sources; a code cell, a metadata block or the front matter changed"
     for line in lines:
         problem = prose_problem(line)
         if problem == "a digit":

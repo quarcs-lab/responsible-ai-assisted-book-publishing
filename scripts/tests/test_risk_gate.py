@@ -103,13 +103,13 @@ def test_a_prose_only_source_alone_is_low():
 
 
 @pytest.mark.parametrize("head,lines,why", [
-    (SRC.replace("x = 1", "x = 2"), ["x = 1", "x = 2"], "a code cell or the front matter changed"),
+    (SRC.replace("x = 1", "x = 2"), ["x = 1", "x = 2"], "a code cell, a metadata block or the front matter changed"),
     (SRC.replace('title: "Intro"', 'title: "Start"'), ['title: "Intro"', 'title: "Start"'],
-     "a code cell or the front matter changed"),
+     "a code cell, a metadata block or the front matter changed"),
     (SRC.replace("It stops growing.", "It stops growing in 2030."),
      ["It stops growing.", "It stops growing in 2030."], "a changed line holds a digit"),
     (SRC.replace("It stops growing.", "It stops.\n\n```{python}\ny = 0\n```\n"),
-     ["```{python}", "y = 0", "```"], "a code cell or the front matter changed"),
+     ["```{python}", "y = 0", "```"], "a code cell, a metadata block or the front matter changed"),
 ])
 def test_a_chapter_edit_that_is_not_prose_alone_is_high(head, lines, why):
     c, reasons = R.classify([("src/ch01-intro.qmd", lines)], reader({"src/ch01-intro.qmd": (SRC, head)}))
@@ -151,13 +151,21 @@ def test_plain_prose_with_math_emphasis_and_a_citation_stays_low():
     ("It grows, $\\def\\k{y}$.", "\\def"),
     ("## Intro {#sec-intro}", "outside plain prose"),
     ("As [@solow1956](page.html) argued.", "outside plain prose"),
-    ("title: Hacked", "metadata key"),
     (":::", "block marker"),
     ("It grows at rate $g.", "does not close"),
-    ("It grows \u202e quietly.", "outside plain prose"),
+    ("It grows \u202e quietly.", "control"),
     ("See https://example.org for more.", "web address"),
     ("It grows&nbsp;fast.", "outside plain prose"),
     ("It grows \\emph{fast}.", "outside plain prose"),
+    ("[CITE]: javascript:alert()", "link scheme"),
+    ("[CITE]: see the notes", "outside plain prose"),        # a bracket that only says CITE
+    ("See [CITE] now.", "outside plain prose"),
+    ("[@solow1956]: javascript:alert()", "link scheme"),
+    ("[@solow1956]: see the notes", "outside plain prose"),  # a reference definition
+    ("Write to mailto:someone today.", "link scheme"),
+    ("See //example.org today.", "link scheme"),
+    ("It grows\x00 quietly.", "control"),
+    ("It grows\u200b quietly.", "control"),
 ])
 def test_anything_off_the_prose_allowlist_is_high(line, why):
     assert why in R.prose_problem(line), line
@@ -180,6 +188,8 @@ def test_only_a_citation_key_may_hold_a_digit(line):
     "As argued [see @solow1956; @swan1956], and @mankiw1992 agree.",
     "@fig-growth shows it, with $\\alpha$ and $\\frac{s}{n + \\delta}$ and $k^{\\alpha}$.",
     "¿Por qué crece? «Porque sí» — dijo Solow…",
+    "Note: capital stops growing when investment equals wear.",
+    "title: a line that reads like a key is prose outside a metadata block",
 ])
 def test_plain_prose_passes_the_allowlist(line):
     assert R.prose_problem(line) is None, line
@@ -190,9 +200,9 @@ def test_citation_keys_are_the_ones_the_references_gate_reads():
     spec_q = importlib.util.spec_from_file_location("qmd", ROOT / "scripts/checks/qmd.py")
     Q = importlib.util.module_from_spec(spec_q)
     spec_q.loader.exec_module(Q)
-    stripped = R.qmd.CITE_KEY.sub(
-        lambda m: m.group(0) if R.qmd.CROSSREF.match(m.group(1)) else " CITE ", line)
+    stripped = R.strip_citations(line)
     assert sorted(set(Q.citation_keys(line))) == ["mankiw1992", "solow1956", "swan1956"]
+    assert stripped.count(R.CITED) == 3
     assert all(k not in stripped for k in Q.citation_keys(line))
     assert "@fig-growth" in stripped and "a@b2020.org" in stripped
 
@@ -203,6 +213,27 @@ def test_a_fence_closes_only_on_its_own_kind_and_length():
     assert R.qmd_frame(base) != R.qmd_frame(head)
     tilde = "~~~{python}\nx = 1\n```\nprint(x)\n~~~\n"
     assert len(R.qmd_frame(tilde)) == 1 and "print(x)" in R.qmd_frame(tilde)[0]
+
+
+def edit(base, old, new):
+    head = base.replace(old, new)
+    return R.chapter_edit(base, head, [old, new])
+
+
+def test_a_fence_either_reader_sees_is_never_prose():
+    # four spaces: CommonMark reads an indented block, a looser reader a fence
+    base = "Prose.\n\n- A step:\n\n    ```{python}\n    x = a\n    ```\n\nMore prose.\n"
+    assert "a code cell" in edit(base, "    x = a", "    x = b")
+    assert edit(base, "More prose.", "More words.") is None
+
+
+def test_a_block_pandoc_could_read_as_metadata_is_never_prose():
+    base = "Prose.\n\n---\ntitle: A\n---\n\nMore prose.\n"
+    assert "a metadata block" in edit(base, "title: A", "title: B")
+    assert edit(base, "More prose.", "More words.") is None
+    rule = "Prose.\n\n---\n\nMore prose.\n"   # a rule with a blank line after it is not metadata
+    assert edit(rule, "More prose.", "More words.") is None
+    assert "a metadata block" in edit(rule, "---\n\nMore", "---\nMore")
 
 
 def test_only_markdown_under_docs_is_low():
