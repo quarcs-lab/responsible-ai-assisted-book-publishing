@@ -142,13 +142,16 @@ def test_a_file_that_left_the_tree_is_removed_but_quarto_output_stays(book):
     assert not (site / "stray.qmd").exists() and (site / "_site" / "index.html").exists()
 
 
-def test_it_refuses_to_write_into_a_git_checkout(book, tmp_path):
-    checkout = tmp_path / "public-site"
-    (checkout / ".git").mkdir(parents=True)
-    (checkout / "CNAME").write_text("book.example.org\n")
-    r = assemble(book, "--out", str(checkout))
-    assert r.returncode != 0 and "is a git checkout" in r.stdout + r.stderr
-    assert (checkout / "CNAME").exists()
+def test_it_writes_only_into_build_site_of_its_book(book, tmp_path):
+    elsewhere = tmp_path / "public-site"
+    elsewhere.mkdir()
+    (elsewhere / "CNAME").write_text("book.example.org\n")
+    r = assemble(book, "--out", str(elsewhere))           # no output folder can be named
+    assert r.returncode != 0 and "usage" in r.stdout + r.stderr
+    (book / "build").symlink_to(elsewhere, target_is_directory=True)
+    r = assemble(book)                                    # nor reached through a link
+    assert r.returncode != 0 and "is a symbolic link" in r.stdout + r.stderr
+    assert sorted(p.name for p in elsewhere.iterdir()) == ["CNAME"]
 
 
 def test_book_data_cannot_leave_its_script_element(book):

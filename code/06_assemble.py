@@ -1,6 +1,6 @@
 """Stage 06: assemble the public site in build/site/ from the private sources.
 
-    python code/06_assemble.py [--root DIR] [--out DIR]
+    python code/06_assemble.py [--root DIR]
 
 The public site is a Quarto book that lives in its own repository (book.yml,
 public.site). This stage writes the whole of it, and nothing else does:
@@ -23,9 +23,10 @@ the tree (`quarto render build/site`); this stage never runs Quarto and never
 executes a notebook.
 
 A FILE THAT IS NOT IN THE NEW TREE IS REMOVED from build/site/, except Quarto's
-own _site/ and .quarto/ folders. So this stage refuses an --out that is a git
-checkout: pointed at a public repository by mistake, it would delete files it
-did not write. Only the publish tool writes into a public repository.
+own _site/ and .quarto/ folders. So the stage writes into <root>/build/site and
+nowhere else: it takes no output folder, and it refuses a build/ or build/site
+that is a symbolic link, which could point at a public repository or anywhere
+else. Only the publish tool writes into a public repository.
 """
 from __future__ import annotations
 
@@ -41,7 +42,7 @@ sys.path.insert(0, str(HERE))
 import book as B  # noqa: E402
 import chapters as CH  # noqa: E402
 
-USAGE = "usage: 06_assemble.py [--root DIR] [--out DIR]"
+USAGE = "usage: 06_assemble.py [--root DIR]"
 PAGES = ("index", "disclosure", "license")
 QUARTO_OWN = {"_site", ".quarto"}
 COVERS = ("cover.webp", "cover.png", "cover.jpg")
@@ -229,19 +230,21 @@ def write(out: Path, files: dict[str, bytes]) -> tuple[int, int]:
     return written, removed
 
 
+def target(root: Path) -> Path:
+    """<root>/build/site, the one folder this stage writes, refused when it is a link."""
+    build = root / "build"
+    for path in (build, build / "site"):
+        if path.is_symlink():
+            raise SystemExit(f"06_assemble: {path} is a symbolic link; build/ must be a plain folder "
+                             "of this book, because the stage deletes what it did not write there")
+    return build / "site"
+
+
 def main(argv: list[str]) -> int:
-    rest = list(argv)
-    out = None
-    if "--out" in rest:
-        i = rest.index("--out")
-        if i + 1 >= len(rest):
-            sys.exit(USAGE)
-        out = Path(rest[i + 1]).resolve()
-        del rest[i:i + 2]
-    root, extra = CH.cli(rest, USAGE)
+    root, extra = CH.cli(argv, USAGE)
     if extra:
         sys.exit(USAGE)
-    out = out or root / "build" / "site"
+    out = target(root)
     try:
         files = tree(root)
     except B.BookError as exc:
