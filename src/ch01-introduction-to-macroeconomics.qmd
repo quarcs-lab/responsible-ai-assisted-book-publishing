@@ -3331,7 +3331,7 @@ Try it with the sliders too.
 ## Practice problems
 
 These problems practise the chapter in three ways: **conceptual problems** apply its equations to real episodes, **data-based problems** send you back to its data files, and **modeling problems** use the labor-market model to answer policy questions.
-Each one is labeled Basic, Intermediate or Challenge: try it in the answer cell first, and only then open the Hint and the Solution.
+Each one is labeled Basic, Intermediate or Challenge: try it in the answer cell first, then open the Hint, and only then the solution in the Solutions box at the end of the chapter.
 The sliders of the modeling problems run in Colab (open the notebook with the badge at the top); on the website, use the website versions of Figs. 6 and 8 above.
 
 <!-- cell -->
@@ -3340,15 +3340,22 @@ The sliders of the modeling problems run in Colab (open the notebook with the ba
 
 <!-- cell -->
 
-**Problem 1 (Basic): How much did U.S. prices rise in 2021–23?** In the data of Fig. 3 (the consumer price index of the [U.S. Bureau of Labor Statistics (`CPIAUCNS`), via FRED](https://fred.stlouisfed.org/series/CPIAUCNS)), U.S. inflation was 4.7 percent in 2021, 8.0 percent in 2022 and 4.1 percent in 2023.
+**Problem 1 (Basic): How much did U.S. prices rise in 2021–23?** The cell below prints U.S. inflation in 2021, 2022 and 2023, in percent, from the data of Fig. 3 (the consumer price index of the [U.S. Bureau of Labor Statistics (`CPIAUCNS`), via FRED](https://fred.stlouisfed.org/series/CPIAUCNS)).
+Use the three rates as printed, rounded to one decimal.
+
+```{python}
+# The data of Problem 1: U.S. inflation in 2021-2023, in percent, rounded as the problem uses it
+us_inflation = inflation.set_index("year").loc[2021:2023, "U.S."].round(1)
+us_inflation
+```
 
 (a) By what percentage was the price level of 2023 higher than that of 2020?
 
-(b) Suppose a news report adds up the three rates and says that prices rose 16.8 percent.
+(b) Suppose a news report adds up the three rates and says that the sum is how much prices rose.
 Why is that too low?
 
-(c) The Federal Reserve aims for [inflation of 2 percent a year over the longer run](https://www.federalreserve.gov/faqs/economy_14400.htm).
-It measures inflation with a different price index, but take the target at face value: how many years of 2 percent inflation would raise prices as much as these three years did?
+(c) The Federal Reserve aims for [inflation of $2$ percent a year over the longer run](https://www.federalreserve.gov/faqs/economy_14400.htm).
+It measures inflation with a different price index, but take the target at face value: how many years of $2$ percent inflation would raise prices as much as these three years did?
 
 <details><summary>Hint</summary>
 
@@ -3363,43 +3370,24 @@ For (c), set $1.02^T$ equal to your factor from (a) and take logs, as in the der
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
+**Problem 2 (Intermediate): Spain and the United States in the Great Recession: lost jobs or lost workers?** The cell below builds a table of two ratios from the data of this chapter, in percent: the employment-population ratio $e$ (ages fifteen and over, [ILO modelled estimates via the World Bank](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS)) and the unemployment rate $u$ (Spain: [European Commission, AMECO](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en); United States: [Bureau of Labor Statistics (`UNRATE`), via FRED](https://fred.stlouisfed.org/series/UNRATE)).
 
-(a) The yearly factors multiply:
-
-$$\frac{P_{2023}}{P_{2020}} = 1.047 \times 1.080 \times 1.041 = 1.1771,$$
-
-so the 2023 price level was 17.7 percent above that of 2020.
-By equation (4), that is an average of $1.1771^{1/3} - 1 = 5.6$ percent a year.
-
-(b) Adding the rates ignores compounding.
-Multiply out the product:
-
-$$(1 + 0.047)(1 + 0.080)(1 + 0.041) = 1 + \underbrace{0.047 + 0.080 + 0.041}_{0.168} + \underbrace{0.047 \times 0.080 + 0.047 \times 0.041 + 0.080 \times 0.041 + 0.047 \times 0.080 \times 0.041}_{0.0091}.$$
-
-The sum, 16.8 percent, is only the first part.
-The cross terms, 0.9 points, are there because the 8.0 percent of 2022 applied to prices that were already 4.7 percent higher, and so on.
-The longer and higher the inflation, the bigger the error from adding.
-
-(c) Set $1.02^T = 1.1771$ and take logs:
-
-$$T = \frac{\ln 1.1771}{\ln 1.02} = \frac{0.1631}{0.0198} = 8.2 \text{ years}.$$
-
-In three years, prices rose as much as they would in about eight years at the Fed's target.
-Prices do not go back down when inflation falls: in 2023 the price level was 10.9 percent above the path of 2 percent inflation ($1.1771/1.02^3 = 1.109$).
-
-</details>
-
-<!-- cell -->
-
-**Problem 2 (Intermediate): Spain and the United States in the Great Recession: lost jobs or lost workers?** The table holds two ratios from the data of this chapter: the employment-population ratio $e$ (ages 15 and over, [ILO modelled estimates via the World Bank](https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS)) and the unemployment rate $u$ (Spain: [European Commission, AMECO](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en); United States: [Bureau of Labor Statistics (`UNRATE`), via FRED](https://fred.stlouisfed.org/series/UNRATE)).
-
-| | $e$, percent | $u$, percent |
-|---|---|---|
-| Spain, 2007 | 53.5 | 8.2 |
-| Spain, 2013 | 43.7 | 26.1 |
-| United States, 2007 | 62.0 | 4.6 |
-| United States, 2013 | 58.1 | 7.4 |
+```{python}
+# The data of Problem 2: e from the ILO (Fig. 2), and u from AMECO for Spain and
+# from the BLS for the United States (Fig. 4), in percent, rounded to one decimal
+e_ilo = employment.pivot(index="year", columns="country", values="emp_pop_ratio")
+u_ameco = world_unemp.pivot(index="year", columns="country", values="unrate")
+u_bls = unemp.set_index("year")["United States"]
+spain_us = pd.DataFrame(
+    {
+        "e, percent": [e_ilo.loc[2007, "Spain"], e_ilo.loc[2013, "Spain"],
+                       e_ilo.loc[2007, "United States"], e_ilo.loc[2013, "United States"]],
+        "u, percent": [u_ameco.loc[2007, "Spain"], u_ameco.loc[2013, "Spain"], u_bls[2007], u_bls[2013]],
+    },
+    index=["Spain, 2007", "Spain, 2013", "United States, 2007", "United States, 2013"],
+).round(1)
+spain_us
+```
 
 (a) Use equation (1) to compute the participation rate $p$ of each country in both years.
 (The ratios come from different sources, so treat $p$ as an approximation.)
@@ -3423,37 +3411,19 @@ Taking logs of equation (1) turns the product into a sum, so the change of $\ln 
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
+**Problem 3 (Challenge): When could China catch up with the United States?** The cell below prints GDP per person in 2022 in the United States and China, in the Maddison data of Fig. 1 ([Maddison Project Database 2023](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023)), and how fast the income per person of China grew from 2000 to 2010 and from 2010 to 2022.
+The IMF's [World Economic Outlook of October 2026](https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/CHN) projects that China's real GDP growth will slow from $5.0$ percent in 2025 to $3.3$ percent in 2030.
 
-(a) Equation (1), $e = p(1-u)$, gives $p = e/(1-u)$:
-
-| | $p = e/(1-u)$ |
-|---|---|
-| Spain, 2007 | $53.5/0.918 = 58.3$ |
-| Spain, 2013 | $43.7/0.739 = 59.1$ |
-| United States, 2007 | $62.0/0.954 = 65.0$ |
-| United States, 2013 | $58.1/0.926 = 62.7$ |
-
-(b) In logs, $\ln e = \ln p + \ln(1-u)$, so $\Delta\ln e = \Delta\ln p + \Delta\ln(1-u)$.
-
-- **Spain:** $\Delta\ln e = \ln(43.7/53.5) = -0.202$.
-  The participation part is $\ln(59.13/58.28) = +0.015$, and the unemployment part is $\ln(0.739/0.918) = -0.217$.
-  Higher unemployment explains 107 percent of the fall; participation explains $-7$ percent, because it rose and so softened the fall.
-- **United States:** $\Delta\ln e = \ln(58.1/62.0) = -0.065$.
-  The participation part is $-0.035$ (54 percent of the fall), and the unemployment part is $-0.030$ (46 percent).
-
-(c) In the United States, about half of the drop in the share of adults with a job came from people who stopped looking for work.
-Spain lost far more jobs (its ratio fell by 9.8 points, against 3.9 in the United States), but almost all of the loss shows up in its 26 percent unemployment rate.
-One reason participation can rise in a slump is the *added-worker effect*: when one earner of a family loses a job, others start to look for work to keep up the income of the family.
-The lesson for reading Figs. 2 and 4 is that the same fall of $e$ can mean very different things for $u$, so look at both.
-
-</details>
-
-<!-- cell -->
-
-**Problem 3 (Challenge): When could China catch up with the United States?** In the Maddison data of Fig. 1 ([Maddison Project Database 2023](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023)), GDP per person in 2022 was 75,459 dollars in the United States and 24,821 dollars in China, a ratio of 3.04.
-In these data, China's income per person grew 7.4 percent a year from 2000 to 2010 and 5.9 percent a year from 2010 to 2022.
-The IMF's [World Economic Outlook of October 2026](https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/CHN) projects that China's real GDP growth will slow from 5.0 percent in 2025 to 3.3 percent in 2030.
+```{python}
+# The data of Problem 3: GDP per person in 2022, and the growth of China, equation (4)
+maddison_wide = world.pivot(index="year", columns="country", values="gdppc")
+china, usa = maddison_wide["China"], maddison_wide["United States"]
+print(f"GDP per person in 2022: United States {usa[2022]:,.0f} dollars, China {china[2022]:,.0f} dollars, "
+      f"a ratio of {usa[2022] / china[2022]:.2f}")
+for first, last in [(2000, 2010), (2010, 2022)]:
+    rate = (china[last] / china[first]) ** (1 / (last - first)) - 1      # equation (4)
+    print(f"China, {first}-{last}: {100 * rate:.1f}% a year")
+```
 
 (a) Suppose both countries grow at constant rates, $g_C$ and $g_U$, from 2022 on.
 Use equation (3) to derive the number of years $T$ until China's income per person reaches the U.S. level.
@@ -3463,7 +3433,7 @@ Give the approximate version for small growth rates too.
 
 (c) Compute $T$ again for $g_C = 3.3$ percent, using the IMF's projection for 2030 as a rough stand-in for growth per person.
 
-(d) What constant growth rate would China need to catch up by 2050, if U.S. income per person grows 1.5 percent a year?
+(d) What constant growth rate would China need to catch up by 2050, if U.S. income per person grows $1.5$ percent a year?
 Why might any constant-growth answer be too optimistic for a country that is catching up?
 
 <details><summary>Hint</summary>
@@ -3484,44 +3454,6 @@ For (d), solve the same equation for $g_C$, with $T = 28$.
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-(a) Catch-up happens when $y_{C,0}(1+g_C)^T = y_{U,0}(1+g_U)^T$.
-Divide both sides by $y_{C,0}(1+g_U)^T$:
-
-$$\left(\frac{1+g_C}{1+g_U}\right)^T = \frac{y_{U,0}}{y_{C,0}}.$$
-
-Take logs, using $\ln(x^T) = T\ln x$ and $\ln(a/b) = \ln a - \ln b$:
-
-$$T\left[\ln(1+g_C) - \ln(1+g_U)\right] = \ln\frac{y_{U,0}}{y_{C,0}} \quad\Longrightarrow\quad T = \frac{\ln(y_{U,0}/y_{C,0})}{\ln(1+g_C) - \ln(1+g_U)} \approx \frac{\ln(y_{U,0}/y_{C,0})}{g_C - g_U},$$
-
-where the last step uses $\ln(1+g) \approx g$.
-China has to close a log gap of $\ln 3.04 = 1.112$, and it closes it at a speed equal to the *difference* of the growth rates.
-This is the "small differences add up" result of the Model overview, read backwards.
-
-(b) $T = 1.112/(\ln 1.05 - \ln 1.015) = 1.112/(0.0488 - 0.0149) = 1.112/0.0339 = 32.8$ years, so around 2055.
-The approximation gives $1.112/0.035 = 31.8$ years.
-
-(c) $T = 1.112/(\ln 1.033 - \ln 1.015) = 1.112/0.0176 = 63.3$ years, so around 2085.
-Growth of 3.3 instead of 5 percent cuts the speed of catch-up from 3.5 to 1.8 points a year, and so almost doubles the time.
-
-(d) With $T = 28$, solve for $g_C$: $1 + g_C = 1.015 \times 3.04^{1/28} = 1.015 \times 1.0405 = 1.0561$, so China would need 5.6 percent a year in every year until 2050.
-That is faster than the 5.0 percent of 2025 and far above the projected 3.3 percent.
-A constant rate is optimistic because catch-up growth tends to slow down as a country gets richer: it can no longer grow fast just by building machines from a low base and copying technologies that already exist.
-Chapter 5 and [Chapter 6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) explain why.
-
-```python
-ratio = 75459 / 24821
-for g_C in (0.05, 0.033):
-    T = np.log(ratio) / (np.log(1 + g_C) - np.log(1 + 0.015))
-    print(f"China at {100 * g_C:.1f}%: catches up after {T:.1f} years (approximation {np.log(ratio) / (g_C - 0.015):.1f})")
-print(f"Growth needed to catch up by 2050: {100 * (1.015 * ratio ** (1 / 28) - 1):.2f}% a year")
-```
-
-</details>
-
-<!-- cell -->
-
 ### Data-based problems
 
 <!-- cell -->
@@ -3534,7 +3466,7 @@ Use the U.S. columns of `fig1-3.csv` (consumer prices from the [Bureau of Labor 
 (b) Which five years had the highest index?
 What do they have in common?
 
-(c) Inflation reached 8.0 percent in 2022.
+(c) Inflation was high in 2022 as well (Fig. 3).
 Where does 2022 rank, and why was it a less miserable year than 1980?
 
 <details><summary>Hint</summary>
@@ -3548,31 +3480,6 @@ To find the rank of 2022, count the years with a higher index.
 ```{python}
 # Your answer here
 ```
-
-<details><summary>Solution</summary>
-
-Merge the two files on the year (1960–2025), add the two U.S. columns, and sort.
-
-```python
-prices = pd.read_csv(data("fig1-3.csv"))
-jobs = pd.read_csv(data("fig1-4.csv"))
-misery = prices.merge(jobs, on="year")
-misery["misery"] = misery.inflation_us + misery.unrate_us
-ranked = misery.sort_values("misery", ascending=False)
-print(ranked[["year", "inflation_us", "unrate_us", "misery"]].head(5).round(1))
-value_2022 = misery[misery.year == 2022].misery.iloc[0]
-higher = misery[misery.misery > value_2022]
-print(f"2022: index {value_2022:.1f}, rank {len(higher) + 1} of {len(misery)} years")
-print("Years with a higher index:", higher.year.tolist())
-```
-
-The five worst years are 1980 with an index of 20.7 (inflation 13.5 percent plus unemployment 7.2 percent), then 1981 with 18.0, 1975 with 17.6, 1979 with 17.1 and 1974 with 16.7.
-All of them fall in the high-inflation decade of Fig. 3, and each has inflation above 9 percent.
-The 2022 index is 11.7, only 13th of the 66 years: every year from 1974 to 1984 was worse, and so was 2011 (low inflation, but unemployment near 9 percent).
-In 2022 high inflation came with very low unemployment, 3.65 percent, while in 1980 it came with a recession.
-The index treats a point of inflation and a point of unemployment as equally painful, which is a strong assumption, so read it as a rough summary.
-
-</details>
 
 <!-- cell -->
 
@@ -3591,42 +3498,13 @@ Which ones?
 
 Keep the rows of one year with `maddison[maddison.year == 1950]`, and use `.set_index("country").gdppc` to get a column labeled by country; do the same for 2022.
 Dividing the two columns matches the countries, and `.dropna()` drops the countries that miss one of the years.
-The period is 72 years long.
+The period is $T = 2022 - 1950 = 72$ years long.
 
 </details>
 
 ```{python}
 # Your answer here
 ```
-
-<details><summary>Solution</summary>
-
-Take the 1950 and 2022 values of each country, apply equation (4) with $T = 72$, and sort.
-
-```python
-maddison = pd.read_csv(data("maddison_world.csv"))
-start = maddison[maddison.year == 1950].set_index("country").gdppc
-end = maddison[maddison.year == 2022].set_index("country").gdppc
-growth = 100 * ((end / start) ** (1 / 72) - 1)               # equation (4), in percent a year
-growth = growth.dropna().sort_values(ascending=False)
-print(f"{len(growth)} countries with estimates for 1950 and 2022")
-print(growth.head(5).round(2))
-print(growth.tail(5).round(2))
-print("Poorer in 2022 than in 1950:", sorted(growth[growth < 0].index))
-print(f"Median: {growth.median():.2f}% a year, doubling every {70 / growth.median():.0f} years")
-```
-
-146 countries have both estimates.
-The fastest growers are Oman with 5.53 percent a year, South Korea with 5.31, Taiwan with 5.12, Botswana with 5.00 and Equatorial Guinea with 4.76; China is sixth, with 4.52.
-At 5.3 percent a year, South Korea's income doubled about every 13 years, so it rose about 41-fold.
-The slowest are Liberia ($-1.87$ percent a year), the Central African Republic ($-1.08$), Mozambique ($-0.70$), Venezuela ($-0.66$) and Syria ($-0.60$).
-
-Eight countries were poorer in 2022 than in 1950: the Central African Republic, DR Congo, Haiti, Liberia, Madagascar, Mozambique, Syria and Venezuela.
-The median country grew 2.08 percent a year, so its income doubled about every 34 years.
-The United States grew 1.89 percent a year in the same data (`growth["United States"]`), so the median country grew a little faster than the United States.
-Estimates for poor countries in 1950 are rough (Liberia's 4,065 dollars is more than three times South Korea's 1,288), so check the extremes before you build a story on them.
-
-</details>
 
 <!-- cell -->
 
@@ -3655,40 +3533,6 @@ The distance of a year from the line is its actual unemployment rate minus the r
 # Your answer here
 ```
 
-<details><summary>Solution</summary>
-
-The merged table covers 1955–2025, the years of the unemployment file.
-The fitted line gives the predicted rate of each year, and the "miss" is the actual rate minus the prediction.
-
-```python
-okun = pd.read_csv(data("fig1-7.csv")).merge(pd.read_csv(data("fig1-4.csv")), on="year")
-okun["gap"] = 100 * (okun.gdppc_actual / okun.gdppc_potential - 1)        # equation (2)
-print(f"{len(okun)} years, {okun.year.min()}-{okun.year.max()}")
-print(f"Correlation: {okun.gap.corr(okun.unrate_us):.2f}")
-slope, intercept = np.polyfit(okun.gap, okun.unrate_us, 1)
-print(f"Fitted line: u = {intercept:.2f} + ({slope:.2f}) x gap")
-okun["miss"] = okun.unrate_us - (intercept + slope * okun.gap)
-print(okun.sort_values("miss")[["year", "gap", "unrate_us", "miss"]].round(2).iloc[[0, 1, -2, -1]])
-```
-
-(a) 71 years, 1955–2025.
-
-(b) The correlation is $-0.86$: years with output below potential are years of high unemployment.
-The line is $u = 5.71 - 0.64 \times \text{gap}$.
-The slope $\beta = -0.64$ says that each point of output below potential comes with about 0.64 points more unemployment.
-The intercept $\alpha = 5.71$ is the unemployment rate the line predicts when output equals potential, a rough estimate of the rate that does not come from the business cycle.
-This relation is known as *Okun's law*.
-[Ball, Leigh and Loungani (2013)](https://www.nber.org/papers/w18668) test it on U.S. data since 1948 and on twenty advanced economies, and find a strong and stable relationship in most countries.
-[Chapter 9 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch09-an-introduction-to-the-short-run.html) returns to it.
-
-(c) Furthest above the line: 2010 (unemployment 9.61 percent, 1.76 points above the line) and 1966 (1.47 above).
-Furthest below: 2017 (1.75 below) and 2018 (1.65 below).
-In 2010 the gap was closing, but unemployment had not yet come down: a possible reason is that firms waited to see whether the recovery after the financial crisis would last before they hired again.
-In 2016–2019 unemployment fell to rates that the line would only predict for a boom: the rate that does not come from the business cycle may have fallen, or the CBO's estimate of potential output may be too high for those years.
-Either way, a fitted line summarizes the average year, and the exceptions are where the interesting questions are.
-
-</details>
-
 <!-- cell -->
 
 ### Modeling problems
@@ -3696,8 +3540,8 @@ Either way, a fitted line summarizes the average year, and the exceptions are wh
 <!-- cell -->
 
 **Problem 7 (Basic): The minimum-wage menu of a city council.** The labor market of a hypothetical city is the model of Fig. 6, with the baseline values $\bar{a} = 2$, $\bar{\ell} = 30$ and $\bar{f} = 60$.
-The council considers minimum wages of 11, 12, 13 and 14 dollars.
-It wants to raise the total pay of employed workers, $w \times L$, by at least 20 percent over its value without a minimum wage, and to keep unemployment below 10 hours.
+The council considers minimum wages of $11$, $12$, $13$ and $14$ dollars.
+It wants to raise the total pay of employed workers, $w \times L$, by at least $20$ percent over its value without a minimum wage, and to keep unemployment below $10$ hours.
 
 (a) Use the slider to read employment and unemployment at each floor, and compute total pay.
 
@@ -3708,7 +3552,7 @@ It wants to raise the total pay of employed workers, $w \times L$, by at least 2
 <details><summary>Hint</summary>
 
 Without a minimum wage, total pay is $w^* L^* = 10 \times 50$.
-Raising it by 20 percent sets the target.
+Raising it by $20$ percent sets the target.
 Read employment and unemployment off the OUTCOMES box at each floor.
 
 </details>
@@ -3725,51 +3569,20 @@ interact(structure_of_models, a=fixed(2.0), l=fixed(30.0), f=fixed(60.0),
 # Your answer here
 ```
 
-<details><summary>Solution</summary>
-
-(a) Without a floor, total pay is $10 \times 50 = 500$, so the target is $1.2 \times 500 = 600$.
-Above $w^* = 10$, employment is read off the demand curve, $L = 60 - \bar{w}_{\min}$, and unemployment is equation (8), $U = 3(\bar{w}_{\min} - 10)$:
-
-| Floor | Employment $L$ | Unemployment $U$ | Total pay $\bar{w}_{\min} \times L$ |
-|---|---|---|---|
-| 11 | 49 | 3 | 539 |
-| 12 | 48 | 6 | 576 |
-| 13 | 47 | 9 | 611 |
-| 14 | 46 | 12 | 644 |
-
-(b) Only a floor of 13 meets both goals: total pay of 611 is above 600, and unemployment of 9 hours is below 10.
-A floor of 12 does not raise pay enough, and a floor of 14 creates too much unemployment.
-
-(c) Workers who keep their hours gain: their pay rises 30 percent, from 10 to 13 an hour, so total pay rises although 3 fewer hours are worked.
-Workers who lose those 3 hours lose, and 6 more hours are offered by people drawn in by the higher wage who find no job, which makes 9 hours of unemployment.
-Firms pay more and hire less.
-The U.S. Congressional Budget Office's [2019 study of a \$15 federal minimum wage](https://www.cbo.gov/publication/55410) weighs the same trade-off for the whole country: higher pay for many low-wage workers and fewer jobs for some, with a lot of uncertainty about how many.
-
-```python
-w_star, L_star = equilibrium()
-print(f"No floor: total pay {w_star * L_star:.0f}")
-for w_min in (11, 12, 13, 14):
-    L = labor_demand(w_min)                                  # firms hire on their demand curve
-    U = labor_supply(w_min) - L                              # equation (8)
-    print(f"floor {w_min}: employment {L:.0f}, unemployment {U:.0f}, total pay {w_min * L:.0f}")
-```
-
-</details>
-
 <!-- cell -->
 
 **Problem 8 (Intermediate): A hiring subsidy.** Instead of a minimum wage, the government pays firms $s$ dollars for every hour of work they hire.
-Real wage subsidies are close to this: the U.S. [Work Opportunity Tax Credit](https://www.irs.gov/businesses/small-businesses-self-employed/work-opportunity-tax-credit), for example, gave employers a tax credit on the first-year wages of job seekers from certain groups whom they hired (generally up to \$2,400 per worker, for hires who started by the end of 2025).
+Real wage subsidies are close to this: the U.S. [Work Opportunity Tax Credit](https://www.irs.gov/businesses/small-businesses-self-employed/work-opportunity-tax-credit), for example, gave employers a tax credit on the first-year wages of job seekers from certain groups whom they hired (for hires who started by the end of 2025).
 Start from the baseline of Fig. 8.
 
 (a) Show that with the subsidy, labor demand becomes $L^d = (\bar{f} + s) - w$, where $w$ is the wage workers receive.
 Which curve moves?
 
-(b) The government wants employment of 54 hours.
+(b) The government wants employment of $L^* = 54$ hours.
 Use the sliders to find the subsidy.
 By how much do the wage of workers and the net cost of an hour to firms change, and what does the subsidy cost the government?
 
-(c) In Problem 7, a minimum wage of 12 also raised the wage to 12.
+(c) In Problem 7, a minimum wage of $\bar{w}_{\min} = 12$ also raised the wage to $12$.
 Compare the two policies: employment, unemployment, and who pays.
 
 (d) Set $\bar{a} = 4$, so that workers respond more to pay, and keep the subsidy from (b).
@@ -3804,58 +3617,24 @@ interact(subsidy_market,
 # Your answer here
 ```
 
-<details><summary>Solution</summary>
-
-(a) Without a subsidy, the firm hires $\bar{f} - w$ hours when an hour costs it $w$.
-With the subsidy, an hour costs only $w - s$, so it hires $\bar{f} - (w - s) = (\bar{f} + s) - w$ hours.
-At any wage, the firm wants $s$ more hours: the demand curve shifts right by $s$, exactly like a rise of $\bar{f}$ by $s$.
-The supply curve does not move.
-
-(b) Equation (7) with $\bar{f} + s$: $L^* = \left(2(60 + s) + 30\right)/3 = 50 + 2s/3$.
-Employment of 54 needs $2s/3 = 4$, so $s = 6$.
-Equation (6) gives the wage workers receive, $w^* = (66 - 30)/3 = 12$: it rises by 2.
-Firms pay $12 - 6 = 6$ an hour, 4 less than before.
-The subsidy costs $6 \times 54 = 324$ dollars.
-Workers get a third of the subsidy, $1/(1+\bar{a})$, and firms two thirds, $\bar{a}/(1+\bar{a})$.
-
-(c) Both policies raise the wage to 12.
-The minimum wage of 12 cuts employment to 48 hours and leaves 6 hours of unemployment, but it costs the government nothing: firms and the workers who lose hours pay for it.
-The subsidy raises employment to 54 hours with no unemployment, but taxpayers pay 324 dollars.
-The choice is between a cost that falls on some workers and firms and a cost that falls on taxpayers.
-
-(d) With $\bar{a} = 4$, the market starts at $w^* = 30/5 = 6$ and $L^* = 54$.
-With $s = 6$, $w^* = 36/5 = 7.2$ and $L^* = 58.8$.
-Workers get $1.2$ of the 6 dollars, a fifth, which is $1/(1+\bar{a})$.
-When workers respond strongly to pay, a small rise in the wage draws out many hours, so the wage needs to rise less and firms keep most of the subsidy.
-
-```python
-for a in (2.0, 4.0):
-    w0, L0 = equilibrium(a, 30.0, 60.0)
-    w1, L1 = equilibrium(a, 30.0, 60.0 + 6)                 # the subsidy s = 6 shifts demand
-    print(f"a = {a}: wage {w0:.2f} -> {w1:.2f}, firms pay {w1 - 6:.2f}, employment {L0:.2f} -> {L1:.2f}, "
-          f"workers' share {(w1 - w0) / 6:.2f}, cost {6 * L1:.1f}")
-```
-
-</details>
-
 <!-- cell -->
 
-**Problem 9 (Challenge): A wave of new workers, with and without a minimum wage.** In 1980, the Mariel boatlift brought Cuban immigrants to Miami and raised the labor force of the city by about 7 percent.
+**Problem 9 (Challenge): A wave of new workers, with and without a minimum wage.** In 1980, the Mariel boatlift brought Cuban immigrants to Miami and raised the labor force of the city by about $7$ percent.
 Yet [Card (1990)](https://www.nber.org/papers/w3069) found almost no effect on the wages or the unemployment of the less-skilled workers who already lived there.
 Use the model of Fig. 6 to think about such an inflow, which shifts labor supply to the right by raising $\bar{\ell}$.
 
-(a) Without a minimum wage, how large an inflow would cut the market wage by a tenth, from 10 to 9 dollars?
+(a) Without a minimum wage, how large an inflow would cut the market wage by a tenth, from $w^* = 10$ to $9$ dollars?
 Find the new $\bar{\ell}$ with the slider and check it with equation (6).
-Before the inflow, the workers of the city offer 50 hours at $w^* = 10$.
-What wage cut, in percent, does the model predict for an inflow of Miami's size, 7 percent of those hours?
+Before the inflow, the workers of the city offer $L^* = 50$ hours at $w^* = 10$.
+What wage cut, in percent, does the model predict for an inflow of Miami's size, $7$ percent of those hours?
 
-(b) Now let the inflow raise $\bar{\ell}$ from 30 to 35, with a minimum wage of 12 in place before and after it.
-Show that employment does not change and that unemployment rises by the full 5 hours.
+(b) Now let the inflow raise $\bar{\ell}$ from $30$ to $35$, with a minimum wage of $\bar{w}_{\min} = 12$ in place before and after it.
+Show that employment does not change and that unemployment rises by the full $5$ hours.
 Then derive the general result: when the floor binds, how do $L$ and $U$ change with $\bar{\ell}$?
 
 (c) The newcomers also spend their income, so firms may want more workers.
-Without a floor, which rise of $\bar{f}$ would keep the market wage at 10 after the inflow of (b)?
-What then happens to employment, and to unemployment under the floor of 12?
+Without a floor, which rise of $\bar{f}$ would keep the market wage at $10$ after the inflow of (b)?
+What then happens to employment, and to unemployment under the floor of $12$?
 
 (d) Policy question: does a minimum wage protect the workers already in a city from an inflow of new workers?
 Use your results, and say what Card's finding suggests about the model.
@@ -3863,7 +3642,7 @@ Use your results, and say what Card's finding suggests about the model.
 <details><summary>Hint</summary>
 
 For (a), equation (6) tells you by how much $w^*$ falls for each extra hour of $\bar{\ell}$; turn it around.
-An inflow of 7 percent adds the same number of hours at every wage.
+An inflow of $7$ percent adds the same number of hours at every wage.
 When the floor binds, employment is read off the demand curve at the floor: which parameters appear in $L = \bar{f} - \bar{w}_{\min}$?
 For (c), equation (6) shows that $w^*$ depends on $\bar{f}$ and $\bar{\ell}$ only through their difference.
 
@@ -3883,34 +3662,404 @@ interact(structure_of_models, a=fixed(2.0),
 # Your answer here
 ```
 
-<details><summary>Solution</summary>
+<!-- cell -->
 
+### Solutions
+
+<!-- cell -->
+
+::: {.callout-note .book-fold collapse="true" title="Show the solutions"}
+
+Each solution follows the parts of its problem.
+Where a problem uses data, the solution is code: it runs on the files of this chapter, and the sentences after it print their numbers from its results.
+Where a problem uses the model, the arithmetic sits in the equations, next to the values the problem assumes.
+
+<!-- cell -->
+
+**Solution to Problem 1.**
+(a) The yearly factors multiply, as in Step 1 of the Model overview:
+
+$$\frac{P_{2023}}{P_{2020}} = \left(1 + \frac{\pi_{2021}}{100}\right)\left(1 + \frac{\pi_{2022}}{100}\right)\left(1 + \frac{\pi_{2023}}{100}\right).$$
+
+(b) Adding the rates ignores compounding.
+Write each rate as a decimal, $r_t = \pi_t/100$, and multiply out the product:
+
+$$(1 + r_{2021})(1 + r_{2022})(1 + r_{2023}) = 1 + \underbrace{r_{2021} + r_{2022} + r_{2023}}_{\text{the sum}} + \underbrace{r_{2021}r_{2022} + r_{2021}r_{2023} + r_{2022}r_{2023} + r_{2021}r_{2022}r_{2023}}_{\text{the cross terms}}.$$
+
+(c) Set $1.02^T$ equal to the factor of (a) and take logs, as in the derivation of the rule of 70: $T = \ln(P_{2023}/P_{2020})/\ln 1.02$.
+The first cell below computes the three answers, and the second puts them into words.
+
+```{python}
+# Problem 1: the factor of (a), the two parts of (b) and the years of (c)
+r = us_inflation / 100                            # the three rates as decimals
+factor = (1 + r).prod()                           # (a) the yearly factors multiply
+cross = factor - 1 - r.sum()                      # (b) what the sum leaves out
+years = np.log(factor) / np.log(1.02)             # (c) T = ln(factor) / ln(1.02)
+```
+
+```{python}
+#| kind: helper
+# @title Problem 1 in words
+product = r" \times ".join(f"{1 + x:.3f}" for x in r)
+Markdown("\n".join([
+    rf"(a) The product is ${product} = {factor:.4f}$, so the 2023 price level was "
+    f"{100 * (factor - 1):.1f} percent above that of 2020.",
+    f"By equation (4), that is an average of {100 * (factor ** (1 / 3) - 1):.1f} percent a year.",
+    "",
+    f"(b) The sum, {100 * r.sum():.1f} percent, is only the first part.",
+    f"The cross terms add {100 * cross:.1f} points, because the {us_inflation[2022]:.1f} percent of 2022 "
+    f"applied to prices that were already {us_inflation[2021]:.1f} percent higher, and so on.",
+    "The longer and higher the inflation, the bigger the error from adding.",
+    "",
+    rf"(c) $T = \ln {factor:.4f} / \ln 1.02 = {years:.1f}$ years: in three years, prices rose as much as "
+    f"they would in about {years:.0f} years at the target of the Fed.",
+    "Prices do not go back down when inflation falls: in 2023 the price level was "
+    f"{100 * (factor / 1.02 ** 3 - 1):.1f} percent above the path of 2 percent inflation.",
+]))
+```
+
+<!-- cell -->
+
+**Solution to Problem 2.**
+(a) Equation (1), $e = p(1-u)$, gives $p = e/(1-u)$, with $u$ written as a decimal.
+(b) In logs, $\ln e = \ln p + \ln(1-u)$, so $\Delta\ln e = \Delta\ln p + \Delta\ln(1-u)$: a participation part plus an unemployment part.
+The cell below computes $p$, and then the two parts for each country.
+
+```{python}
+# Problem 2: participation, (a), and the two parts of the change of ln e, (b)
+table = spain_us.copy()
+table["p, percent"] = table["e, percent"] / (1 - table["u, percent"] / 100)     # (a) p = e/(1-u)
+print(table.round(2))
+parts = {}
+for country in ["Spain", "United States"]:
+    before, after = table.loc[f"{country}, 2007"], table.loc[f"{country}, 2013"]
+    total = np.log(after["e, percent"] / before["e, percent"])                   # the change of ln e
+    p_part = np.log(after["p, percent"] / before["p, percent"])                 # the participation part
+    u_part = np.log((1 - after["u, percent"] / 100) / (1 - before["u, percent"] / 100))  # the unemployment part
+    parts[country] = total, p_part, u_part
+    print(f"{country}: {total:.3f} = {p_part:+.3f} (participation) {u_part:+.3f} (unemployment)")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 2 in words
+total_es, p_es, u_es = parts["Spain"]
+total_us, p_us, u_us = parts["United States"]
+fall = spain_us["e, percent"]
+assert p_es > 0 and 0.4 < p_us / total_us < 0.6        # participation rose in Spain; about half in the U.S.
+Markdown("\n".join([
+    f"- **Spain:** higher unemployment explains {100 * u_es / total_es:.0f} percent of the fall; participation "
+    f"explains ${100 * p_es / total_es:.0f}$ percent, because it rose and so softened the fall.",
+    f"- **United States:** participation explains {100 * p_us / total_us:.0f} percent of the fall, "
+    f"and unemployment {100 * u_us / total_us:.0f} percent.",
+    "",
+    "(c) In the United States, about half of the drop in the share of adults with a job came from people "
+    "who stopped looking for work.",
+    "Spain lost far more jobs (its ratio fell by "
+    f"{fall['Spain, 2007'] - fall['Spain, 2013']:.1f} points, against "
+    f"{fall['United States, 2007'] - fall['United States, 2013']:.1f} in the United States), but almost all of "
+    f"the loss shows up in its {spain_us.loc['Spain, 2013', 'u, percent']:.0f} percent unemployment rate.",
+]))
+```
+
+One reason participation can rise in a slump is the *added-worker effect*: when one earner of a family loses a job, others start to look for work to keep up the income of the family.
+The lesson for reading Figs. 2 and 4 is that the same fall of $e$ can mean very different things for $u$, so look at both.
+
+<!-- cell -->
+
+**Solution to Problem 3.**
+(a) Catch-up happens when $y_{C,0}(1+g_C)^T = y_{U,0}(1+g_U)^T$.
+Divide both sides by $y_{C,0}(1+g_U)^T$:
+
+$$\left(\frac{1+g_C}{1+g_U}\right)^T = \frac{y_{U,0}}{y_{C,0}}.$$
+
+Take logs, using $\ln(x^T) = T\ln x$ and $\ln(a/b) = \ln a - \ln b$:
+
+$$T\left[\ln(1+g_C) - \ln(1+g_U)\right] = \ln\frac{y_{U,0}}{y_{C,0}} \quad\Longrightarrow\quad T = \frac{\ln(y_{U,0}/y_{C,0})}{\ln(1+g_C) - \ln(1+g_U)} \approx \frac{\ln(y_{U,0}/y_{C,0})}{g_C - g_U},$$
+
+where the last step uses $\ln(1+g) \approx g$.
+China has to close the log gap $\ln(y_{U,0}/y_{C,0})$, and it closes it at a speed equal to the *difference* of the growth rates.
+This is the "small differences add up" result of the Model overview, read backwards.
+
+(b) to (d): the cell below puts the data of the problem into the formula of (a), and then solves the same equation for $g_C$ with $T = 2050 - 2022 = 28$.
+
+```{python}
+ratio = usa[2022] / china[2022]                    # the data of the problem
+for g_C in (0.05, 0.033):
+    T = np.log(ratio) / (np.log(1 + g_C) - np.log(1 + 0.015))
+    print(f"China at {100 * g_C:.1f}%: catches up after {T:.1f} years (approximation {np.log(ratio) / (g_C - 0.015):.1f})")
+print(f"Growth needed to catch up by 2050: {100 * (1.015 * ratio ** (1 / 28) - 1):.2f}% a year")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 3 in words
+# The growth of the real GDP of China that the IMF projects, World Economic Outlook of October 2026
+IMF_2025, IMF_2030 = 5.0, 3.3
+log_gap = np.log(ratio)
+fast, slow = (log_gap / (np.log(1 + g_C) - np.log(1.015)) for g_C in (0.05, 0.033))
+needed = 100 * (1.015 * ratio ** (1 / 28) - 1)
+assert IMF_2025 < needed and 1.5 < slow / fast < 2          # faster than 2025; almost double the time
+Markdown("\n".join([
+    rf"(b) $T = {log_gap:.3f}/(\ln 1.05 - \ln 1.015) = {fast:.1f}$ years, so around {2022 + fast:.0f}.",
+    rf"The approximation gives ${log_gap:.3f}/0.035 = {log_gap / 0.035:.1f}$ years.",
+    "",
+    rf"(c) $T = {log_gap:.3f}/(\ln 1.033 - \ln 1.015) = {slow:.1f}$ years, so around {2022 + slow:.0f}.",
+    r"Growth of $3.3$ instead of $5$ percent cuts the speed of catch-up from $5 - 1.5 = 3.5$ to "
+    r"$3.3 - 1.5 = 1.8$ points a year, and so almost doubles the time.",
+    "",
+    f"(d) China would need {needed:.1f} percent a year in every year until 2050.",
+    f"That is faster than the {IMF_2025} percent of 2025 and far above the projected {IMF_2030} percent.",
+]))
+```
+
+A constant rate is optimistic because catch-up growth tends to slow down as a country gets richer: it can no longer grow fast just by building machines from a low base and copying technologies that already exist.
+Chapter 5 and [Chapter 6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) explain why.
+
+<!-- cell -->
+
+**Solution to Problem 4.**
+Merge the two files on the year, add the two U.S. columns, and sort.
+
+```{python}
+prices = pd.read_csv(data("fig1-3.csv"))
+jobs = pd.read_csv(data("fig1-4.csv"))
+misery = prices.merge(jobs, on="year")
+misery["misery"] = misery.inflation_us + misery.unrate_us
+ranked = misery.sort_values("misery", ascending=False)
+print(ranked[["year", "inflation_us", "unrate_us", "misery"]].head(5).round(1))
+value_2022 = misery[misery.year == 2022].misery.iloc[0]
+higher = misery[misery.misery > value_2022]
+print(f"2022: index {value_2022:.1f}, rank {len(higher) + 1} of {len(misery)} years")
+print("Years with a higher index:", higher.year.tolist())
+```
+
+```{python}
+#| kind: helper
+# @title Problem 4 in words
+top = ranked.head(5)
+first_row, last_row = top.iloc[0], top.iloc[-1]
+middle = ", ".join(f"{row.year} with {row.misery:.1f}" for row in top.iloc[1:-1].itertuples())
+rank = len(higher) + 1
+suffix = "th" if 10 <= rank % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(rank % 10, "th")
+misery_by_year = misery.set_index("year")
+HIGH = 9                                          # the inflation rate each of the five years exceeds
+assert top.year.between(1974, 1981).all() and (top.inflation_us > HIGH).all()
+assert sorted(higher.year) == list(range(1974, 1985)) + [2011]
+Markdown("\n".join([
+    f"The five worst years are {first_row.year:.0f} with an index of {first_row.misery:.1f} "
+    f"(inflation {first_row.inflation_us:.1f} percent plus unemployment {first_row.unrate_us:.1f} percent), "
+    f"then {middle} and {last_row.year:.0f} with {last_row.misery:.1f}.",
+    f"All of them fall in the high-inflation decade of Fig. 3, and each has inflation above {HIGH} percent.",
+    f"The 2022 index is {value_2022:.1f}, only {rank}{suffix} of the {len(misery)} years: every year from "
+    "1974 to 1984 was worse, and so was 2011 (low inflation, but unemployment near "
+    f"{misery_by_year.loc[2011, 'unrate_us']:.0f} percent).",
+    "In 2022 high inflation came with very low unemployment, "
+    f"{misery_by_year.loc[2022, 'unrate_us']:.2f} percent, while in 1980 it came with a recession.",
+]))
+```
+
+The index treats a point of inflation and a point of unemployment as equally painful, which is a strong assumption, so read it as a rough summary.
+
+<!-- cell -->
+
+**Solution to Problem 5.**
+Take the 1950 and 2022 values of each country, apply equation (4) with $T = 2022 - 1950 = 72$, and sort.
+
+```{python}
+maddison = pd.read_csv(data("maddison_world.csv"))
+start = maddison[maddison.year == 1950].set_index("country").gdppc
+end = maddison[maddison.year == 2022].set_index("country").gdppc
+growth = 100 * ((end / start) ** (1 / 72) - 1)               # equation (4), in percent a year
+growth = growth.dropna().sort_values(ascending=False)
+print(f"{len(growth)} countries with estimates for 1950 and 2022")
+print(growth.head(5).round(2))
+print(growth.tail(5).round(2))
+print("Poorer in 2022 than in 1950:", sorted(growth[growth < 0].index))
+print(f"Median: {growth.median():.2f}% a year, doubling every {70 / growth.median():.0f} years")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 5 in words
+def named(country):
+    """A country name as a sentence needs it."""
+    return "the " + country if country == "Central African Republic" else country
+
+
+def listed(names):
+    """Names joined by commas, with "and" before the last."""
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+fastest = [f"{named(c)} with {v:.2f}" for c, v in growth.head(5).items()]
+fastest[0] += " percent a year"
+slowest = [f"{named(c)} (${v:.2f}$)" for c, v in growth.tail(5)[::-1].items()]
+slowest[0] = slowest[0][:-1] + " percent a year)"
+poorer = sorted(growth[growth < 0].index)
+korea, median = growth["South Korea"], growth.median()
+assert growth.index[5] == "China" and median > growth["United States"]
+assert 3 < start["Liberia"] / start["South Korea"] < 4
+Markdown("\n".join([
+    f"Both estimates exist for {len(growth)} countries.",
+    f"The fastest growers are {listed(fastest)}; China is sixth, with {growth['China']:.2f}.",
+    f"At {korea:.1f} percent a year, South Korea's income doubled about every {70 / korea:.0f} years, "
+    f"so it rose about {end['South Korea'] / start['South Korea']:.0f}-fold.",
+    f"The slowest are {listed(slowest)}.",
+    "",
+    f"In {len(poorer)} countries income was lower in 2022 than in 1950: {listed([named(c) for c in poorer])}.",
+    f"The median country grew {median:.2f} percent a year, so its income doubled about every "
+    f"{70 / median:.0f} years.",
+    f"The United States grew {growth['United States']:.2f} percent a year in the same data "
+    '(`growth["United States"]`), so the median country grew a little faster than the United States.',
+    f"Estimates for poor countries in 1950 are rough (Liberia's {start['Liberia']:,.0f} dollars is more than "
+    f"three times South Korea's {start['South Korea']:,.0f}), so check the extremes before you build a story "
+    "on them.",
+]))
+```
+
+<!-- cell -->
+
+**Solution to Problem 6.**
+The fitted line gives the predicted rate of each year, and the "miss" is the actual rate minus the prediction.
+
+```{python}
+okun = pd.read_csv(data("fig1-7.csv")).merge(pd.read_csv(data("fig1-4.csv")), on="year")
+okun["gap"] = 100 * (okun.gdppc_actual / okun.gdppc_potential - 1)        # equation (2)
+print(f"{len(okun)} years, {okun.year.min()}-{okun.year.max()}")
+print(f"Correlation: {okun.gap.corr(okun.unrate_us):.2f}")
+slope, intercept = np.polyfit(okun.gap, okun.unrate_us, 1)
+print(f"Fitted line: u = {intercept:.2f} + ({slope:.2f}) x gap")
+okun["miss"] = okun.unrate_us - (intercept + slope * okun.gap)
+print(okun.sort_values("miss")[["year", "gap", "unrate_us", "miss"]].round(2).iloc[[0, 1, -2, -1]])
+```
+
+```{python}
+#| kind: helper
+# @title Problem 6 in words: (a) and (b)
+Markdown("\n".join([
+    f"(a) {len(okun)} years, {okun.year.min()}–{okun.year.max()}, the years of the unemployment file.",
+    "",
+    f"(b) The correlation is ${okun.gap.corr(okun.unrate_us):.2f}$: years with output below potential are "
+    "years of high unemployment.",
+    rf"The line is $u = {intercept:.2f} - {-slope:.2f} \times \text{{gap}}$.",
+    rf"The slope $\beta = {slope:.2f}$ says that each point of output below potential comes with about "
+    f"{-slope:.2f} points more unemployment.",
+    rf"The intercept $\alpha = {intercept:.2f}$ is the unemployment rate the line predicts when output equals "
+    "potential, a rough estimate of the rate that does not come from the business cycle.",
+]))
+```
+
+This relation is known as *Okun's law*.
+[Ball, Leigh and Loungani (2013)](https://www.nber.org/papers/w18668) test it on U.S. data since 1948 and on twenty advanced economies, and find a strong and stable relationship in most countries.
+[Chapter 9 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch09-an-introduction-to-the-short-run.html) returns to it.
+
+```{python}
+#| kind: helper
+# @title Problem 6 in words: (c)
+misses = okun.set_index("year").miss.sort_values()
+assert misses.index[-2:].tolist() == [1966, 2010] and misses.index[:2].tolist() == [2017, 2018]
+Markdown("\n".join([
+    "(c) Furthest above the line: 2010 (unemployment "
+    f"{okun.set_index('year').loc[2010, 'unrate_us']:.2f} percent, {misses[2010]:.2f} points above the line) "
+    f"and 1966 ({misses[1966]:.2f} above).",
+    f"Furthest below: 2017 ({-misses[2017]:.2f} below) and 2018 ({-misses[2018]:.2f} below).",
+]))
+```
+
+In 2010 the gap was closing, but unemployment had not yet come down: a possible reason is that firms waited to see whether the recovery after the financial crisis would last before they hired again.
+In 2016–2019 unemployment fell to rates that the line would only predict for a boom: the rate that does not come from the business cycle may have fallen, or the CBO's estimate of potential output may be too high for those years.
+Either way, a fitted line summarizes the average year, and the exceptions are where the interesting questions are.
+
+<!-- cell -->
+
+**Solution to Problem 7.**
+(a) Without a floor, total pay is $w^* L^* = 10 \times 50 = 500$, so the target is $1.2 \times 500 = 600$.
+Above $w^* = 10$, employment is read off the demand curve, $L = 60 - \bar{w}_{\min}$, and unemployment is equation (8), $U = 3(\bar{w}_{\min} - 10)$.
+The cell below computes both, and total pay $\bar{w}_{\min} \times L$, at each floor.
+
+```{python}
+w_star, L_star = equilibrium()
+print(f"No floor: total pay {w_star * L_star:.0f}")
+for w_min in (11, 12, 13, 14):
+    L = labor_demand(w_min)                                  # firms hire on their demand curve
+    U = labor_supply(w_min) - L                              # equation (8)
+    print(f"floor {w_min}: employment {L:.0f}, unemployment {U:.0f}, total pay {w_min * L:.0f}")
+```
+
+(b) Only a floor of $13$ meets both goals: total pay is $13 \times 47 = 611 > 600$, and unemployment is $3(13 - 10) = 9 < 10$ hours.
+A floor of $12$ does not raise pay enough ($12 \times 48 = 576$), and a floor of $14$ creates too much unemployment ($3(14 - 10) = 12$ hours).
+
+(c) Workers who keep their hours gain: their pay rises by $13/10 - 1 = 30$ percent, so total pay rises although $50 - 47 = 3$ fewer hours are worked.
+Workers who lose those hours lose.
+Another $\bar{a}(13 - 10) = 6$ hours are offered by people drawn in by the higher wage who find no job, which makes the $3 + 6 = 9$ hours of unemployment.
+Firms pay more and hire less.
+The U.S. Congressional Budget Office's [2019 study of a $\$15$ federal minimum wage](https://www.cbo.gov/publication/55410) weighs the same trade-off for the whole country: higher pay for many low-wage workers and fewer jobs for some, with a lot of uncertainty about how many.
+
+<!-- cell -->
+
+**Solution to Problem 8.**
+(a) Without a subsidy, the firm hires $\bar{f} - w$ hours when an hour costs it $w$.
+With the subsidy, an hour costs only $w - s$, so it hires $\bar{f} - (w - s) = (\bar{f} + s) - w$ hours.
+At any wage, the firm wants $s$ more hours: the demand curve shifts right by $s$, exactly like a rise of $\bar{f}$ by $s$.
+The supply curve does not move.
+
+(b) Equation (7) with $\bar{f} + s$: $L^* = \left(2(60 + s) + 30\right)/3 = 50 + 2s/3$.
+Employment of $54$ needs $2s/3 = 4$, so $s = 6$.
+Equation (6) gives the wage workers receive, $w^* = (66 - 30)/3 = 12$: it rises by $12 - 10 = 2$.
+Firms pay $12 - 6 = 6$ an hour, $10 - 6 = 4$ less than before.
+The subsidy costs $6 \times 54 = 324$ dollars.
+Workers get a third of the subsidy, $1/(1+\bar{a})$, and firms two thirds, $\bar{a}/(1+\bar{a})$.
+
+(c) Both policies raise the wage to $12$.
+The minimum wage of $12$ cuts employment to $60 - 12 = 48$ hours and leaves $3(12 - 10) = 6$ hours of unemployment, but it costs the government nothing: firms and the workers who lose hours pay for it.
+The subsidy raises employment to $54$ hours with no unemployment, but taxpayers pay $324$ dollars.
+The choice is between a cost that falls on some workers and firms and a cost that falls on taxpayers.
+
+(d) With $\bar{a} = 4$, the market starts at $w^* = 30/5 = 6$ and $L^* = 54$.
+With $s = 6$, $w^* = 36/5 = 7.2$ and $L^* = 58.8$.
+Workers get $7.2 - 6 = 1.2$ of the $6$ dollars, a fifth, which is $1/(1+\bar{a})$.
+When workers respond strongly to pay, a small rise in the wage draws out many hours, so the wage needs to rise less and firms keep most of the subsidy.
+The cell below checks (b) and (d) with `equilibrium`.
+
+```{python}
+for a in (2.0, 4.0):
+    w0, L0 = equilibrium(a, 30.0, 60.0)
+    w1, L1 = equilibrium(a, 30.0, 60.0 + 6)                 # the subsidy s = 6 shifts demand
+    print(f"a = {a}: wage {w0:.2f} -> {w1:.2f}, firms pay {w1 - 6:.2f}, employment {L0:.2f} -> {L1:.2f}, "
+          f"workers' share {(w1 - w0) / 6:.2f}, cost {6 * L1:.1f}")
+```
+
+<!-- cell -->
+
+**Solution to Problem 9.**
 (a) By equation (6), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ falls by $1/(1+\bar{a}) = 1/3$ of a dollar for each extra hour of $\bar{\ell}$.
-A cut of 1 dollar therefore needs $\bar{\ell}$ to rise by $1 + \bar{a} = 3$ hours, to 33: the slider shows $w^* = (60 - 33)/3 = 9$.
-An inflow of 7 percent of the 50 hours adds $0.07 \times 50 = 3.5$ hours at every wage, so $\bar{\ell}$ rises to 33.5 and $w^* = (60 - 33.5)/3 = 8.83$: a cut of 1.17 dollars, or 11.7 percent.
+A cut of $1$ dollar therefore needs $\bar{\ell}$ to rise by $1 + \bar{a} = 3$ hours, to $33$: the slider shows $w^* = (60 - 33)/3 = 9$.
+An inflow of $7$ percent of the $50$ hours adds $0.07 \times 50 = 3.5$ hours at every wage, so $\bar{\ell}$ rises to $33.5$ and $w^* = (60 - 33.5)/3 = 8.83$: a cut of $10 - 8.83 = 1.17$ dollars, or $11.7$ percent.
 In the model, the wage falls by a larger percentage than the labor force rises.
-Employment rises by only 1.17 hours, to 51.17, a third of the 3.5 extra hours offered, because the lower wage makes everyone offer fewer hours.
+Employment rises by only $1.17$ hours, to $51.17$, a third of the $3.5$ extra hours offered, because the lower wage makes everyone offer fewer hours.
 Card found almost no wage cut at all.
 
-(b) Before the inflow, the floor of 12 gives $w = 12$, $L = 60 - 12 = 48$ and $U = 3(12 - 10) = 6$.
-After it, equation (6) gives $w^* = (60 - 35)/3 = 8.33$, still below 12, so the floor binds again: $w = 12$ and $L = 48$, but $U = (2 \times 12 + 35) - 48 = 11$.
+(b) Before the inflow, the floor of $12$ gives $w = 12$, $L = 60 - 12 = 48$ and $U = 3(12 - 10) = 6$.
+After it, equation (6) gives $w^* = (60 - 35)/3 = 8.33$, still below $12$, so the floor binds again: $w = 12$ and $L = 48$, but $U = (2 \times 12 + 35) - 48 = 11$.
 In general, when the floor binds,
 
 $$L = \bar{f} - \bar{w}_{\min}, \qquad U = (1 + \bar{a})\,\bar{w}_{\min} - (\bar{f} - \bar{\ell}),$$
 
 (the second is equation (8) with $w^*$ written out), so $\partial L/\partial\bar{\ell} = 0$ and $\partial U/\partial\bar{\ell} = 1$: every extra hour offered becomes an hour of unemployment.
 
-(c) By equation (6), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ stays at 10 if $\bar{f}$ rises by as much as $\bar{\ell}$, to 65.
-Then $L^* = 65 - 10 = 55$: employment rises by the full 5 hours, and no wage falls.
-Under the floor of 12, $L = 65 - 12 = 53$, also 5 more hours, and $U = (24 + 35) - 53 = 6$, the same as before the inflow.
+(c) By equation (6), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ stays at $10$ if $\bar{f}$ rises by as much as $\bar{\ell}$, to $65$.
+Then $L^* = 65 - 10 = 55$: employment rises by the full $5$ hours, and no wage falls.
+Under the floor of $12$, $L = 65 - 12 = 53$, also $5$ more hours, and $U = (24 + 35) - 53 = 6$, the same as before the inflow.
 
-(d) A binding minimum wage protects the *wage* of those who work, but if demand does not grow, it does not protect *jobs*: the same 48 hours are shared among more people offering work, and unemployment absorbs the whole inflow.
-Without a floor, the wage falls instead, by almost 12 percent for an inflow of Miami's size (a).
+(d) A binding minimum wage protects the *wage* of those who work, but if demand does not grow, it does not protect *jobs*: the same $48$ hours are shared among more people offering work, and unemployment absorbs the whole inflow.
+Without a floor, the wage falls instead, by the $11.7$ percent of (a) for an inflow of Miami's size.
 Card's finding of almost no effect on wages or unemployment fits neither case on its own; it fits case (c), in which demand grows with the newcomers.
 The model is too simple to say how much demand grows.
 That is a question for data, and a good example of the third step of the method: compare the predictions of the model with the facts.
+The cell below checks every case of (a) to (c).
 
-```python
+```{python}
 cases = [(30, 60, 0), (33, 60, 0), (33.5, 60, 0), (35, 60, 0), (30, 60, 12), (35, 60, 12), (35, 65, 0), (35, 65, 12)]
 for l, f, w_min in cases:
     w_star, L_star = equilibrium(2.0, l, f)
@@ -3920,4 +4069,6 @@ for l, f, w_min in cases:
     print(f"l = {l}, f = {f}, floor {w_min:2d}: wage {w:5.2f}, employment {L:5.2f}, unemployment {U:5.2f}")
 ```
 
-</details>
+<!-- cell -->
+
+:::
