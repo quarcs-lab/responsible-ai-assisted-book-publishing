@@ -1,0 +1,64 @@
+# book.yml: the one file that says what this book is.
+#
+# Every tool reads the identity of the book, its licenses, its public repositories
+# and its table of contents from here, so a fact is typed once. code/book.py
+# loads it and refuses a malformed one; `python code/book.py check` prints what
+# it read. Changing a value here is a high-risk change (the risk gate says so),
+# because the site, the hub and every badge are built from it.
+#
+# The values below describe the Sample Book of the template. A new book
+# replaces them first; step 15 of issue #1 adds a guide and a tool for that.
+
+book:
+  title: "Sample Book"
+  subtitle: "An open, AI-assisted book built with the responsible-ai-assisted-book-publishing template"
+  author: "Author Name"
+  year: 2026
+  language: en
+  description: >-
+    Two sample chapters that show every part of the template: chapter
+    notebooks that run in Google Colab, quizzes, slides, interactive apps,
+    mind maps, podcasts and video lectures.
+
+license:
+  # The text, figures and notebooks of the book. The code of this repository
+  # is MIT (LICENSE); the book content is under this license (LICENSE-content).
+  content: "CC BY-NC 4.0"
+  content_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+  code: "MIT"
+  # Optional. Shown on every page when the book reuses someone else's work.
+  credit: >-
+    The sample chapters are adapted from Data Science and Macroeconomic Models,
+    by Carlos Mendez (2026), licensed under CC BY-NC 4.0.
+
+# The two public repositories the book publishes into, and the local folders
+# where their checkouts live (relative to this repository). The publish tool
+# writes only into these folders.
+public:
+  site:
+    repo: quarcs-lab/rai-book-demo-site
+    url: "https://quarcs-lab.github.io/rai-book-demo-site/"
+    checkout: ../rai-book-demo-site
+  hub:
+    repo: quarcs-lab/rai-book-demo-hub
+    url: "https://quarcs-lab.github.io/rai-book-demo-hub/"
+    checkout: ../rai-book-demo-hub
+
+# The table of contents, in reading order. Each chapter names a source file
+# src/<slug>.qmd. A part groups chapters on the site; appendices come last.
+toc:
+  parts: []
+  appendices: []
+
+# Translated home pages. Two-letter language codes, none by default. The demo
+# turns on Spanish and Japanese once their translations exist.
+languages: []
+
+# The copyright guard of a companion book: a book that follows an existing,
+# copyrighted textbook. When it is on, every figure must carry a source note
+# that names the textbook, and chapter prose is compared with the textbook
+# text kept in the git-ignored vault/ folder. Off for an original book.
+companion_guard:
+  enabled: false
+  source: ""
+  source_url: ""
