@@ -11,14 +11,13 @@ owner has read it at a desk (issue #6, decision D-0019).
         environment and writes its verdict to GITHUB_STEP_SUMMARY if set.
 
 THE CLASSES. Low means a change a reader can judge on a phone: documentation,
-LOG.md, DECISIONS.md, README.md, and prose edits to manuscript.tex or
-appendix.tex that add or remove no digit and use no LaTeX command beyond the
-prose set (\cite, \emph, \ref and the like), with no character the check does
-not understand (TeX ^^ codes, control characters). Everything else is high: code, data,
-generated tables and figures, scripts, workflows, agent settings and hooks,
-CLAUDE.md, dependency files, the bibliography, any manuscript line that carries
-a number, and any path this list does not name. Unknown means high, because a
-new kind of file should be read before it is trusted.
+LOG.md, DECISIONS.md and README.md. Everything else is high: code, data,
+chapter sources, generated notebooks, companions, the site and hub skeletons,
+the book configuration, scripts, workflows, agent settings and hooks,
+CLAUDE.md, dependency files, the bibliography, and any path this list does not
+name. Unknown means high, because a new kind of file should be read before it
+is trusted. A rule that lets a prose-only edit of a chapter count as low comes
+with the chapter gates, which can tell prose from code in a chapter source.
 
 THE LABEL. A high pull request passes only when all of these hold:
   1. the `desk-reviewed` label is on it now;
@@ -51,21 +50,22 @@ import os
 import re
 import subprocess
 import sys
-import unicodedata
 from datetime import datetime
 from urllib.parse import quote
 
 LABEL = "desk-reviewed"
 LOW_FILES = {"LOG.md", "DECISIONS.md", "README.md"}
 LOW_PREFIXES = ("docs/",)
-PROSE_TEX = {"manuscript.tex", "appendix.tex"}
 HIGH_REASONS = [
     ("code/", "pipeline code"),
     ("data/", "data"),
-    ("tables/", "generated tables"),
-    ("figures/", "generated figures"),
+    ("src/", "chapter sources"),
+    ("notebooks/", "generated notebooks"),
+    ("companions/", "companions (quizzes, slides, apps, media)"),
+    ("site/", "the site skeleton"),
+    ("hub/", "the hub skeleton"),
+    ("book.yml", "the book configuration"),
     ("scripts/", "scripts and checks"),
-    ("submission/", "the submission package"),
     (".github/", "workflows and repository settings"),
     (".claude/", "agent settings, hooks and skills"),
     (".githooks/", "git hooks"),
@@ -91,18 +91,6 @@ def changed_lines(patch: str | None) -> list[str] | None:
     return out
 
 
-# LaTeX commands that only shape prose. Any other command on a changed
-# manuscript line (\input, \def, \renewcommand, \write, a number macro, ...)
-# changes what the document computes, includes, or runs, so it is high risk.
-PROSE_COMMANDS = {
-    "cite", "citet", "citep", "citealt", "citealp", "citeauthor", "citeyear",
-    "ref", "eqref", "autoref", "cref", "Cref", "label", "url", "href",
-    "emph", "textit", "textbf", "textsc", "textrm", "texttt", "textsf", "underline",
-    "footnote", "section", "subsection", "subsubsection", "paragraph", "item",
-    "ldots", "dots", "enquote", "noindent", "textendash", "textemdash", "LaTeX", "TeX",
-}
-
-
 def classify_file(path: str, lines: list[str] | None) -> str | None:
     """None for a low-risk change, else the reason it is high risk."""
     for prefix, why in HIGH_REASONS:
@@ -114,39 +102,7 @@ def classify_file(path: str, lines: list[str] | None) -> str | None:
             return why
     if path in LOW_FILES or path.startswith(LOW_PREFIXES):
         return None
-    if path in PROSE_TEX:
-        if lines is None:
-            return "a manuscript diff too large to read"
-        if any(re.search(r"\d", line) for line in lines):
-            return "a manuscript line that carries a number"
-        for line in lines:
-            why = prose_problem(line)
-            if why:
-                return f"a manuscript line with {why}"
-        return None
     return "not on the low-risk list"
-
-
-# Control symbols a prose line may use: \% \& \_ \# \$ \{ \} \, \- \  and \\.
-PROSE_ESCAPES = set("%&_#${},- \\")
-
-
-def prose_problem(line: str) -> str | None:
-    """Why a manuscript line is more than prose, or None. Everything not
-    understood fails closed: TeX character codes (^^), control or invisible
-    characters, a command outside PROSE_COMMANDS, an unknown control symbol."""
-    if "^^" in line:
-        return "a TeX character code (^^)"
-    if any(unicodedata.category(ch) in ("Cc", "Cf") and ch != "\t" for ch in line):
-        return "a control or invisible character"
-    for m in re.finditer(r"\\([A-Za-z@]+|.?)", line):
-        tok = m.group(1)
-        if tok[:1].isalpha() or tok[:1] == "@":
-            if tok not in PROSE_COMMANDS:
-                return f"a LaTeX command beyond prose (\\{tok})"
-        elif tok not in PROSE_ESCAPES:
-            return f"a LaTeX control symbol beyond prose (\\{tok or 'end of line'})"
-    return None
 
 
 GATE_PATH = ".github/workflows/risk-gate.yml"
@@ -272,7 +228,7 @@ def local_changes(base: str, head: str) -> list[tuple[str, list[str] | None]]:
     paths = [p for p in git("diff", "--no-renames", "--name-only", "-z", rng).split("\0") if p]
     out = []
     for p in paths:
-        wanted = p in PROSE_TEX or p.startswith(".github/workflows/")
+        wanted = p.startswith(".github/workflows/")
         lines = changed_lines(git("diff", "--no-renames", "-U0", rng, "--", p)) if wanted else []
         out.append((p, lines))
     return out
