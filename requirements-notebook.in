@@ -1,0 +1,28 @@
+# The NOTEBOOK environment: what the chapter notebooks import, at the versions
+# Google Colab ships. THIS FILE LISTS THE NAMES; `code/tools/nbenv.py pin`
+# WRITES THE VERSIONS. Never type a version here by hand.
+#
+#   .venv/bin/python code/tools/nbenv.py pin          # re-pin from the recorded Colab commit
+#   .venv/bin/python code/tools/nbenv.py pin --latest # move to the newest Colab package list
+#
+# `pin` compiles requirements-notebook.txt, the hash lock, against
+# env/colab-constraints.txt, so the packages these pull in also resolve to the
+# versions Colab ships. `build` installs the lock into .venv-nb/.
+#
+# To add a package, add a line `name==0` and run `pin`. A package must be one
+# Colab already ships: a reader presses Run all and nothing is installed first.
+#
+# WHAT EACH PACKAGE IS FOR.
+#   numpy       arrays and the arithmetic of every model
+#   pandas      reads the chapter data and carries the tables
+#   plotly      every figure: the same figure is interactive on the website
+#               and in Colab
+#   ipywidgets  the sliders of the "Your turn" cells
+#   ipykernel   the kernel the notebook runner talks to (not imported by a
+#               chapter)
+
+numpy==2.4.6
+pandas==2.2.3
+plotly==5.24.1
+ipywidgets==7.7.1
+ipykernel==6.17.1

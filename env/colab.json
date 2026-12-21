@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/googlecolab/backend-info",
+  "commit": "443fd747d3cf91d15e22d26cb9f4128a1c0da4d2",
+  "date": "2026-12-17",
+  "python": "3.13.18",
+  "packages": {
+    "ipykernel": "6.17.1",
+    "ipywidgets": "7.7.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "plotly": "5.24.1"
+  }
+}
