@@ -52,11 +52,14 @@ POSSESSIVE_OK = ("Moran", "Student", "Pearson", "Spearman", "Kendall")
 MIN_SENTENCES = 3
 
 
+# An abbreviation matches only as a whole word, so the "p." of page never takes
+# the full stop of "step." or "group." (issue #24).
+ABBREV_RE = re.compile("|".join(r"(?<![A-Za-z])" + re.escape(a) for a in ABBREV))
+
+
 def protect_abbrev(text: str) -> str:
     """Hide the periods of known abbreviations from the sentence splitter."""
-    for a in ABBREV:
-        text = text.replace(a, a.replace(".", "\u2024"))
-    return text
+    return ABBREV_RE.sub(lambda m: m.group(0).replace(".", "\u2024"), text)
 
 
 def count_sentences(text: str) -> int:
