@@ -12,11 +12,11 @@ A chapter or an appendix that this sample does not include is named as part of t
 
 ## Learning goals
 
-The Solow model explains where an economy's capital stock comes from.
+The Solow model explains where the capital stock of an economy comes from.
 By the end of this chapter you will be able to:
 
 - draw the **Solow diagram** and explain why an economy moves toward a **steady state**;
-- derive the model's two key equations from its five assumptions, and solve them step by step for the steady-state levels of capital, output and consumption per person;
+- derive the two key equations of the model from its five assumptions, and solve them step by step for the steady-state levels of capital, output and consumption per person;
 - read the **comparative statics** of the steady state as elasticities, and explain why productivity matters more than investment;
 - derive how fast an economy grows on its way to the steady state, and how population growth changes the model;
 - run **experiments**: a higher investment rate, a higher depreciation rate, faster population growth, or an earthquake that destroys capital;
@@ -35,7 +35,7 @@ Will Islandia keep getting richer just by building more tools?
 This section answers that question with the Solow model, and we follow Islandia through every step.
 
 ::: {.callout-note .mo-bigidea title="The big idea"}
-**The question.** Where does an economy's capital come from, and can piling up capital make a country rich forever?
+**The question.** Where does the capital of an economy come from, and can piling up capital make a country rich forever?
 
 **The answer in one sentence.** Capital per person grows while new investment is larger than the capital that wears out, and it stops growing when the two are equal.
 That resting point is the **steady state**.
@@ -94,7 +94,7 @@ $$C_t + I_t = Y_t.$$
 This is a **resource constraint**.
 Move $C_t$ to the right-hand side and it reads $I_t = Y_t - C_t$: investment equals saving, the income that is not consumed.
 
-**3. Capital accumulation.** Next year's tools are this year's tools, plus the new ones, minus those that break.
+**3. Capital accumulation.** The tools of next year are the tools of this year, plus the new ones, minus those that break.
 A constant fraction $\bar{d}$ of the capital stock wears out each year:
 
 $$K_{t+1} = K_t + I_t - \bar{d}K_t \quad\Longleftrightarrow\quad \Delta K_{t+1} = I_t - \bar{d}K_t,$$
@@ -169,7 +169,7 @@ $$y_t = \frac{\bar{A}K_t^{1/3}L_t^{2/3}}{L_t} = \bar{A}K_t^{1/3}L_t^{2/3-1} = \b
 ::: {.callout-tip .mo-inwords title="In words"}
 What one islander produces depends only on how many tools that islander has.
 And tools show **diminishing returns**: the exponent $1/3$ is below one, so each extra tool adds less output than the one before.
-The first boat changes a fisher's life; the tenth adds little.
+The first boat changes the life of a fisher; the tenth adds little.
 :::
 
 **Step 2: one equation for capital.** Put the investment rule $I_t = \bar{s}Y_t$ into the capital accumulation equation:
@@ -485,7 +485,7 @@ Every later section of the notebook reuses them.
 ### Setup
 
 Run the setup cells once, before anything else.
-They load the Python libraries, give every chart the same look, store the address of the chapter's data and define two helpers that only the book website needs.
+They load the Python libraries, give every chart the same look, store the address of the data of this chapter and define two helpers that only the book website needs.
 You can use the notebook without reading them; open the box if you are curious.
 
 <!-- cell -->
@@ -1340,9 +1340,9 @@ capital.head()
 
 Each row is a country.
 `inv_rate_avg_1990_2023` is the average investment rate (percent of GDP) and `ky_2023` is the capital-output ratio in 2023.
-The model's prediction is equation (5), $K/Y = s/d$, and `predicted_ky` computes it.
+The prediction of the model is equation (5), $K/Y = s/d$, and `predicted_ky` computes it.
 The investment rate in the data is in percent, so the function divides it by 100 first.
-The drawing code then plots the countries and adds the model's line with `add_curve`.
+The drawing code then plots the countries and adds the line of the model with `add_curve`.
 
 ```{python}
 def predicted_ky(s_percent, d):
@@ -1429,7 +1429,7 @@ hide_bolivia_steps(fig)
 
 **Sources.** Data: [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/), Groningen Growth and Development Centre ([DOI 10.34894/FABVLR](https://doi.org/10.34894/FABVLR)), variables `csh_i` (investment share) and `rgdpo` (real GDP); cite as Feenstra, Inklaar and Timmer (2015), ["The Next Generation of the Penn World Table"](https://doi.org/10.1257/aer.20130954), *American Economic Review* 105(10).
 Capital is our own perpetual-inventory estimate from PWT investment, with 5 percent depreciation.
-The straight line is the Solow model's prediction, $K/Y = s/d$.
+The straight line is the prediction of the Solow model, $K/Y = s/d$.
 Bolivia (the ringed point, in the legend): the same [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/) data, also in [`data/ch05/fig5-3.csv`]({{< book data_page_url >}}fig5-3.csv).
 Prepared file: [`data/ch05/fig5-3.csv`]({{< book data_page_url >}}fig5-3.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Chart: inspired by Fig. 5.3 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
@@ -2346,18 +2346,18 @@ growth = pd.concat(tables)
 growth.head()
 ```
 
-The textbook's 24 countries were OECD members by the 1970s.
+The 24 countries of the textbook were OECD members by the 1970s.
 Fourteen more countries have joined since, from Mexico in 1994 to Costa Rica in 2021.
-The file `oecd_members.csv` lists all 38 members, the year each joined, and whether it is in the textbook's figure.
+The file `oecd_members.csv` lists all 38 members, the year each joined, and whether it is in the figure of the textbook.
 
 ```{python}
-# The 38 members, the year each joined, and whether it is in the textbook's figure.
+# The 38 members, the year each joined, and whether it is in the figure of the textbook.
 # `~` means "not": here, the members that the textbook's figure leaves out
 members = pd.read_csv(data("oecd_members.csv"))
 members[~members.in_textbook]
 ```
 
-We keep the countries that are OECD members today, and give each a group name for the legend: in the textbook's 24, or joined later.
+We keep the countries that are OECD members today, and give each a group name for the legend: among the 24 of the textbook, or joined later.
 
 ```{python}
 # Today's members only: `growth.iso3.isin(members.iso3)` keeps the rows whose
@@ -2447,7 +2447,7 @@ Chart: inspired by Fig. 5.8 in Jones (2024), [*Macroeconomics*, 6th ed.](https:/
   South Korea, the poorest of all in 1960, grew fastest (6.0 percent a year).
   But Mexico, Colombia, Chile and Costa Rica, with 4,500 to 8,000 dollars per person in 1960, were about as poor as Portugal, Greece and Türkiye.
   They grew only 1.5 to 2.4 percent a year, against about 3 percent for those three.
-  The textbook's 24 are countries that joined early, when they were already rich or catching up fast.
+  The 24 of the textbook are countries that joined early, when they were already rich or catching up fast.
   **Who is in the sample can shape the answer.**
   Here the slope barely changes, but the cloud around the line is wider.
 
@@ -2571,14 +2571,14 @@ Look for the highest points of the chart, then look up their investment rates in
 
 ### Fig. 10: Investment in South Korea and the Philippines
 
-**Goal.** See how a rising investment rate can lift a country's steady state.
+**Goal.** See how a rising investment rate can lift the steady state of a country.
 
 In 1960, South Korea was even poorer than the Philippines.
 Since then Korea's GDP per person has grown much faster.
 The Solow model points to investment: if Korea's investment rate rose sharply, its steady state moved up, and transition dynamics produced fast growth.
 
 The function below draws any two countries next to the United States.
-Its title reports each country's average investment rate since 1990, with short names (`short` drops the part of an official name in parentheses, and writes U.S. for the United States), and the vertical axis widens, in steps, when a country invests more than 60 percent of GDP, as a few tiny economies do (see the warning in Fig. 3).
+Its title reports the average investment rate of each country since 1990, with short names (`short` drops the part of an official name in parentheses, and writes U.S. for the United States), and the vertical axis widens, in steps, when a country invests more than 60 percent of GDP, as a few tiny economies do (see the warning in Fig. 3).
 
 ```{python}
 #| kind: drawing
@@ -2678,7 +2678,7 @@ def group_colors(names, groups, fixed=None):
 ```
 
 The file `regions.csv` gives each country its World Bank region.
-Each group lists the countries that one region view of the website shows together: the textbook's three, plus the countries of that region.
+Each group lists the countries that one region view of the website shows together: the three countries of the textbook, plus the countries of that region.
 
 ```{python}
 #| kind: drawing
@@ -3413,7 +3413,7 @@ A bigger shock starts the recovery with higher growth rates.
 
 ## Practice problems
 
-These problems put the Solow model to work in three ways, at three levels (Basic, Intermediate and Challenge): **conceptual problems** apply its equations to real growth stories, **data-based problems** send you back to this chapter's Penn World Table files, and **modeling problems** answer policy questions with the chapter's interactive diagrams.
+These problems put the Solow model to work in three ways, at three levels (Basic, Intermediate and Challenge): **conceptual problems** apply its equations to real growth stories, **data-based problems** send you back to the Penn World Table files of this chapter, and **modeling problems** answer policy questions with the interactive diagrams of the chapter.
 Try each problem on your own first, and only then open its Hint and its Solution.
 The sliders of the modeling problems run in Colab (open the notebook with the badge at the top); on the website, use the website version of the matching figure above.
 
@@ -3559,7 +3559,7 @@ It prints 2.25, then 3.66 and 1.38, then 0.63.
 
 <!-- cell -->
 
-**Problem 3 (Challenge): Why doesn't capital flow to poor countries?** With diminishing returns, capital should earn much more where it is scarce, so savers in rich countries should be eager to invest in poor ones.
+**Problem 3 (Challenge): Why does capital not flow to poor countries?** With diminishing returns, capital should earn much more where it is scarce, so savers in rich countries should be eager to invest in poor ones.
 [Lucas (1990)](https://ideas.repec.org/a/aea/aecrev/v80y1990i2p92-96.html) pointed out that a simple production model predicts a return to capital in India many times the return in the United States, and yet capital does not flow that way.
 In our data, GDP per person in the United States was 8.1 times that of India in 2023, and the average investment rates since 1990 were 23.8 percent (United States) and 25.0 percent (India).
 
@@ -3628,7 +3628,7 @@ The policy lesson: more capital alone does not earn high returns in a poor count
 
 **Problem 4 (Basic): Do rich countries invest more?** Equation (4) says that countries that invest more should be richer.
 Check this with the [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/) (`pwt_panel.csv`) and the [World Bank income groups](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups) in `regions.csv`.
-Compute each country's average investment rate since 1990, after dropping the implausible rows above 100 percent (see the warning under Fig. 3), and then the median of these averages in each income group. Do the medians rise with income?
+Compute the average investment rate of each country since 1990, after dropping the implausible rows above 100 percent (see the warning under Fig. 3), and then the median of these averages in each income group. Do the medians rise with income?
 
 <details><summary>Hint</summary>
 
@@ -3678,7 +3678,7 @@ We use medians because a few tiny economies, such as Bermuda, have extreme inves
 <!-- cell -->
 
 **Problem 5 (Intermediate): What depreciation rate do the capital data imply?** Equation (5) says that in the steady state $K/Y = \bar{s}/\bar{d}$.
-Turned around, a country's investment rate and its capital-output ratio imply a depreciation rate, $\bar{d} = \bar{s}/(K/Y)$.
+Turned around, the investment rate of a country and its capital-output ratio imply a depreciation rate, $\bar{d} = \bar{s}/(K/Y)$.
 Use the data of Fig. 3 (`fig5-3.csv`, from the [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/)).
 
 (a) Compute the implied depreciation rate of every country.
@@ -3686,7 +3686,7 @@ What is the median?
 Which five countries have the lowest values, and which five the highest?
 
 (b) The capital stocks in this file were built with a depreciation rate of 5 percent (see the Sources note under Fig. 3), yet most implied rates are higher.
-Add each country's average annual growth of GDP per person from 1990 to 2023, computed from `pwt_panel.csv`, and find the correlation between this growth rate and the implied rate.
+Add the average annual growth of GDP per person of each country from 1990 to 2023, computed from `pwt_panel.csv`, and find the correlation between this growth rate and the implied rate.
 
 (c) Explain (b).
 Start from the capital accumulation equation, $\Delta K_{t+1} = \bar{s}Y_t - \bar{d}K_t$, and suppose that $K$ and $Y$ both grow at the rate $g$, so that $K/Y$ stays constant.
@@ -3817,7 +3817,7 @@ Catch-up is much stronger among the high investors.
 
 **(c)** By the principle of transition dynamics (equation 6), a country grows fast when it is far below *its own* steady state.
 Equation (4) says that the steady state depends on $\bar{s}$, $\bar{A}$ and $\bar{d}$ (and on $\bar{n}$, equation 9).
-Across the whole world, many poor countries are poor because their steady state is low, so being poor does not mean being far below one's steady state, and they do not grow faster (Fig. 9).
+Across the whole world, many poor countries are poor because their steady state is low, so being poor does not mean being far below their own steady state, and they do not grow faster (Fig. 9).
 Within a group of countries with similar investment rates, steady states are more alike, so a poor country is more often a country that is far below its steady state, and it grows faster.
 
 The split is only rough.
@@ -3833,7 +3833,7 @@ The result does not hinge on one country: Bosnia and Herzegovina's 1990 value (1
 
 <!-- cell -->
 
-**Problem 7 (Basic): Storms that wear out capital faster.** A hypothetical coastal economy sits in the chapter's baseline steady state ($\bar{s} = 0.4$, $\bar{d} = 0.10$, $\bar{A} = 1$, so $k^* = 8$ and $y^* = 2$).
+**Problem 7 (Basic): Storms that wear out capital faster.** A hypothetical coastal economy sits in the baseline steady state of the chapter ($\bar{s} = 0.4$, $\bar{d} = 0.10$, $\bar{A} = 1$, so $k^* = 8$ and $y^* = 2$).
 More frequent storms and floods raise the depreciation rate for good to $\bar{d} = 0.12$, the experiment of Fig. 6.
 The sliders below redraw the Solow diagram of Fig. 1 with the economy starting at its old steady state, $k_0 = 8$.
 (`fixed(...)` holds an argument at one value, so it gets no slider.)
@@ -3900,7 +3900,7 @@ Both options leave consumption below its old level of 1.2: the storms make peopl
 
 **Problem 8 (Intermediate): A tax break for investment.** In 2017 the U.S. Tax Cuts and Jobs Act raised "bonus depreciation" from 50 to 100 percent, so that firms could deduct the full cost of qualifying equipment from their taxable income in the year they put it to use ([IRS](https://www.irs.gov/newsroom/new-rules-and-limitations-for-depreciation-and-expensing-under-the-tax-cuts-and-jobs-act)).
 Tax breaks like this aim to raise the investment rate.
-A hypothetical economy sits in the chapter's baseline steady state ($\bar{s} = 0.4$, $\bar{d} = 0.1$, $\bar{A} = 1$, $y^* = 2$), and its government wants a tax break that raises long-run output per person by 10 percent, to 2.2.
+A hypothetical economy sits in the baseline steady state of the chapter ($\bar{s} = 0.4$, $\bar{d} = 0.1$, $\bar{A} = 1$, $y^* = 2$), and its government wants a tax break that raises long-run output per person by 10 percent, to 2.2.
 The sliders below re-run Fig. 5, where the investment rate changes in 2030.
 
 (a) Between which two slider values of $\bar{s}'$ does the target lie?
@@ -3965,7 +3965,7 @@ print(f"(d) s' for a 20% gain: {0.4 * 1.2 ** 2:.3f}")
 Half of the gain arrives only in 2040, ten years after the change: the transition is slow.
 A 20 percent target needs $\bar{s}' = 0.4 \times 1.2^2 = 0.576$, a rise of 17.6 points, more than twice the 8.4 points of the 10 percent target.
 Because $y^*$ rises only with the square root of $\bar{s}$, each extra percent of income costs more investment than the one before.
-Note also what the policy does to consumption: at $\bar{s}' = 0.484$, $c^{**} = 0.516 \times 2.2 \approx 1.135$, below today's 1.2 (see Problems 7 and 10).
+Note also what the policy does to consumption: at $\bar{s}' = 0.484$, $c^{**} = 0.516 \times 2.2 \approx 1.135$, below the current 1.2 (see Problems 7 and 10).
 Higher output is not the same as higher living standards.
 
 </details>
@@ -3979,7 +3979,7 @@ The sliders below re-run the model of Fig. 11 for a hypothetical economy with $\
 In the chart, the newcomers' part is the gap between the blue line and the dashed gray line at $k^*$.
 What share of investment goes to the newcomers at $\bar{n} = 0.024$?
 Read $k^*$ and $y^*$ in the title, then show that the share equals $\bar{n}/(\bar{n}+\bar{d})$.
-What is the share in the steady state with the world's $\bar{n} = 0.010$?
+What is the share in the steady state with $\bar{n} = 0.010$, the population growth of the world?
 
 (b) Put $\bar{n}$ back at 0.024.
 Which investment rate gives the same $y^*$ as the steady state with $\bar{n} = 0.010$?
@@ -4030,7 +4030,7 @@ $$\frac{\bar{n}k^*}{\bar{s}y^*} = \frac{\bar{n}k^*}{(\bar{n}+\bar{d})k^*} = \fra
 
 The share depends neither on $\bar{s}$ nor on $\bar{A}$.
 With $\bar{n} = 0.010$ it falls to $0.010/0.060 \approx 0.167$: about a sixth of investment instead of a third.
-With fewer newcomers to equip, more of each year's investment raises capital per person, and the title shows $k^*$ rising from 8.16 to 11.18.
+With fewer newcomers to equip, more of the investment of each year raises capital per person, and the title shows $k^*$ rising from 8.16 to 11.18.
 
 **(b)** Equation (9) depends only on $\bar{s}/(\bar{n}+\bar{d})$.
 With $\bar{n} = 0.010$ the title shows $y^* = 2.24$, against 2.01 at $\bar{n} = 0.024$.
@@ -4064,7 +4064,7 @@ That is the dividend the UNFPA describes, so our 11.1 percent understates the po
 **Problem 10 (Challenge): Should China invest less?** China invests an unusually large share of its output.
 Its total capital formation was 41.6 percent of GDP in 2023, and the IMF has urged the government to "rebalance demand toward consumption" ([IMF](https://www.imf.org/en/News/Articles/2024/07/31/pr24295-china-imf-exec-board-concludes-2024-art-iv-consult)).
 Would a lower investment rate be good for China's consumers?
-Use the Solow diagram with output (Fig. 2), with the chapter's $\bar{d} = 0.1$ and $\bar{A} = 1$.
+Use the Solow diagram with output (Fig. 2), with the values of the chapter, $\bar{d} = 0.1$ and $\bar{A} = 1$.
 
 (a) In the Your turn of Fig. 2 you looked on the slider for the investment rate that maximizes steady-state consumption per person, $c^* = (1-\bar{s})y^*$; economists call it the **golden-rule** investment rate.
 Now derive it with equation (4).
@@ -4077,7 +4077,7 @@ By how much would a cut from 0.42 to the golden-rule rate raise $c^*$?
 Is there any year in which people consume less than before the cut?
 
 (d) What does the model say about the IMF's advice?
-Name one reason why the model's answer may not carry over to China.
+Name one reason why the answer of the model may not carry over to China.
 
 <details><summary>Hint</summary>
 
@@ -4153,7 +4153,7 @@ Economists call such an economy *dynamically inefficient*.
 
 **(d)** Inside the model, the IMF's advice is right: for an economy that invests 42 percent of output with a capital exponent of $1/3$, investing less raises consumption now and later.
 Two reasons for caution.
-First, by (a), the golden-rule rate equals the capital exponent; if capital's share of income in China were well above one third, the golden-rule rate would be higher too and the case for a cut would be weaker.
+First, by (a), the golden-rule rate equals the capital exponent; if the capital share of income in China were well above one third, the golden-rule rate would be higher too and the case for a cut would be weaker.
 Second, the Solow model is a long-run model in which whatever is not invested is consumed.
 It says nothing about the short-run risk that a sudden fall in investment lowers demand and output, the question that the short-run chapters of the original book take up, starting with [Chapter 9](https://quarcs-lab.github.io/macro102-site/notebooks/ch09-an-introduction-to-the-short-run.html).
 
