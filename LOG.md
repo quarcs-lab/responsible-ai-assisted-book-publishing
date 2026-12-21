@@ -31,3 +31,8 @@ Template:
   The risk gate now names chapter sources, notebooks, companions and the site and hub skeletons as high risk, and a chapter edit stays high until the chapter gates can tell prose from code.
   The workflow `build-manuscript` became `build-book` with two jobs, `reproduce` was removed, and the ruleset file requires only checks that still exist.
   Verified: pytest reports 424 passed, the prose gates exit 0 with two SKIP lines, and `code/run_all.py --strict` exits 0 after saying that no stage is declared yet.
+- **The book has one configuration file (#4, D-0003).**
+  `book.yml` now says what the book is: its title and author, its licenses, the public site and hub with their local checkouts, the table of contents, the home-page languages and the copyright-guard switch, all filled with the placeholders of the Sample Book.
+  `code/book.py` loads it, and `python code/book.py check` prints a summary or lists every problem at once.
+  The tooling environment dropped the analysis stack of the Solow study and now holds only the packages the book tools need, and `.gitignore` dropped the LaTeX build files and now ignores the assembled site, the notebook environment and the private `vault/` folder.
+  Verified: pytest reports 458 passed, including 34 tests of the loader; a `book.yml` broken in three places made the check name all three and exit 1, and the restored file passes.
