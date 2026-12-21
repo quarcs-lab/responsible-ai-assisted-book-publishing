@@ -42,3 +42,9 @@ Template:
   The supply-chain audit now covers the notebook lock too, and it ignores one advisory in Colab's ipython by name, with the reason beside it.
   Verified: pytest reports 480 passed, including a notebook executed on the built kernel that printed the pinned versions; a pin changed by hand made `nbenv.py check` name it and exit 1; pip-audit and zizmor pass locally.
   Still to do by a human: run `nbenv.py probe` in a fresh Colab notebook and pass its output to `nbenv.py compare`, which confirms the pins against the live runtime.
+- **Chapters now become executed notebooks (#9, D-0005).**
+  A chapter source in `src/` is built into a notebook by stage 02 and executed by stage 03 on the Colab-pinned kernel; stage 04 then checks that every notebook ran cleanly and is fresh.
+  The builder is the Macro 102 one made book-agnostic: the address of the book's repository comes from `book.yml` through tokens, and the chapter number comes from the file name.
+  Each executed notebook records the hashes of what it was executed from, so a changed source, data file, package lock or pipeline script makes it stale, while an edited data README or book title does not.
+  A two-chapter fixture book under `scripts/tests/fixtures/book/` exercises every rule, and a data stage was left for step 8 because the sample data needs no build.
+  Verified: pytest reports 531 passed; on a copy of the fixture book the pipeline ran 5 stages, then none, then 3 after one chapter was edited, and its sentence "The value grew by 50% from 2020 to 2022." is printed by a code cell. The kernel tests skip in CI, where `.venv-nb/` is never built.

@@ -105,3 +105,23 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Confidence:** Medium.
   The published list warns that it can lag the live runtime, and the local Python is 3.13.11 against Colab's 3.13.18; a `compare` run against a live Colab session that shows a different package version would be the evidence to revisit the source of the pins.
 - **Trail:** issue #7; `code/tools/nbenv.py`, `env/colab.json`, `env/colab-constraints.txt`, `requirements-notebook.in`, `requirements-notebook.txt`, `.github/workflows/supply-chain.yml`, `scripts/tests/test_nbenv.py`.
+
+## D-0005: Each chapter is executed on its own, reads its data from disk first, and records what it was executed from
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** The pipeline builds and executes each chapter as its own cached stage, with the book folder as working directory, and stores in every executed notebook the hashes of its source, the token values from `book.yml`, its data files (README files excepted), the notebook lock and the pipeline code; a chapter reads a data file from `data/<nn>/` when it is on disk and from the public repository otherwise.
+- **Context / question:** CI never executes a notebook (the owner chose freshness hashes over re-execution), so the saved outputs need a record that says what produced them, and the record has to be exact enough to catch a stale output without flagging edits that cannot change one.
+  Macro 102 executed in an empty folder and read every data file from GitHub, so a chapter could only be executed after its data was published.
+- **Alternatives rejected:**
+  - Hashing the outputs instead of the inputs: Plotly gives every figure a random identifier, so two executions of the same notebook never write the same bytes.
+  - Leaving the pipeline code out of the record: a change to how notebooks are shaped (a cleared output, a stripped script) would then reach no committed notebook until each happened to be re-executed.
+  - Hashing all of `book.yml`: a new title or author would make every notebook stale, while only the values its tokens use can change a cell.
+  - Reading data from GitHub only, as Macro 102 did: a data change could not be executed and checked before it was published, which puts an unverified file on a public site.
+  - A helper package such as `bookdata` installed in the notebook environment: Colab does not have it, and a reader must be able to press Run all without installing anything, so the helper is six lines in the setup cell of each chapter.
+  - One stage for all chapters: editing one chapter would re-execute the whole book.
+- **Rationale:** The record names each part that moved, so a stale notebook says why, and the freshness gate in CI can check it without a kernel.
+  Reading from disk first makes the pipeline work offline and before publishing, and the same cell still works in Colab.
+- **Confidence:** Medium.
+  A chapter whose outputs depend on something outside the record, such as a live web download inside a cell, would be the evidence that the record needs another part.
+- **Trail:** issue #9; `code/freshness.py`, `code/03_execute.py`, `code/04_validate.py`, `code/run_all.py`, `scripts/tests/fixtures/book/src/ch01-alpha.qmd` (the data helper), `scripts/tests/test_execute_validate.py`.
