@@ -71,3 +71,10 @@ Template:
   Two security reviews hardened the new code, after which stage 06 writes only into `build/site/` and the publish tool refuses paths into `.git` in any letter case.
   Verified: pytest reports 746 passed, including a Quarto render of the fixture book and a publish into a real `git init` checkout; the checks runner exits 0.
   The disclosure page still holds four `[FILL]` markers for the author.
+- **The book now has a hub with an AI layer (#17, D-0009).**
+  Stage 06 writes a second public tree, `build/hub/`, a small website with a home page and a For AI page.
+  It serves the book as plain files an AI assistant can read.
+  They are a map in `llms.txt`, the whole book in `llms-full.txt`, an index in `ai/book.json` and one Markdown file per chapter.
+  Each chapter file is read from the executed notebook, so it carries the sentences the code printed, numbers included, and leaves the figures to the web page.
+  The site gained a For AI link to the hub, and the publish tool copies the hub as it copies the site.
+  Verified: pytest reports 787 passed, including a render that finds every section anchor of the index in the rendered chapter pages; the checks runner exits 0.
