@@ -116,16 +116,58 @@ def test_a_chapter_edit_that_is_not_prose_alone_is_high(head, lines, why):
     assert c == "high" and why in reasons[0]
 
 
+@pytest.mark.parametrize("line", [
+    "It stops growing <script>alert('x')</script>.",
+    "It stops growing <!-- cell -->",
+    "It stops growing, see `{python} k_star`.",
+    "It stops growing {{< include other.qmd >}}.",
+    "It stops growing, as [the notes](https://example.org/x) say.",
+    "[notes]: https://example.org/x",
+    "It stops growing [here]{.hidden}.",
+    "::: {.callout-note}",
+    "It stops, $\\href{https://example.org}{growing}$.",
+    "---",
+    "...",
+    "| It | stops |",
+    "> It stops growing.",
+])
+def test_a_changed_line_with_active_markup_is_high(line):
+    head = SRC.replace("It stops growing.", "It stops growing.\n" + line)
+    c, reasons = R.classify([("src/ch01-intro.qmd", [line])], reader({"src/ch01-intro.qmd": (SRC, head)}))
+    assert c == "high" and "markup a phone cannot check" in reasons[0], line
+
+
+def test_plain_prose_with_math_emphasis_and_a_citation_stays_low():
+    line = "It stops growing once *investment* equals wear, $s y = d k$, as @solow1956 showed."
+    head = SRC.replace("It stops growing.", line)
+    assert R.classify([("src/ch01-intro.qmd", ["It stops growing.", line])],
+                      reader({"src/ch01-intro.qmd": (SRC, head)})) == ("low", [])
+
+
+def test_only_markdown_under_docs_is_low():
+    assert cls(("docs/guide/new.md", [])) == "low"
+    for path in ["docs/page.qmd", "docs/tool.js", "docs/style.css", "docs/filter.lua"]:
+        assert cls((path, [])) == "high", path
+
+
 def test_a_chapter_without_a_patch_is_high():
     c, reasons = R.classify([("src/ch01-intro.qmd", None)], reader(PAIR))
     assert c == "high" and "no patch text" in reasons[0]
 
 
 @pytest.mark.parametrize("head,why", [
-    (notebook("It stops growing, in the end.", "bbb", outputs=[]), "a code cell or an output changed"),
+    (notebook("It stops growing, in the end.", "bbb", outputs=[]), "a code cell, an output"),
     (notebook("It stops growing, in the end.", "bbb", extra={"colab": {"x": 1}}),
      "its metadata changed beyond the source hash"),
     ("{not json", "does not parse"),
+    (notebook("It stops growing, in the end.", "bbb").replace(
+        '"source": "It stops growing, in the end."',
+        '"source": "It stops growing, in the end.", "attachments": {"x.png": {"image/png": "AA=="}}'),
+     "a cell setting changed"),
+    (json.dumps({**json.loads(notebook("x", "bbb")),
+                 "cells": json.loads(notebook("x", "bbb"))["cells"] + [
+                     {"cell_type": "markdown", "id": "m002", "metadata": {}, "source": "More."}]}),
+     "a cell was added or removed"),
 ])
 def test_a_notebook_that_changed_beyond_its_prose_is_high(head, why):
     files = {**PAIR, "notebooks/ch01-intro.ipynb": (notebook(), head)}

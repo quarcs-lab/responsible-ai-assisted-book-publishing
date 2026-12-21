@@ -10,8 +10,8 @@ owner has read it at a desk (issue #6, decision D-0019).
         it. Needs GH_TOKEN; reads HEAD_SHA and DESK_REVIEWERS from the
         environment and writes its verdict to GITHUB_STEP_SUMMARY if set.
 
-THE CLASSES. Low means a change a reader can judge on a phone: documentation,
-LOG.md, DECISIONS.md and README.md. Everything else is high: code, data,
+THE CLASSES. Low means a change a reader can judge on a phone: Markdown
+documentation under docs/, LOG.md, DECISIONS.md and README.md. Everything else is high: code, data,
 chapter sources, generated notebooks, companions, the site and hub skeletons,
 the book configuration, scripts, workflows, agent settings and hooks,
 CLAUDE.md, dependency files, the bibliography, and any path this list does not
@@ -22,10 +22,12 @@ ONE EXCEPTION: A PROSE-ONLY CHAPTER EDIT IS LOW (issue #13). The gate reads
 both versions of the file, never the diff alone, because a hunk cannot tell
 which side of a code fence a line is on. A changed `src/<slug>.qmd` is low when
 its front matter and every code cell are unchanged and no changed line holds a
-digit, so a phone never has to check a number. A changed
+digit, so a phone never has to check a number, or markup that runs, embeds,
+links or restyles something (ACTIVE below). A changed
 `notebooks/<slug>.ipynb` is low when its chapter source changed in the same
-pull request, every code cell and output is identical, and its metadata
-differs at most in the source hash of its freshness record; stage 03 writes
+pull request, its cells pair up one to one and differ only in the text of
+markdown cells, and its metadata differs at most in the source hash of its
+freshness record; stage 03 writes
 exactly that when only prose changed. The notebook gate, a required check,
 proves that the markdown of the notebook is what the source builds to (rule
 F). A file that cannot be read in both versions, a new or removed chapter
@@ -112,7 +114,9 @@ def classify_file(path: str, lines: list[str] | None) -> str | None:
                 why += ("; it names the risk-gate check, so a check of that name on "
                         "this pull request may come from this pull request")
             return why
-    if path in LOW_FILES or path.startswith(LOW_PREFIXES):
+    # Only Markdown under docs/ is low: a .qmd, a script or a stylesheet there
+    # could be included in a page, so it is read at a desk like any other file.
+    if path in LOW_FILES or (path.startswith(LOW_PREFIXES) and path.endswith(".md")):
         return None
     return "not on the low-risk list"
 
@@ -121,6 +125,15 @@ CHAPTER = re.compile(r"src/([a-z0-9][a-z0-9-]*)\.qmd")
 NOTEBOOK = re.compile(r"notebooks/([a-z0-9][a-z0-9-]*)\.ipynb")
 FENCE_OPEN = re.compile(r"^\s*(`{3,}|~{3,})")
 FENCE_ONLY = re.compile(r"^\s*(`{3,}|~{3,})\s*$")
+CITATION = re.compile(r"(?<![\w.])-?@[A-Za-z_][\w:.#$%&+?~/-]*")
+# Markup that a phone review cannot check, because it runs, embeds, links or
+# restyles something rather than saying it: code spans (Quarto executes
+# `{python} ...`), raw HTML and comments (<script>, <!-- cell -->), shortcodes,
+# link and image targets, reference definitions, attributes and divs, MathJax
+# commands that link or style, YAML block markers (a `---` block anywhere sets
+# document metadata), and table rows. A changed line holding any of them is high.
+ACTIVE = re.compile(r"`|<|>|\{\{|\]\(|\]:|\]\{|:::|\\(?:href|url|class|style|cssId|data|html|unicode|require)\b"
+                    r"|^\s*(?:-{3,}|\.{3}|\*{3,}|_{3,})\s*$|^\s*\|")
 
 
 def qmd_frame(text: str) -> list[str]:
@@ -152,28 +165,42 @@ def chapter_edit(base: str, head: str, lines: list[str] | None) -> str | None:
         return "chapter sources; no patch text to read"
     if qmd_frame(base) != qmd_frame(head):
         return "chapter sources; a code cell or the front matter changed"
-    if any(re.search(r"\d", line) for line in lines):
+    # A citation key such as @solow1956 names an entry, which the bibliography
+    # gate checks; it is not a number in the text.
+    if any(re.search(r"\d", CITATION.sub("", line)) for line in lines):
         return "chapter sources; a changed line holds a digit"
+    if any(ACTIVE.search(line) for line in lines):
+        return ("chapter sources; a changed line holds markup a phone cannot check (code, HTML, "
+                "a shortcode, a link target, attributes, a YAML marker or a table row)")
     return None
 
 
 def notebook_edit(base: str, head: str) -> str | None:
-    """None when a notebook changed in its markdown cells and its source hash alone."""
+    """None when a notebook changed in the text of its markdown cells and its source hash alone.
+
+    A prose-only edit cannot add or remove a cell (that takes a code fence or a
+    `<!-- cell -->` line, which chapter_edit refuses), so the cells must pair
+    up one to one, and in each pair everything but the text of a markdown cell
+    must be identical: kind, id, metadata, attachments, code and outputs."""
     try:
         old, new = json.loads(base), json.loads(head)
-    except ValueError:
-        return "generated notebooks; a version does not parse"
+        old_cells, new_cells = old["cells"], new["cells"]
+        pairs = list(zip(old_cells, new_cells, strict=True))
+    except (ValueError, KeyError, TypeError):
+        return "generated notebooks; a version does not parse, or a cell was added or removed"
 
-    def code(nb):
-        return [c for c in nb.get("cells", []) if c.get("cell_type") != "markdown"]
+    def frame(cell):
+        if not isinstance(cell, dict):
+            return cell
+        return {k: v for k, v in cell.items() if not (k == "source" and cell.get("cell_type") == "markdown")}
 
     def settings(nb):
         meta = json.loads(json.dumps(nb.get("metadata", {})))
         meta.get("book", {}).get("freshness", {}).pop("source", None)
-        return meta, nb.get("nbformat"), nb.get("nbformat_minor")
+        return meta, nb.get("nbformat"), nb.get("nbformat_minor"), sorted(nb)
 
-    if code(old) != code(new):
-        return "generated notebooks; a code cell or an output changed"
+    if any(frame(a) != frame(b) for a, b in pairs):
+        return "generated notebooks; a code cell, an output or a cell setting changed"
     if settings(old) != settings(new):
         return "generated notebooks; its metadata changed beyond the source hash"
     return None

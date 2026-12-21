@@ -205,14 +205,16 @@ def build(text: str, label: str, slug: str):
 
 
 def cell_key(cell) -> str:
-    """What a cell holds apart from its outputs: its kind, id, text and options.
+    """What a cell holds apart from its outputs: its kind, id, text, options and
+    anything else it carries, such as attachments.
 
     Two code cells with the same key produce the same outputs from the same
     data, lock and pipeline code, which is what lets stage 03 reuse them.
     `execution` is left out because nbclient adds it and finish() removes it.
     """
+    rest = {k: v for k, v in cell.items() if k not in ("outputs", "execution_count", "metadata")}
     meta = {k: v for k, v in cell.get("metadata", {}).items() if k != "execution"}
-    return json.dumps([cell.cell_type, cell.get("id"), cell.source, meta], sort_keys=True)
+    return json.dumps([rest, meta], sort_keys=True)
 
 
 def differences(built, nb) -> list[str]:
