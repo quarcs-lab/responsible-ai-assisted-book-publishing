@@ -214,7 +214,7 @@ def test_it_needs_a_build_and_a_git_checkout(world):
     assert r.returncode == 1 and "run code/run_all.py first" in r.stderr
 
 
-@pytest.mark.parametrize("args", [[], ["hub"], ["site", "--to", "/tmp"], ["site", "--from", "/tmp"]])
+@pytest.mark.parametrize("args", [[], ["wiki"], ["site", "--to", "/tmp"], ["hub", "--from", "/tmp"]])
 def test_a_usage_error_exits_two(args):
     r = subprocess.run([sys.executable, str(PUBLISH), *args], capture_output=True, text=True)
     assert r.returncode == 2 and "usage" in r.stderr
@@ -224,7 +224,25 @@ def test_every_outward_step_of_a_publish_asks_first():
     perms = json.loads((REPO / ".claude" / "settings.json").read_text())["permissions"]
     for rule in ["Bash(.venv/bin/python code/tools/publish.py site)",
                  "Bash(.venv/bin/python code/tools/publish.py site --root*)",
+                 "Bash(.venv/bin/python code/tools/publish.py hub)",
+                 "Bash(.venv/bin/python code/tools/publish.py hub --root*)",
                  "Bash(git -C ../*)", "Bash(quarto publish*)"]:
         assert rule in perms["ask"], rule
     allowed = [r for r in perms["allow"] if "publish" in r or "git -C" in r]
-    assert allowed == ["Bash(.venv/bin/python code/tools/publish.py site --check)"]
+    assert allowed == ["Bash(.venv/bin/python code/tools/publish.py site --check)",
+                       "Bash(.venv/bin/python code/tools/publish.py hub --check)"]
+
+
+def test_the_hub_publishes_into_its_own_checkout_under_the_same_rules(world):
+    root, site = world
+    hub = site.parent / "fixture-hub"
+    hub.mkdir()
+    subprocess.run(["git", "init", "-q", str(hub)], check=True)
+    r = publish(root, "hub")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (hub / "llms.txt").read_bytes() == (root / "build" / "hub" / "llms.txt").read_bytes()
+    assert "ai/book.json" in record(hub) and snapshot(site) == {}      # the site checkout is untouched
+    assert publish(root, "hub").stdout.endswith("nothing to do\n")
+    (hub / "llms.txt").write_text("# A fix by hand\n")
+    r = publish(root, "hub")
+    assert r.returncode == 1 and "llms.txt (changed by hand)" in r.stdout
