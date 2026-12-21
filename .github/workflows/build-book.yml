@@ -82,8 +82,9 @@ jobs:
         run: python scripts/checks/run_all.py
 
 
-  # Catches: a site that no longer assembles from book.yml, src/ and the
-  # notebooks, or that Quarto no longer renders. CI never executes a notebook:
+  # Catches: a site or hub that no longer assembles from book.yml, src/ and
+  # the notebooks, an AI file whose section anchors miss the rendered pages,
+  # or a page that Quarto no longer renders. CI never executes a notebook:
   # the chapters carry the outputs saved on the author's machine, and
   # _quarto.yml sets execute.enabled to false.
   #
@@ -121,22 +122,33 @@ jobs:
           sudo dpkg --install "$deb"
           quarto --version
 
-      - name: Assemble the site
+      - name: Assemble the site and the hub
         run: python code/06_assemble.py
 
       - name: Render the site
         run: quarto render build/site
 
+      - name: Render the hub
+        run: quarto render build/hub
+
       - name: Render the fixture book, whose chapters carry saved outputs
-        # Set, a missing Quarto fails the render test instead of skipping it.
+        # Set, a missing Quarto fails a render test instead of skipping it.
         env:
           BOOK_REQUIRE_QUARTO: "1"
-        run: python -m pytest -q scripts/tests/test_assemble.py
+        run: python -m pytest -q scripts/tests/test_assemble.py scripts/tests/test_ai_layer.py
 
       - name: Keep the rendered site for a reviewer to open
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rendered-site
           path: build/site/_site/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Keep the rendered hub for a reviewer to open
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rendered-hub
+          path: build/hub/_site/
           if-no-files-found: error
           retention-days: 14
