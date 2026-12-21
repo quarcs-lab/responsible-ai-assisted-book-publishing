@@ -3,7 +3,7 @@
 [![Open in Colab](https://img.shields.io/badge/Open-Notebook_in_Colab-2980b9?logo=googlecolab&logoColor=white)]({{< book colab_url >}})
 
 ::: {.callout-note title="About this chapter"}
-This chapter is adapted from Chapter 1 of [*Data Science and Macroeconomic Models*](https://quarcs-lab.github.io/macro102-hub/index.html), by Carlos Mendez, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+This chapter is adapted from Chapter 1 of [*Data Science and Macroeconomic Models*](https://quarcs-lab.github.io/macro102-hub/index.html), by Carlos Mendez, licensed under [CC BY-NC](https://creativecommons.org/licenses/by-nc/4.0/), the license of this book.
 It is one of the two sample chapters of the Sample Book, rewritten so that every check of the template passes.
 A chapter or an appendix that this sample does not include is named as part of the original book, with a link to it.
 :::
@@ -100,13 +100,14 @@ Dividing by the right total makes a small country comparable with a large one, a
 $$P_t = P_{t-1}\left(1 + \frac{\pi_t}{100}\right).$$
 
 Each year multiplies the price level by a factor $1 + \pi_t/100$.
-Inflation of 3,080 percent, as in Argentina in 1989 (Fig. 3), multiplies prices by $1 + 30.8 = 31.8$ in a single year.
+Argentina in 1989 (Fig. 3) had inflation in the thousands of percent, which multiplied prices many times over in a single year.
+Check 6 computes the factor.
 For prices to rise a thousandfold within one year we need $1 + \pi/100 = 1000$, that is $\pi = 99{,}900$ percent.
 Over several years the yearly factors multiply:
 
 $$\frac{P_T}{P_0} = \left(1 + \frac{\pi_1}{100}\right)\left(1 + \frac{\pi_2}{100}\right)\cdots\left(1 + \frac{\pi_T}{100}\right).$$
 
-Two years of 10 percent inflation raise prices by $1.1 \times 1.1 = 1.21$, that is by 21 percent and not 20: the inflation of the second year also applies to the increase of the first.
+Two years of $10$ percent inflation raise prices by $1.1 \times 1.1 = 1.21$, that is by $21$ percent and not $20$: the inflation of the second year also applies to the increase of the first.
 
 **Step 2: employment, participation and unemployment.** Start from $E = LF - U$ and divide both sides by $Pop$.
 Then take $LF/Pop$ out as a common factor:
@@ -120,7 +121,7 @@ $$e = p\,(1 - u) \tag{1}$$
 
 The share of adults with a job is the share in the labor force times the share of the labor force that has a job.
 
-**In the data.** In February 2020 about 63.3 percent of U.S. adults were in the labor force and 3.5 percent of them were unemployed, so $e = 63.3 \times (1 - 0.035) \approx 61.1$ percent, the value in Fig. 2.
+**In the data.** Check 5 applies equation (1) to the United States in February 2020, just before the Covid-19 recession, and finds the employment ratio of Fig. 2.
 :::
 
 ::: {.callout-tip .mo-inwords title="In words"}
@@ -137,7 +138,7 @@ $$\text{gap}_t = 100\times\left(\frac{Y_t}{Y^{pot}_t} - 1\right) \tag{2}$$
 
 It is negative when the economy makes less than it could.
 
-**Islandia in numbers.** In a bad year when Islandia produces 95.3 percent of its potential output, its gap is $100\times(0.953-1) = -4.7$ percent.
+**Islandia in numbers.** In a bad year when Islandia produces $95.3$ percent of its potential output, its gap is $100\times(0.953-1) = -4.7$ percent.
 :::
 
 Multiplying out gives the gap in dollars, $Y_t - Y^{pot}_t = (\text{gap}_t/100)\times Y^{pot}_t$.
@@ -167,21 +168,21 @@ Dividing by the right total turns raw counts into rates that we can compare acro
 | $+1$ point in the participation rate $p$ | $+(1-u) \approx +0.97$ points | most new participants find a job |
 
 In logs, $\ln e = \ln p + \ln(1-u)$ ([Appendix C.4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)), so the percentage change of $e$ splits exactly into a participation part and an unemployment part.
-By April 2020 participation had dropped to about 60.1 percent and unemployment had jumped to about 14.8 percent.
-Check 5 in [Model in code](#model-in-code) shows that roughly 70 percent of the fall in $e$ came from higher unemployment and 30 percent from people leaving the labor force.
+By April 2020 participation had dropped and unemployment had jumped.
+Check 5 in [Model in code](#model-in-code) splits the fall in $e$ into these two parts, and most of it came from higher unemployment.
 
 **The output gap** is negative in a recession and positive in a boom.
-Its log form is accurate only for small gaps: for a gap as deep as the Great Depression's, the two versions differ by about 2 points (Check 6 in the code).
+Its log form is accurate only for small gaps: for a gap as deep as that of the Great Depression, the two versions differ noticeably (Check 6 in the code).
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia's prices rise by 10 percent this year and by 10 percent again next year.
-By how much do they rise over the two years, and why is the answer not 20 percent?
+**1.** Islandia's prices rise by $10$ percent this year and by $10$ percent again next year.
+By how much do they rise over the two years, and why is the answer not $20$ percent?
 
 <details><summary>Answer</summary>
 
-By 21 percent.
+By $1.1 \times 1.1 - 1 = 0.21$, that is $21$ percent.
 Step 1 says that each year multiplies the price level by $1 + \pi_t/100$, so the two years give $1.1 \times 1.1 = 1.21$.
-The 10 percent of the second year also applies to the increase of the first.
+The $10$ percent of the second year also applies to the increase of the first.
 
 </details>
 
@@ -207,8 +208,8 @@ Written as a decimal, it is
 
 $$g_t = \frac{y_{t+1} - y_t}{y_t} \qquad\Longleftrightarrow\qquad y_{t+1} = y_t\,(1 + g_t).$$
 
-The inflation rate of the block above is the growth rate of the price level, times 100.
-The **average annual growth rate** between year 0 and year $T$ is the one constant rate $g$ that would carry $y_0$ to $y_T$ in $T$ years.
+The inflation rate of the block above is the growth rate of the price level, times $100$.
+The **average annual growth rate** between year $0$ and year $T$ is the one constant rate $g$ that would carry $y_0$ to $y_T$ in $T$ years.
 
 #### Solving: compound growth
 
@@ -223,21 +224,21 @@ $$y_t = y_0\,(1+g)^t \tag{3}$$
 
 This is **compound growth** ([Appendix C.3 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.3-exponents-and-exponential-growth)): the growth of each year applies to a level that already includes the growth of all the years before.
 
-**Islandia in numbers.** If Islandia's income per person grows 2 percent a year, after 100 years it is $(1.02)^{100} \approx 7.2$ times its starting level.
+**Islandia in numbers.** If Islandia's income per person grows $2$ percent a year, after $100$ years it is $(1.02)^{100} \approx 7.2$ times its starting level.
 :::
 
 ::: {.callout-tip .mo-inwords title="In words: growth feeds on itself"}
-When Islandia's income grows 2 percent this year, the 2 percent of next year is taken from a larger base.
+When Islandia's income grows $2$ percent this year, the $2$ percent of next year is taken from a larger base.
 So the yearly gains themselves keep getting bigger.
 Over a century this multiplies income about seven times.
 :::
 
 **Step 2: the average growth rate.** Solve equation (3) for $g$, with $T$ years.
-Divide by $y_0$, raise both sides to the power $1/T$ (because $\left((1+g)^T\right)^{1/T} = 1+g$), and subtract 1:
+Divide by $y_0$, raise both sides to the power $1/T$ (because $\left((1+g)^T\right)^{1/T} = 1+g$), and subtract $1$:
 
 $$\frac{y_T}{y_0} = (1+g)^T \quad\Longrightarrow\quad \left(\frac{y_T}{y_0}\right)^{1/T} = 1 + g \quad\Longrightarrow\quad g = \left(\frac{y_T}{y_0}\right)^{1/T} - 1.$$
 
-Fig. 7 applies this formula to U.S. GDP per person from 1870 to 2025, with $T = 155$: the answer is about 1.9 percent a year.
+Fig. 7 applies this formula to U.S. GDP per person from 1870 to 2025, with $T = 155$, and prints the answer.
 Read backwards, the same formula tells us the growth rate a target needs: a tenfold rise in a century needs $g = 10^{1/100} - 1 \approx 2.3$ percent a year.
 
 **Step 3: logs and the ratio scale.** Take the natural log of equation (3), using $\ln(ab) = \ln a + \ln b$ and $\ln(x^t) = t\ln x$ ([Appendix C.4 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/appC-math-review-for-macroeconomics.html#c.4-logarithms)):
@@ -252,7 +253,7 @@ For small $g$, $\ln(1+g) \approx g$ ([Appendix C.6 of the original book](https:/
 **Step 4: the rule of 70.** How many years does it take for $y$ to double?
 Put $y_T/y_0 = 2$ into equation (3) and take logs: $T\ln(1+g) = \ln 2$, so $T = \ln 2/\ln(1+g)$.
 Now use $\ln 2 \approx 0.693$ and $\ln(1+g) \approx g$, which gives $T \approx 0.70/g$.
-At 1.9 percent a year, U.S. income per person doubles about every $70/1.9 \approx 37$ years, a little over four doublings between 1870 and 2025.
+Fig. 7 uses it to count how many times U.S. income per person doubled between 1870 and 2025.
 
 ::: {.callout-important .mo-key title="Key result: the average growth rate and the rule of 70"}
 $$g = \left(\frac{y_T}{y_0}\right)^{1/T} - 1 \tag{4}$$
@@ -260,9 +261,9 @@ $$g = \left(\frac{y_T}{y_0}\right)^{1/T} - 1 \tag{4}$$
 $$T_{\text{double}} \approx \frac{0.70}{g} = \frac{70}{100\,g} \tag{5}$$
 
 Equation (4) finds the one constant rate that links two levels $T$ years apart.
-Equation (5) turns a growth rate into a doubling time: divide 70 by the growth rate in percent.
+Equation (5) turns a growth rate into a doubling time: divide $70$ by the growth rate in percent.
 
-**Islandia in numbers.** At 2 percent a year, Islandia's income per person doubles about every $70/2 = 35$ years; the exact answer, $\ln 2/\ln 1.02$, is 35.0 years.
+**Islandia in numbers.** At $2$ percent a year, Islandia's income per person doubles about every $70/2 = 35$ years; the exact answer is $\ln 2/\ln 1.02 = 35.0$ years.
 :::
 
 ::: {.mo-takeaway}
@@ -270,7 +271,7 @@ Growth compounds: a steady rate adds the same percentage each year, not the same
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia's income per person grows 3 percent a year.
+**1.** Islandia's income per person grows $3$ percent a year.
 Use the rule of 70 to find how long it takes to double, and compare with the exact answer.
 
 <details><summary>Answer</summary>
@@ -285,7 +286,7 @@ What average growth rate does equation (4) give?
 
 <details><summary>Answer</summary>
 
-With $y_T/y_0 = 10$ and $T = 100$, equation (4) gives $g = 10^{1/100} - 1 \approx 0.023$, about 2.3 percent a year.
+With $y_T/y_0 = 10$ and $T = 100$, equation (4) gives $g = 10^{1/100} - 1 \approx 0.023$, that is $2.3$ percent a year.
 
 </details>
 :::
@@ -297,11 +298,11 @@ Relative income changes by the factor $\left((1+g_1)/(1+g_2)\right)^t$, and in l
 
 $$\ln\frac{y_{1,t}}{y_{2,t}} = \ln\frac{y_{1,0}}{y_{2,0}} + t\left[\ln(1+g_1) - \ln(1+g_2)\right] \approx \ln\frac{y_{1,0}}{y_{2,0}} + t\,(g_1 - g_2).$$
 
-A gap of only half a percentage point, kept up for 150 years, changes relative income by $0.005 \times 150 = 0.75$ in logs, a factor of $e^{0.75} \approx 2.1$.
+A gap of only half a percentage point, kept up for $150$ years, changes relative income by $0.005 \times 150 = 0.75$ in logs, a factor of $e^{0.75} \approx 2.1$.
 That is about what happened between the United States and Argentina (Fig. 7).
 
 **How the growth rate moves the outcomes.** The log form gives the effect of the growth rate on the level after $T$ years: $d\ln y_T/dg = T/(1+g) \approx T$.
-One extra point of growth for 100 years adds about $100 \times 0.01 = 1$ to $\ln y_{100}$, which multiplies the final level by about $e \approx 2.7$.
+One extra point of growth for $100$ years adds about $100 \times 0.01 = 1$ to $\ln y_{100}$, which multiplies the final level by about $e \approx 2.7$.
 The table shows the same effect exactly, from equations (3) and (5):
 
 | Growth rate $g$ | Exact doubling time $\ln 2/\ln(1+g)$ | Rule of 70 | Factor after 100 years, $(1+g)^{100}$ |
@@ -311,7 +312,7 @@ The table shows the same effect exactly, from equations (3) and (5):
 | 3% | 23.4 years | 23.3 years | 19.2 |
 | 5% | 14.2 years | 14 years | 131.5 |
 
-The rule of 70 is very close for the growth rates of rich countries, and it only begins to drift for fast growth such as 10 percent a year.
+The rule of 70 is very close for the growth rates of rich countries, and it only begins to drift for fast growth such as $10$ percent a year.
 
 ::: {.mo-takeaway}
 Small differences in growth rates, kept up for generations, become large differences in living standards.
@@ -319,12 +320,12 @@ Small differences in growth rates, kept up for generations, become large differe
 
 ::: {.callout-note .mo-check title="Check your understanding"}
 **1.** Islandia and a neighboring island start out equally rich.
-Islandia then grows 2 percent a year and its neighbor 1 percent.
-About how many times richer is Islandia after 100 years?
+Islandia then grows $2$ percent a year and its neighbor $1$ percent.
+About how many times richer is Islandia after $100$ years?
 
 <details><summary>Answer</summary>
 
-By equation (3), the ratio of the two incomes after 100 years is $(1.02/1.01)^{100} \approx 2.7$.
+By equation (3), the ratio of the two incomes after $100$ years is $(1.02/1.01)^{100} \approx 2.7$.
 The log form gives the same answer: a gap of $0.01 \times 100 = 1$ in logs is a factor of $e \approx 2.72$.
 
 </details>
@@ -340,7 +341,7 @@ Every model in this book has the same structure.
 The model builder chooses the inputs, and the equations of the model determine the outcomes:
 
 - **parameters** are inputs that stay fixed, unless the model builder changes them in an experiment;
-- **exogenous variables** are inputs that may change over time, along a path the model builder sets in advance (for example a population that grows by 1 percent a year);
+- **exogenous variables** are inputs that may change over time, along a path the model builder sets in advance (for example a population that grows by $1$ percent a year);
 - **endogenous variables** are the outcomes, the unknowns that the equations solve for.
 
 The smallest example on Islandia is a single market for hours of work.
@@ -407,7 +408,7 @@ With $\bar{a} = 2$ and $\bar{\ell} = 30$, what are the new $w^*$ and $L^*$?
 <details><summary>Answer</summary>
 
 Equation (6) gives $w^* = (63 - 30)/3 = 11$, and equation (7) gives $L^* = (2\times63 + 30)/3 = 52$.
-The wage rises by 1 dollar and employment by 2 hours.
+The wage rises by $1$ dollar and employment by $2$ hours.
 
 </details>
 :::
@@ -444,14 +445,14 @@ A shift in labor demand moves the wage and employment together; a shift in labor
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** More islanders reach working age, so $\bar{\ell}$ rises from 30 to 33 hours.
+**1.** More islanders reach working age, so $\bar{\ell}$ rises from $30$ to $33$ hours.
 Which curve shifts, and what happens to $w^*$ and $L^*$ at the baseline?
 
 <details><summary>Answer</summary>
 
 Labor supply shifts right.
 By the first table, each extra hour of $\bar{\ell}$ lowers $w^*$ by $1/(1+\bar{a}) = 1/3$ of a dollar and raises $L^*$ by $1/3$ of an hour.
-So the wage falls from 10 to 9 and employment rises from 50 to 51.
+So the wage falls from $10$ to $9$ and employment rises from $50$ to $51$.
 
 </details>
 :::
@@ -491,7 +492,7 @@ $$U = (1+\bar{a})\,(\bar{w}_{\min} - w^*) \tag{8}$$
 Employment falls to $L = \bar{f} - \bar{w}_{\min} = L^* - (\bar{w}_{\min} - w^*)$.
 Unemployment is the hours islanders offer at the floor that Harbor Boatworks does not hire.
 
-**Islandia in numbers.** With the baseline values, a floor of 12 is 2 dollars above $w^* = 10$, so employment falls to $50 - 2 = 48$ hours and unemployment is $3 \times 2 = 6$ hours, the numbers Fig. 6 shows.
+**Islandia in numbers.** With the baseline values, a floor of $12$ is $2$ dollars above $w^* = 10$, so employment falls to $50 - 2 = 48$ hours and unemployment is $3 \times 2 = 6$ hours, the numbers Fig. 6 shows.
 :::
 
 ::: {.callout-tip .mo-inwords title="In words"}
@@ -509,7 +510,7 @@ So the gap between hours offered and hours hired widens by $1+\bar{a}$ hours for
 | unemployment | $0$ | $(1+\bar{a})(\bar{w}_{\min} - w^*)$ |
 
 No curve moves: the floor is a horizontal line in the diagram, and the market slides up the demand curve.
-Above $w^*$, each extra dollar of the floor cuts employment by 1 hour and raises unemployment by $1+\bar{a} = 3$ hours.
+Above $w^*$, each extra dollar of the floor cuts employment by $1$ hour and raises unemployment by $1+\bar{a} = 3$ hours.
 A floor below the market wage has no effect at all.
 
 ::: {.mo-takeaway}
@@ -517,13 +518,13 @@ A minimum wage above the market wage buys higher pay with fewer hours hired and 
 :::
 
 ::: {.callout-note .mo-check title="Check your understanding"}
-**1.** Islandia raises its minimum wage to 14, with the baseline values.
+**1.** Islandia raises its minimum wage to $14$, with the baseline values.
 What are the wage, employment and unemployment?
 
 <details><summary>Answer</summary>
 
-The floor binds, because 14 is above $w^* = 10$.
-The wage is 14, employment is $60 - 14 = 46$ hours, and by equation (8) unemployment is $3\times(14-10) = 12$ hours.
+The floor binds, because $14$ is above $w^* = 10$.
+The wage is $14$, employment is $60 - 14 = 46$ hours, and by equation (8) unemployment is $3\times(14-10) = 12$ hours.
 
 </details>
 :::
@@ -573,6 +574,7 @@ import pandas as pd                   # data tables
 import plotly.express as px           # quick charts from data tables
 import plotly.graph_objects as go     # charts built piece by piece (model figures)
 import plotly.io as pio               # settings shared by every chart
+from IPython.display import Markdown  # sentences whose numbers come from the code
 # sliders, buttons and menus for the interactive figures
 from ipywidgets import (interact, fixed, FloatSlider, IntSlider, IntRangeSlider, ToggleButtons, Dropdown,
                         SelectMultiple)
@@ -946,7 +948,7 @@ print(
     f"At w*, supply = {labor_supply(w_star):.1f} and demand = {labor_demand(w_star):.1f}: the market clears")
 ```
 
-**Check 1: the elasticities.** We raise each parameter by 1 percent and see by what percentage $w^*$ and $L^*$ change.
+**Check 1: the elasticities.** We raise each parameter by $1$ percent and see by what percentage $w^*$ and $L^*$ change.
 The table above predicts $+2\%$ and $+0.8\%$ for $\bar{f}$, $-1\%$ and $+0.2\%$ for $\bar{\ell}$, and $-0.67\%$ and $+0.13\%$ for $\bar{a}$.
 
 ```{python}
@@ -982,7 +984,7 @@ for w_min in (8, 11, 12, 14):
           f"unemployment {direct:4.1f} (direct) and {formula:4.1f} (equation 8)")
 ```
 
-**Check 3: compound growth.** We let GDP per person grow by 1.9 percent a year for 155 years, one year at a time, and compare the result with equation (3).
+**Check 3: compound growth.** We let GDP per person grow by $1.9$ percent a year for $155$ years, one year at a time, and compare the result with equation (3).
 Then equation (4) must recover the growth rate, and the log formula must come close.
 
 ```{python}
@@ -1001,7 +1003,7 @@ print(f"Log formula (ln y_T - ln y_0) / T   = {100 * (np.log(level) - np.log(1.0
 print(f"Tenfold in 100 years needs g        = {100 * average_growth(1, 10, 100):.2f}%")
 ```
 
-**Check 4: the rule of 70.** We compare equation (5) with the exact doubling time, and add the factor after 100 years, as in the table above.
+**Check 4: the rule of 70.** We compare equation (5) with the exact doubling time, and add the factor after $100$ years, as in the table above.
 
 ```{python}
 # for each growth rate: the exact doubling time, the rule of 70 and (1 + g)^100
@@ -1035,7 +1037,7 @@ print(
 print(f"The two parts add up: {part_p + part_u:.4f} = {fall:.4f}")
 ```
 
-**Check 6: compounding prices and the log form of the gap.** A year of 3,080 percent inflation, two years of 10 percent, and equation (2) against its log form for small and large gaps.
+**Check 6: compounding prices and the log form of the gap.** A year of $3{,}080$ percent inflation, two years of $10$ percent, and equation (2) against its log form for small and large gaps.
 
 ```{python}
 # Step 1: inflation compounds: prices are multiplied by (1 + inflation) each year
@@ -1049,9 +1051,21 @@ for ratio_to_potential in (0.953, 0.83, 1.23):
         f"Y / Y_pot = {ratio_to_potential:.3f}: gap {exact:+6.1f}% (equation 2), {approx:+6.1f}% (log form)")
 ```
 
-The log form is within a tenth of a point for a gap like that of 2009.
-It is off by almost 2 points for the 17 percent of the Great Depression.
-For the wartime boom of 1944 it is off by more than 2.
+```{python}
+#| kind: helper
+# @title The three gaps in words
+def log_error(ratio):
+    """How far the log form of the gap is from equation (2), in points."""
+    return abs(100 * np.log(ratio) - 100 * (ratio - 1))
+
+
+Markdown(
+    f"The log form is within {log_error(0.953):.1f} points of the exact gap for a gap like that of 2009.\n"
+    f"It is off by {log_error(0.83):.1f} points for the gap of the Great Depression, "
+    f"{100 * (1 - 0.83):.0f} percent below potential.\n"
+    f"For the wartime boom of 1944 it is off by {log_error(1.23):.1f} points."
+)
+```
 
 <!-- cell -->
 
