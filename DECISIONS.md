@@ -332,3 +332,23 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
   A link to the original book can break if that site moves.
   Nothing in this repository checks outside links, so a reader would be the first to notice.
 - **Trail:** issue #21; commits `590bd8a` (the token) and `f576463` (the rebrand); `code/chapters.py`, `scripts/tests/test_notebook_build.py`, `src/ch01-introduction-to-macroeconomics.qmd`.
+
+## D-0013: A false finding of the secret scanner is fixed at its cause and ignored by its exact fingerprint
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** When gitleaks reports a value that is not a secret, the code that wrote it changes so that no later commit repeats it, and the finding already in history is listed in `.gitleaksignore` by its fingerprint: commit, file, rule and line.
+  The first such finding was the `tokens` key of the freshness record, which is now `values`, with a test that keeps every key of the record clear of the words gitleaks reads as a credential.
+- **Context / question:** The gitleaks job of PR #22 failed on commit `e863fd2`, the first committed notebook.
+  Its generic-api-key rule read the record entry `"tokens": "<64 hex digits>"` as a leaked key, although the hex is a SHA-256 of the public URLs in `book.yml`.
+  The job scans every commit, and history on a pushed branch is never rewritten here, so the finding stays in history whatever the code does next.
+- **Alternatives rejected:**
+  - An allowlist in a `.gitleaks.toml` for a regular expression, or a rule turned off for `notebooks/`: it would keep matching new values forever, and a real key pasted into a notebook output could pass under it.
+  - Only the ignore line, with the key left as it was: every executed notebook would add a new finding, and the file would grow with each commit.
+  - Moving the commits to a new branch without `e863fd2`: it rewrites what was pushed in all but name, which this repository refuses.
+- **Rationale:** A fingerprint silences one finding in one commit and nothing else, so the scanner keeps its full reach over every other value.
+  The renamed key removes the cause, and the test stops it from coming back under another name.
+  The comment above each ignore line says what the value is, so a reviewer can check the claim.
+- **Confidence:** High.
+  A later finding in a committed output, such as a hash printed by a chapter, would need the same two steps, and a cause that cannot be changed would need a decision of its own.
+- **Trail:** PR #22; commit `45df481`; `code/freshness.py`, `scripts/tests/test_execute_validate.py`, `.gitleaksignore`, `.github/workflows/secrets.yml`.
