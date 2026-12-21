@@ -2,7 +2,9 @@
 
 The notebooks here are built by stage 02 and given a saved output by hand, so
 no kernel is needed. The render test needs Quarto and skips where it is not
-installed; the build job of CI installs it and runs this file.
+installed. The build job of CI installs it and sets BOOK_REQUIRE_QUARTO=1,
+which makes a missing Quarto a failure, because a skipped test is not a
+passed test.
 """
 from __future__ import annotations
 
@@ -10,6 +12,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -175,8 +178,11 @@ def test_plotly_head_pins_the_plotly_js_of_the_notebook_environment():
     assert base64.b64encode(hashlib.sha384(data).digest()).decode() == integrity
 
 
-@pytest.mark.skipif(shutil.which("quarto") is None, reason="Quarto is not installed here")
 def test_quarto_renders_the_assembled_site_with_its_saved_outputs(book):
+    if shutil.which("quarto") is None:
+        if os.environ.get("BOOK_REQUIRE_QUARTO"):
+            pytest.fail("BOOK_REQUIRE_QUARTO is set and Quarto is not installed")
+        pytest.skip("Quarto is not installed here")
     assert assemble(book).returncode == 0
     r = subprocess.run(["quarto", "render", str(book / "build" / "site")], capture_output=True, text=True,
                        timeout=600)
