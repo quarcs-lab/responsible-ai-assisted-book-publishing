@@ -3537,7 +3537,7 @@ A bigger shock starts the recovery with higher growth rates.
 ## Practice problems
 
 These problems put the Solow model to work in three ways, at three levels (Basic, Intermediate and Challenge): **conceptual problems** apply its equations to real growth stories, **data-based problems** send you back to the Penn World Table files of this chapter, and **modeling problems** answer policy questions with the interactive diagrams of the chapter.
-Try each problem on your own first, and only then open its Hint and its Solution.
+Try each problem on your own first, then open its Hint, and only then its solution in the Solutions box at the end of the chapter.
 The sliders of the modeling problems run in Colab (open the notebook with the badge at the top); on the website, use the website version of the matching figure above.
 
 <!-- cell -->
@@ -3551,7 +3551,7 @@ The sliders of the modeling problems run in Colab (open the notebook with the ba
 [Easterly and Fischer (1995)](https://doi.org/10.1093/wber/9.3.341) found that Soviet growth slowed from 1950 to 1987 because the returns to capital fell, while productivity growth stayed roughly constant.
 Use equation (4), and hold $\bar{A}$ and $\bar{d}$ fixed.
 
-(a) A planner raises the investment rate in steps of 10 points: from 0.2 to 0.3, then to 0.4, then to 0.5.
+(a) A planner raises the investment rate in steps of $0.1$: from $\bar{s} = 0.2$ to $0.3$, then to $0.4$, then to $0.5$.
 By what percentage does steady-state output per person $y^*$ rise at each step?
 
 (b) Start from $\bar{s} = 0.4$.
@@ -3573,37 +3573,21 @@ For (b), ask how large $\bar{s}$ can possibly be.
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-**(a)** Write equation (4) for the old and the new investment rate and divide.
-$\bar{A}$ and $\bar{d}$ cancel:
-
-$$\frac{y^*_{new}}{y^*_{old}} = \left(\frac{\bar{s}_{new}}{\bar{s}_{old}}\right)^{1/2}.$$
-
-- From 0.2 to 0.3: $1.5^{1/2} \approx 1.225$, so $y^*$ rises by 22.5 percent.
-- From 0.3 to 0.4: $(4/3)^{1/2} \approx 1.155$, a rise of 15.5 percent.
-- From 0.4 to 0.5: $1.25^{1/2} \approx 1.118$, a rise of 11.8 percent.
-
-Each step moves another 10 percent of output from consumption to investment, but it buys a smaller and smaller gain.
-
-**(b)** The investment rate cannot be larger than 1.
-At $\bar{s} = 1$, output per person would be $(1/0.4)^{1/2} = 2.5^{1/2} \approx 1.581$ times its level at $\bar{s} = 0.4$: at most 58 percent more.
-But consumption, $c^* = (1-\bar{s})y^*$, would be zero.
-All of output would go into replacing the capital that wears out.
-
-**(c)** Because of diminishing returns, each new machine adds less output than the one before (the exponent $1/3$ on capital), but it adds the same $\bar{d}$ to depreciation.
-So a higher investment rate raises the steady state by less and less, and once the economy reaches its new steady state, growth stops.
-Investment alone gives a burst of growth during the transition, not growth that lasts.
-To keep growing, an economy must keep raising its productivity $\bar{A}$, which is the point of Krugman's argument and of the Soviet record.
-[Chapter 6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) shows where lasting productivity growth comes from.
-
-</details>
-
-<!-- cell -->
-
 **Problem 2 (Intermediate): Ethiopia's investment boom.** The World Bank credits Ethiopia's state-led development model with improving infrastructure and living standards ([World Bank](https://www.worldbank.org/en/country/ethiopia/overview)).
-In our Penn World Table data, Ethiopia's investment rate averaged 4.9 percent of GDP in 1990–1999 and 24.9 percent in 2010–2019.
-GDP per person rose from 666 dollars in 1999 to 2,439 dollars in 2019 (in 2021 dollars).
+The cell below takes from our Penn World Table data the average investment rate of Ethiopia in 1990–1999 and in 2010–2019, in percent of GDP, and its GDP per person in 1999 and in 2019, in 2021 dollars.
+
+```{python}
+# The data of Problem 2: Ethiopia in the Penn World Table, rounded to two decimals
+pwt = pd.read_csv(data("pwt_panel.csv"))
+ethiopia = pwt[pwt.country == "Ethiopia"].set_index("year")
+ethiopia_data = pd.Series({
+    "investment rate, 1990-1999, percent": ethiopia.inv_rate.loc[1990:1999].mean(),
+    "investment rate, 2010-2019, percent": ethiopia.inv_rate.loc[2010:2019].mean(),
+    "GDP per person, 1999": ethiopia.gdp_pc[1999],
+    "GDP per person, 2019": ethiopia.gdp_pc[2019],
+}).round(2)
+ethiopia_data
+```
 
 (a) Hold $\bar{A}$ and $\bar{d}$ fixed.
 By what factor would the rise in the investment rate alone raise Ethiopia's steady-state output per person?
@@ -3636,61 +3620,29 @@ For (c), the log of a product is the sum of the logs.
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-**(a)** With $\bar{A}$ and $\bar{d}$ fixed, $y^*$ changes with the square root of the investment rate: $(24.9/4.9)^{1/2} = 5.08^{1/2} \approx 2.25$.
-A fivefold rise in the investment rate would, on its own, a bit more than double steady-state output per person.
-
-**(b)** The actual rise is $2{,}439/666 \approx 3.66$.
-If both years are steady states, equation (4) gives
-
-$$3.66 = \left(\frac{\bar{A}_{2019}}{\bar{A}_{1999}}\right)^{3/2}\times 2.25
-\quad\Longrightarrow\quad
-\frac{\bar{A}_{2019}}{\bar{A}_{1999}} = \left(\frac{3.66}{2.25}\right)^{2/3} \approx 1.38.$$
-
-Productivity would have risen by about 38 percent in 20 years, or 1.6 percent a year.
-
-**(c)** In logs, equation (4) for the two years gives
-
-$$\ln\frac{y_{2019}}{y_{1999}} = \frac{3}{2}\ln\frac{\bar{A}_{2019}}{\bar{A}_{1999}} + \frac{1}{2}\ln\frac{\bar{s}_{2019}}{\bar{s}_{1999}}.$$
-
-The investment term is $\ln 2.25 \approx 0.81$ and the total is $\ln 3.66 \approx 1.30$, so investment accounts for $\ln 2.25/\ln 3.66 \approx 0.63$ of the rise, and productivity for the remaining 0.37.
-This is unusual.
-Across countries, investment explains only a small part of income gaps (Key numbers under Fig. 3).
-Ethiopia is an exception because its investment rate rose fivefold.
-
-**(d)** Probably not.
-Equation (6) says that capital moves only gradually toward a new steady state, so after only a decade or so of high investment Ethiopia was most likely still catching up in 2019, with $y_{2019}$ below its new steady state.
-The steady-state rise would then be larger than 3.66, and the rise in $\bar{A}$ needed to explain it larger than 38 percent.
-Our 38 percent is a lower bound.
-The same World Bank page adds that the model did not raise productivity enough to transform the economy, and in our data Ethiopia's investment rate fell back to 12.7 percent by 2023.
-
-The numbers, as a check:
-
-```python
-inv_factor = (24.9 / 4.9) ** 0.5                    # (a) equation (4) with A and d fixed
-income_factor = 2439 / 666                           # (b) the actual rise in y
-A_factor = (income_factor / inv_factor) ** (2 / 3)
-print(f"(a) investment factor: {inv_factor:.2f}")
-print(f"(b) income factor: {income_factor:.2f}, implied productivity factor: {A_factor:.2f}")
-print(f"(c) investment share of the rise in ln y: {np.log(inv_factor) / np.log(income_factor):.2f}")
-```
-
-It prints 2.25, then 3.66 and 1.38, then 0.63.
-
-</details>
-
-<!-- cell -->
-
 **Problem 3 (Challenge): Why does capital not flow to poor countries?** With diminishing returns, capital should earn much more where it is scarce, so savers in rich countries should be eager to invest in poor ones.
 [Lucas (1990)](https://ideas.repec.org/a/aea/aecrev/v80y1990i2p92-96.html) pointed out that a simple production model predicts a return to capital in India many times the return in the United States, and yet capital does not flow that way.
-In our data, GDP per person in the United States was 8.1 times that of India in 2023, and the average investment rates since 1990 were 23.8 percent (United States) and 25.0 percent (India).
+The cell below takes from the same data the ratio of GDP per person in the United States to that in India in 2023, and the average investment rate of each country since 1990, in percent.
+
+```{python}
+# The data of Problem 3: the United States and India in the Penn World Table,
+# rounded to two decimals
+pwt = pd.read_csv(data("pwt_panel.csv"))
+gdp_2023 = pwt[pwt.year == 2023].set_index("country").gdp_pc
+rates_since_1990 = pwt[pwt.year >= 1990].groupby("country").inv_rate.mean()
+us_india = pd.Series({
+    "GDP per person, United States / India, 2023": gdp_2023["United States"] / gdp_2023["India"],
+    "investment rate since 1990, United States, percent": rates_since_1990["United States"],
+    "investment rate since 1990, India, percent": rates_since_1990["India"],
+}).round(2)
+us_india
+```
 
 (a) With $y = \bar{A}k^{1/3}$, the marginal product of capital is $MPK = \frac{1}{3}\bar{A}k^{-2/3}$.
 Show that $MPK = \frac{1}{3}\bar{A}^{3}y^{-2}$.
 If India and the United States had the same $\bar{A}$, how many times larger would India's MPK be in 2023?
 
-(b) Lucas used a capital exponent of 0.4 and a U.S.–India income ratio of 15.
+(b) [Lucas (1990)](https://ideas.repec.org/a/aea/aecrev/v80y1990i2p92-96.html) used a capital exponent of $\alpha = 0.4$ and a U.S.–India income ratio of $15$.
 Redo (a) for $y = \bar{A}k^{\alpha}$, and find his answer.
 
 (c) Now let each country have its own $\bar{A}$, and suppose that both are in their steady states, with the same $\bar{d}$.
@@ -3710,48 +3662,13 @@ For (c), equation (5) gives $y^*/k^*$, and $MPK = \frac{1}{3}\,y/k$ (step 7 of t
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-**(a)** From $y = \bar{A}k^{1/3}$ we get $k^{1/3} = y/\bar{A}$, so $k = (y/\bar{A})^3$ and
-
-$$k^{-2/3} = \left(\frac{y}{\bar{A}}\right)^{-2} = \bar{A}^{2}y^{-2}
-\quad\Longrightarrow\quad
-MPK = \frac{1}{3}\bar{A}\cdot\bar{A}^{2}y^{-2} = \frac{1}{3}\bar{A}^{3}y^{-2}.$$
-
-With the same $\bar{A}$, only $y$ differs, so $MPK_{India}/MPK_{US} = (y_{US}/y_{India})^{2} = 8.1^2 \approx 66$.
-A machine in India would earn about 66 times as much as the same machine in the United States.
-
-**(b)** Now $MPK = \alpha\bar{A}k^{\alpha-1}$ and $k = (y/\bar{A})^{1/\alpha}$, so $k^{\alpha-1} = (y/\bar{A})^{(\alpha-1)/\alpha}$ and
-
-$$MPK = \alpha\bar{A}^{1/\alpha}y^{(\alpha-1)/\alpha}
-\quad\Longrightarrow\quad
-\frac{MPK_{India}}{MPK_{US}} = \left(\frac{y_{US}}{y_{India}}\right)^{(1-\alpha)/\alpha}.$$
-
-With $\alpha = 0.4$ the exponent is $0.6/0.4 = 1.5$, and $15^{1.5} \approx 58.1$: Lucas's famous factor of 58.
-
-**(c)** In the steady state $k^*/y^* = \bar{s}/\bar{d}$ (equation 5), so
-
-$$MPK^* = \frac{1}{3}\,\frac{y^*}{k^*} = \frac{1}{3}\,\frac{\bar{d}}{\bar{s}}.$$
-
-Productivity has dropped out.
-With the same $\bar{d}$, $MPK_{India}/MPK_{US} = \bar{s}_{US}/\bar{s}_{India} = 23.8/25.0 \approx 0.95$: India's return would be about 5 percent *lower*, not 66 times higher.
-The puzzle came from assuming the same $\bar{A}$.
-India is poorer mainly because its productivity is lower (equation 7), and lower productivity also lowers what each machine earns.
-By the formula of (a), the two MPKs are equal when $\bar{A}_{India}/\bar{A}_{US} = (1/8.1)^{2/3} \approx 0.25$.
-When [Caselli and Feyrer (2007)](https://ideas.repec.org/a/oup/qjecon/v122y2007i2p535-568..html) measured MPKs across countries, they found them "remarkably similar".
-The policy lesson: more capital alone does not earn high returns in a poor country unless its productivity rises too.
-
-</details>
-
-<!-- cell -->
-
 ### Data-based problems
 
 <!-- cell -->
 
 **Problem 4 (Basic): Do rich countries invest more?** Equation (4) says that countries that invest more should be richer.
 Check this with the [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/) (`pwt_panel.csv`) and the [World Bank income groups](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups) in `regions.csv`.
-Compute the average investment rate of each country since 1990, after dropping the implausible rows above 100 percent (see the warning under Fig. 3), and then the median of these averages in each income group.
+Compute the average investment rate of each country since 1990, after dropping the implausible rows above a hundred percent (see the warning under Fig. 3), and then the median of these averages in each income group.
 Do the medians rise with income?
 
 <details><summary>Hint</summary>
@@ -3771,39 +3688,6 @@ Then use `groupby("income_group")` and `.median()`.
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-We average the investment rate of each country, attach it to the income groups, and take the median in each group.
-The last three lines compare the result with the income gap.
-
-```python
-pwt = pd.read_csv(data("pwt_panel.csv"))
-groups = pd.read_csv(data("regions.csv"))
-rows = pwt[(pwt.year >= 1990) & (pwt.inv_rate <= 100)]        # drop implausible rates (Fig. 3)
-groups["s"] = groups.iso3.map(rows.groupby("iso3").inv_rate.mean())
-by_group = groups.groupby("income_group").s.median().sort_values()
-print(by_group.round(1))
-
-groups["y"] = groups.iso3.map(pwt[pwt.year == 2023].set_index("iso3").gdp_pc)
-y_by_group = groups.groupby("income_group").y.median()
-print(f"Ratio of median GDP per person, high / low income, 2023: {y_by_group['High income'] / y_by_group['Low income']:.0f}")
-print(f"Ratio that investment alone explains (equation 7): {(by_group['High income'] / by_group['Low income']) ** 0.5:.2f}")
-```
-
-The medians are 14.0 percent for low-income countries, 20.1 percent for upper-middle-income, 21.0 percent for lower-middle-income and 26.3 percent for high-income countries.
-So broadly yes: high-income countries invest almost twice as large a share of output as low-income ones.
-But the two middle groups are out of order, so investment is not the only thing that differs between them.
-
-The gap is also far too small to explain incomes.
-By equation (7), investment alone would make the high-income group $(26.3/14.0)^{1/2} \approx 1.37$ times richer, but its median GDP per person in 2023 is 22 times that of the low-income group.
-That is the lesson of the Key numbers under Fig. 3 again: productivity explains most of the gap.
-Keep in mind, too, that the link can run both ways: richer countries also find it easier to save.
-We use medians because a few tiny economies, such as Bermuda, have extreme investment rates that would pull a mean.
-
-</details>
-
-<!-- cell -->
-
 **Problem 5 (Intermediate): What depreciation rate do the capital data imply?** Equation (5) says that in the steady state $K/Y = \bar{s}/\bar{d}$.
 Turned around, the investment rate of a country and its capital-output ratio imply a depreciation rate, $\bar{d} = \bar{s}/(K/Y)$.
 Use the data of Fig. 3 (`fig5-3.csv`, from the [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/)).
@@ -3812,7 +3696,7 @@ Use the data of Fig. 3 (`fig5-3.csv`, from the [Penn World Table 11.0](https://w
 What is the median?
 Which five countries have the lowest values, and which five the highest?
 
-(b) The capital stocks in this file were built with a depreciation rate of 5 percent (see the Sources note under Fig. 3), yet most implied rates are higher.
+(b) The capital stocks in this file were built with a depreciation rate of $0.05$ (see the Sources note under Fig. 3), yet most implied rates are higher.
 Add the average annual growth of GDP per person of each country from 1990 to 2023, computed from `pwt_panel.csv`, and find the correlation between this growth rate and the implied rate.
 
 (c) Explain (b).
@@ -3821,7 +3705,7 @@ What is $\bar{s}/(K/Y)$ then?
 
 <details><summary>Hint</summary>
 
-(a) The investment rate in the file is in percent, so divide it by 100 before you divide by `ky_2023`.
+(a) The investment rate in the file is in percent, so turn it into a decimal before you divide by `ky_2023`.
 (b) Build the growth rates as in Fig. 8, and join the two tables with `merge` on `iso3`.
 If `a` and `b` are two columns, `a.corr(b)` is their correlation.
 (c) Divide the accumulation equation by $K_t$.
@@ -3839,49 +3723,6 @@ When $K/Y$ is constant, $K$ grows at the same rate as $Y$.
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-**(a) and (b)** The code computes the implied rate, sorts the countries by it, and then adds the growth rate of each country.
-
-```python
-ky = pd.read_csv(data("fig5-3.csv"))
-ky["d_implied"] = (ky.inv_rate_avg_1990_2023 / 100) / ky.ky_2023       # equation (5) solved for d
-pwt = pd.read_csv(data("pwt_panel.csv"))
-rows_1990 = pwt[pwt.year == 1990][["iso3", "gdp_pc"]]
-rows_2023 = pwt[pwt.year == 2023][["iso3", "gdp_pc"]]
-both = rows_1990.merge(rows_2023, on="iso3", suffixes=("_1990", "_2023"))
-both["growth"] = 100 * ((both.gdp_pc_2023 / both.gdp_pc_1990) ** (1 / 33) - 1)
-ky = ky.merge(both[["iso3", "growth"]], on="iso3").sort_values("d_implied")
-print(f"Median implied depreciation rate: {ky.d_implied.median():.3f}")
-print(ky.head(5)[["country", "d_implied", "growth"]].round(3).to_string(index=False))
-print(ky.tail(5)[["country", "d_implied", "growth"]].round(3).to_string(index=False))
-print(f"Correlation of growth and the implied rate: {ky.growth.corr(ky.d_implied):.2f}")
-```
-
-The median implied rate is 0.081, well above 0.05.
-The lowest values belong to Barbados, Lesotho, Zimbabwe, the Central African Republic and South Africa, and the highest to Ghana, Ethiopia, Tanzania, Egypt and Syria.
-The correlation with growth is 0.57: the faster a country grew, the higher its implied rate.
-Four of the five at the bottom, all but South Africa, even saw GDP per person fall.
-
-**(c)** Divide the accumulation equation by $K_t$:
-
-$$\frac{\Delta K_{t+1}}{K_t} = \bar{s}\,\frac{Y_t}{K_t} - \bar{d}.$$
-
-If $K/Y$ stays constant, capital grows at the same rate $g$ as output, so $g = \bar{s}/(K/Y) - \bar{d}$, or
-
-$$\frac{\bar{s}}{K/Y} = \bar{d} + g.$$
-
-Equation (9) is the special case in which output grows at the rate of population growth, $g = \bar{n}$.
-So the "implied depreciation rate" is really depreciation plus the growth rate of total GDP.
-In a growing economy, investment must also equip the new workers and keep up with rising output, just as population growth acted like extra depreciation in Fig. 11.
-With $\bar{d} = 0.05$, a median of 0.081 would mean that total GDP grows by about $0.081 - 0.05 = 0.031$, or 3 percent a year.
-Fast-growing countries need more investment just to keep $K/Y$ constant, so their implied rates are higher.
-The correlation is not perfect, because many countries are not at a steady state and because our growth rate leaves out population growth.
-
-</details>
-
-<!-- cell -->
-
 **Problem 6 (Challenge): Catch-up among countries that invest alike.** Fig. 9 showed that, across the whole world, poor countries did not grow much faster than rich ones.
 The Solow model predicts catch-up only among countries that share a steady state, which economists call **conditional convergence**.
 Test it with `pwt_panel.csv` for 1990–2023, dropping Venezuela as in the Key numbers under Fig. 3.
@@ -3889,7 +3730,7 @@ Test it with `pwt_panel.csv` for 1990–2023, dropping Venezuela as in the Key n
 (a) For all countries with data, fit a straight line of the average annual growth of GDP per person from 1990 to 2023 on the natural log of GDP per person in 1990.
 What is the slope?
 
-(b) Split the countries in two halves at the median of their average investment rate since 1990 (computed after dropping the rows above 100 percent).
+(b) Split the countries in two halves at the median of their average investment rate since 1990 (computed after dropping the rows above a hundred percent).
 Fit the same line within each half.
 In which half is catch-up stronger?
 
@@ -3914,48 +3755,6 @@ For (c), list the parameters that determine $y^*$ in equation (4), and ask which
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-**(a) and (b)** The code builds one row per country with its growth rate, its log GDP per person in 1990 and its investment rate, then fits the three lines.
-
-```python
-pwt = pd.read_csv(data("pwt_panel.csv"))
-pwt = pwt[pwt.country != "Venezuela (Bolivarian Republic of)"]       # implausible 2023 value (Fig. 3)
-rates = pwt[(pwt.year >= 1990) & (pwt.inv_rate <= 100)].groupby("iso3").inv_rate.mean()
-rows_1990 = pwt[pwt.year == 1990][["iso3", "gdp_pc"]]
-rows_2023 = pwt[pwt.year == 2023][["iso3", "gdp_pc"]]
-cc = rows_1990.merge(rows_2023, on="iso3", suffixes=("_1990", "_2023")).dropna()
-cc["growth"] = 100 * ((cc.gdp_pc_2023 / cc.gdp_pc_1990) ** (1 / 33) - 1)
-cc["log_y1990"] = np.log(cc.gdp_pc_1990)
-cc["s"] = cc.iso3.map(rates)
-cc = cc.dropna()
-high = cc[cc.s >= cc.s.median()]
-low = cc[cc.s < cc.s.median()]
-print(f"All countries ({len(cc)}):     slope {np.polyfit(cc.log_y1990, cc.growth, 1)[0]:.2f}")
-print(f"High investment ({len(high)}): slope {np.polyfit(high.log_y1990, high.growth, 1)[0]:.2f}")
-print(f"Low investment ({len(low)}):  slope {np.polyfit(low.log_y1990, low.growth, 1)[0]:.2f}")
-```
-
-For all 181 countries the slope is −0.58.
-A country half as rich as another in 1990 (a log difference of $\ln 2 \approx 0.69$) grew on average only $0.69 \times 0.58 \approx 0.40$ points a year faster.
-Among the 91 countries that invest at least the median rate, the slope is −1.11: half as rich meant about 0.77 points faster growth.
-Among the 90 that invest less, it is only −0.33, or about 0.23 points.
-Catch-up is much stronger among the high investors.
-
-**(c)** By the principle of transition dynamics (equation 6), a country grows fast when it is far below *its own* steady state.
-Equation (4) says that the steady state depends on $\bar{s}$, $\bar{A}$ and $\bar{d}$ (and on $\bar{n}$, equation 9).
-Across the whole world, many poor countries are poor because their steady state is low, so being poor does not mean being far below their own steady state, and they do not grow faster (Fig. 9).
-Within a group of countries with similar investment rates, steady states are more alike, so a poor country is more often a country that is far below its steady state, and it grows faster.
-
-The split is only rough.
-It makes $\bar{s}$ similar, but productivity $\bar{A}$, which enters $y^*$ with the larger exponent $3/2$, still differs a lot within each half, and so do $\bar{n}$ and $\bar{d}$.
-The low-investment half shows little catch-up, as we would expect if its members are poor mainly because their own steady states are low.
-The result does not hinge on one country: Bosnia and Herzegovina's 1990 value (1,263 dollars, next to 15,127 for Croatia) looks implausibly low, but without it the slope of the high-investment half is still −1.04.
-
-</details>
-
-<!-- cell -->
-
 ### Modeling problems
 
 <!-- cell -->
@@ -3968,7 +3767,7 @@ The sliders below redraw the Solow diagram of Fig. 1 with the economy starting a
 (a) Set $\bar{d} = 0.12$.
 What is the new steady state $k^*$, and does capital start to rise or to fall?
 
-(b) The government considers a subsidy that raises the investment rate to $\bar{s} = 0.48$, which keeps $k^*$ at 8.
+(b) The government considers a subsidy that raises the investment rate to $\bar{s} = 0.48$, which keeps $k^* = (0.48/0.12)^{3/2} = 8$.
 Compare steady-state consumption per person, $c^* = (1-\bar{s})y^*$, with the subsidy and without it.
 Which option leaves people more to consume?
 
@@ -3999,35 +3798,9 @@ interact(solow_diagram,
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-**(a)** With $\bar{d} = 0.12$ the title reads $k^* = 6.09$ and a net investment of −0.160 at $k_0 = 8$.
-Depreciation, $0.12 \times 8 = 0.96$, is now larger than investment, $0.4 \times 2 = 0.8$, so capital starts to fall.
-It falls toward $k^* = (0.4/0.12)^{3/2} \approx 6.09$, about 24 percent less capital, and output per person falls toward $y^* = (0.4/0.12)^{1/2} \approx 1.83$, 8.7 percent below 2.
-
-**(b)** Without the subsidy, $c^* = 0.6 \times 1.826 \approx 1.095$.
-With it, $y^* = (0.48/0.12)^{1/2} = 2$ as before, but $c^* = 0.52 \times 2 = 1.04$.
-
-```python
-c_without = (1 - 0.4) * steady_state_y(s=0.4, d=0.12)
-c_with = (1 - 0.48) * steady_state_y(s=0.48, d=0.12)
-print(f"k* without the subsidy: {steady_state_k(s=0.4, d=0.12):.2f}")
-print(f"c* without the subsidy: {c_without:.3f}   with the subsidy: {c_with:.3f}")
-```
-
-It prints 6.09, then 1.095 and 1.040.
-Doing nothing leaves people *more* to consume in the long run, even though output per person is lower.
-The subsidy keeps output at 2, but people must hand 48 instead of 40 percent of it to investment, and all the extra investment does is replace the capital that the storms destroy.
-This economy already invests more than the rate that maximizes consumption (see Problem 10), so investing even more makes things worse.
-Both options leave consumption below its old level of 1.2: the storms make people poorer either way.
-
-</details>
-
-<!-- cell -->
-
-**Problem 8 (Intermediate): A tax break for investment.** In 2017 the U.S. Tax Cuts and Jobs Act raised "bonus depreciation" from 50 to 100 percent, so that firms could deduct the full cost of qualifying equipment from their taxable income in the year they put it to use ([IRS](https://www.irs.gov/newsroom/new-rules-and-limitations-for-depreciation-and-expensing-under-the-tax-cuts-and-jobs-act)).
+**Problem 8 (Intermediate): A tax break for investment.** In 2017 the U.S. Tax Cuts and Jobs Act raised "bonus depreciation" from $50$ to $100$ percent, so that firms could deduct the full cost of qualifying equipment from their taxable income in the year they put it to use ([IRS](https://www.irs.gov/newsroom/new-rules-and-limitations-for-depreciation-and-expensing-under-the-tax-cuts-and-jobs-act)).
 Tax breaks like this aim to raise the investment rate.
-A hypothetical economy sits in the baseline steady state of the chapter ($\bar{s} = 0.4$, $\bar{d} = 0.1$, $\bar{A} = 1$, $y^* = 2$), and its government wants a tax break that raises long-run output per person by 10 percent, to 2.2.
+A hypothetical economy sits in the baseline steady state of the chapter ($\bar{s} = 0.4$, $\bar{d} = 0.1$, $\bar{A} = 1$, $y^* = 2$), and its government wants a tax break that raises long-run output per person by $10$ percent, to $y^{**} = 2.2$.
 The sliders below re-run Fig. 5, where the investment rate changes in 2030.
 
 (a) Between which two slider values of $\bar{s}'$ does the target lie?
@@ -4038,14 +3811,14 @@ How fast does output per person grow in 2031?
 
 (c) With `simulate`, find the first year in which output per person, after the exact change of (a), has covered at least half of the distance from $y^* = 2$ to $y^{**} = 2.2$.
 
-(d) What investment rate would a 20 percent target need?
+(d) What investment rate would a $20$ percent target need?
 Compare the two rises in the investment rate.
 
 <details><summary>Hint</summary>
 
-In equation (4), $y^*$ is proportional to $\bar{s}^{1/2}$, so raising $y^*$ by the factor 1.1 needs $\bar{s}$ to rise by the factor $1.1^2$.
+In equation (4), $y^*$ is proportional to $\bar{s}^{1/2}$, so raising $y^*$ by the factor $1.1$ needs $\bar{s}$ to rise by the factor $1.1^2$.
 For (c), `simulate(s_old=0.4, s_new=...)` returns the years and the path of $y$.
-Keep the years in which $y$ is at least 2.1, and take the first one.
+Keep the years in which $y \geq 2.1$, and take the first one.
 
 </details>
 
@@ -4068,38 +3841,7 @@ interact(output_after_s,
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-**(a)** The title shows $y^{**} = 2.19$ at $\bar{s}' = 0.48$ and $2.21$ at $0.49$, so the target lies between the two.
-Exactly, equation (4) gives $y^{**}/y^* = (\bar{s}'/0.4)^{1/2} = 1.1$, so $\bar{s}' = 0.4 \times 1.1^2 = 0.484$.
-The tax break must raise investment by 8.4 points of GDP.
-
-**(b)** The title reads "growth in 2031: +0.7%".
-In 2030 capital rises from 8 to $8 + 0.48 \times 2 - 0.1 \times 8 = 8.16$, so output in 2031 is $8.16^{1/3} \approx 2.013$, a rise of 0.66 percent.
-After that, growth slows down year by year as the economy approaches $y^{**}$.
-
-**(c) and (d)**
-
-```python
-s_target = 0.4 * 1.1 ** 2                              # (a) from equation (4)
-years, y_path = simulate(s_old=0.4, s_new=s_target)
-halfway = years[y_path >= 2.1][0]                      # (c) the first year with half of the gain
-print(f"(a) s' = {s_target:.3f} gives y** = {steady_state_y(s=s_target, d=0.1):.3f}")
-print(f"(c) half of the gain is reached in {halfway}, {halfway - 2030} years after the change")
-print(f"(d) s' for a 20% gain: {0.4 * 1.2 ** 2:.3f}")
-```
-
-Half of the gain arrives only in 2040, ten years after the change: the transition is slow.
-A 20 percent target needs $\bar{s}' = 0.4 \times 1.2^2 = 0.576$, a rise of 17.6 points, more than twice the 8.4 points of the 10 percent target.
-Because $y^*$ rises only with the square root of $\bar{s}$, each extra percent of income costs more investment than the one before.
-Note also what the policy does to consumption: at $\bar{s}' = 0.484$, $c^{**} = 0.516 \times 2.2 \approx 1.135$, below the current 1.2 (see Problems 7 and 10).
-Higher output is not the same as higher living standards.
-
-</details>
-
-<!-- cell -->
-
-**Problem 9 (Intermediate): A demographic dividend for sub-Saharan Africa?** In 2024 the population of sub-Saharan Africa grew by 2.4 percent, against 1.0 percent for the world as a whole ([World Bank](https://data.worldbank.org/indicator/SP.POP.GROW?locations=ZG-1W)).
+**Problem 9 (Intermediate): A demographic dividend for sub-Saharan Africa?** In 2024 the population of sub-Saharan Africa grew by $2.4$ percent, against $1.0$ percent for the world as a whole ([World Bank](https://data.worldbank.org/indicator/SP.POP.GROW?locations=ZG-1W)).
 The sliders below re-run the model of Fig. 11 for a hypothetical economy with $\bar{d} = 0.05$ and $\bar{A} = 1$ (illustrative values, not estimates for any real country), starting from $\bar{s} = 0.3$ and $\bar{n} = 0.024$.
 
 (a) In a steady state, investment per person, $\bar{s}y^*$, only keeps capital per person constant: part of it equips the newcomers, $\bar{n}k^*$, and the rest replaces worn-out capital, $\bar{d}k^*$.
@@ -4108,7 +3850,7 @@ What share of investment goes to the newcomers at $\bar{n} = 0.024$?
 Read $k^*$ and $y^*$ in the title, then show that the share equals $\bar{n}/(\bar{n}+\bar{d})$.
 What is the share in the steady state with $\bar{n} = 0.010$, the population growth of the world?
 
-(b) Put $\bar{n}$ back at 0.024.
+(b) Put $\bar{n}$ back at $0.024$.
 Which investment rate gives the same $y^*$ as the steady state with $\bar{n} = 0.010$?
 
 (c) In the steady state with $\bar{n} = 0.010$, how fast does total GDP grow?
@@ -4146,50 +3888,8 @@ interact(solow_with_population,
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
-
-**(a)** At $\bar{n} = 0.024$ the title shows $k^* = 8.16$ and $y^* = 2.01$.
-Investment per person is $0.3 \times 2.013 \approx 0.604$, and equipping the newcomers takes $0.024 \times 8.163 \approx 0.196$ of it, a share of 32.4 percent.
-The other $0.05 \times 8.163 \approx 0.408$ replaces worn-out capital.
-In general, the steady state is where the investment curve meets the line, $\bar{s}y^* = (\bar{n}+\bar{d})k^*$, so
-
-$$\frac{\bar{n}k^*}{\bar{s}y^*} = \frac{\bar{n}k^*}{(\bar{n}+\bar{d})k^*} = \frac{\bar{n}}{\bar{n}+\bar{d}} = \frac{0.024}{0.074} \approx 0.324.$$
-
-The share depends neither on $\bar{s}$ nor on $\bar{A}$.
-With $\bar{n} = 0.010$ it falls to $0.010/0.060 \approx 0.167$: about a sixth of investment instead of a third.
-With fewer newcomers to equip, more of the investment of each year raises capital per person, and the title shows $k^*$ rising from 8.16 to 11.18.
-
-**(b)** Equation (9) depends only on $\bar{s}/(\bar{n}+\bar{d})$.
-With $\bar{n} = 0.010$ the title shows $y^* = 2.24$, against 2.01 at $\bar{n} = 0.024$.
-At $\bar{n} = 0.024$, the same $y^*$ needs $\bar{s} = 0.3 \times 0.074/0.060 = 0.37$.
-Slower population growth is worth as much as 7 more points of investment.
-Unlike more investment, it does not take anything away from consumption: $c^* = 0.7 \times 2.236 \approx 1.565$ with slower population growth, against $0.63 \times 2.236 \approx 1.409$ with $\bar{s} = 0.37$, about the same as the 1.409 we started from.
-
-```python
-for n_growth in (0.024, 0.010):
-    k_ss = steady_state_k(s=0.3, d=0.05, n=n_growth)
-    y_ss = steady_state_y(s=0.3, d=0.05, n=n_growth)
-    newcomers = n_growth * k_ss / (0.3 * y_ss)           # (a) the share of investment that equips newcomers
-    print(f"(a) n = {n_growth:.3f}: k* = {k_ss:.2f}, y* = {y_ss:.3f}, newcomers' share {100 * newcomers:.1f}%")
-s_same = 0.3 * (0.024 + 0.05) / (0.010 + 0.05)
-print(f"(b) s = {s_same:.2f} with n = 0.024 gives y* = {steady_state_y(s=s_same, d=0.05, n=0.024):.3f}")
-```
-
-**(c)** In the steady state, total GDP grows at the rate $\bar{n}$: 1.0 percent a year instead of 2.4 percent.
-The economy adds fewer people each year, so its total output grows more slowly.
-But living standards depend on output *per person*, and that is higher: $y^* = 2.24$ instead of 2.01, or $(0.074/0.060)^{1/2} \approx 1.111$ times as much, 11.1 percent more.
-
-**(d)** No. In the model the number of workers is the population: $L_t$ grows at $\bar{n}$, and age plays no role.
-The model captures only the capital channel, fewer newcomers to equip with machines.
-A falling birth rate also raises, for a while, the share of people of working age, and with more workers per person, output per person rises further.
-That is the dividend the UNFPA describes, so our 11.1 percent understates the possible gain.
-
-</details>
-
-<!-- cell -->
-
 **Problem 10 (Challenge): Should China invest less?** China invests an unusually large share of its output.
-Its total capital formation was 41.6 percent of GDP in 2023, and the IMF has urged the government to "rebalance demand toward consumption" ([IMF](https://www.imf.org/en/News/Articles/2024/07/31/pr24295-china-imf-exec-board-concludes-2024-art-iv-consult)).
+Its total capital formation was $41.6$ percent of GDP in 2023, and the IMF has urged the government to "rebalance demand toward consumption" ([IMF](https://www.imf.org/en/News/Articles/2024/07/31/pr24295-china-imf-exec-board-concludes-2024-art-iv-consult)).
 Would a lower investment rate be good for China's consumers?
 Use the Solow diagram with output (Fig. 2), with the values of the chapter, $\bar{d} = 0.1$ and $\bar{A} = 1$.
 
@@ -4198,9 +3898,9 @@ Now derive it with equation (4).
 Then show that, for $y = \bar{A}k^{\alpha}$, it equals the capital exponent $\alpha$.
 
 (b) Set $\bar{s} = 0.42$ on the slider, then $\bar{s} = 0.33$, and compare $c^*$ in the title.
-By how much would a cut from 0.42 to the golden-rule rate raise $c^*$?
+By how much would a cut from $0.42$ to the golden-rule rate raise $c^*$?
 
-(c) Use `simulate` to follow consumption per person year by year when the investment rate falls from 0.42 to $1/3$ in 2030.
+(c) Use `simulate` to follow consumption per person year by year when the investment rate falls from $0.42$ to $1/3$ in 2030.
 Is there any year in which people consume less than before the cut?
 
 (d) What does the model say about the IMF's advice?
@@ -4210,7 +3910,7 @@ Name one reason why the answer of the model may not carry over to China.
 
 Maximize $\ln c^* = \ln(1-\bar{s}) + \frac{1}{2}\ln\bar{s}$ plus terms without $\bar{s}$: set its derivative with respect to $\bar{s}$ to zero.
 For a general $\alpha$, the steady state is $y^* = \bar{A}^{1/(1-\alpha)}(\bar{s}/\bar{d})^{\alpha/(1-\alpha)}$.
-For (c), consumption in year $t$ is $(1-\bar{s}_t)\,y_t$, where $\bar{s}_t$ is 0.42 before 2030 and $1/3$ from 2030 on.
+For (c), consumption in year $t$ is $(1-\bar{s}_t)\,y_t$, where $\bar{s}_t$ is $0.42$ before 2030 and $1/3$ from 2030 on.
 
 </details>
 
@@ -4233,9 +3933,480 @@ interact(solow_with_output,
 
 <!-- cell -->
 
-<details><summary>Solution</summary>
+### Solutions
 
-**(a)** By equation (4), $c^* = (1-\bar{s})(\bar{s}/\bar{d})^{1/2}\bar{A}^{3/2}$.
+<!-- cell -->
+
+::: {.callout-note .book-fold collapse="true" title="Show the solutions"}
+
+Each solution follows the parts of its problem.
+Where a problem uses data, the solution is code: it runs on the files of this chapter, and the sentences after it print their numbers from its results.
+Where a problem uses the model, the arithmetic sits in the equations, next to the values the problem assumes.
+
+<!-- cell -->
+
+**Solution to Problem 1.**
+
+(a) Write equation (4) for the old and the new investment rate and divide.
+$\bar{A}$ and $\bar{d}$ cancel:
+
+$$\frac{y^*_{new}}{y^*_{old}} = \left(\frac{\bar{s}_{new}}{\bar{s}_{old}}\right)^{1/2}.$$
+
+- From $0.2$ to $0.3$: $1.5^{1/2} \approx 1.225$, so $y^*$ rises by $22.5$ percent.
+- From $0.3$ to $0.4$: $(4/3)^{1/2} \approx 1.155$, a rise of $15.5$ percent.
+- From $0.4$ to $0.5$: $1.25^{1/2} \approx 1.118$, a rise of $11.8$ percent.
+
+Each step moves another tenth of output from consumption to investment, but it buys a smaller and smaller gain.
+
+(b) The investment rate cannot be larger than one.
+At $\bar{s} = 1$, output per person would be $(1/0.4)^{1/2} = 2.5^{1/2} \approx 1.581$ times its level at $\bar{s} = 0.4$: at most $58$ percent more.
+But consumption, $c^* = (1-\bar{s})y^*$, would be zero.
+All of output would go into replacing the capital that wears out.
+
+(c) Because of diminishing returns, each new machine adds less output than the one before (the exponent $1/3$ on capital), but it adds the same $\bar{d}$ to depreciation.
+So a higher investment rate raises the steady state by less and less, and once the economy reaches its new steady state, growth stops.
+Investment alone gives a burst of growth during the transition, not growth that lasts.
+To keep growing, an economy must keep raising its productivity $\bar{A}$, which is the point of Krugman's argument and of the Soviet record.
+[Chapter 6 of the original book](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) shows where lasting productivity growth comes from.
+
+<!-- cell -->
+
+**Solution to Problem 2.**
+
+(a) With $\bar{A}$ and $\bar{d}$ fixed, $y^*$ changes with the square root of the investment rate.
+(b) If both years are steady states, equation (4) for the two years gives
+
+$$\frac{y_{2019}}{y_{1999}} = \left(\frac{\bar{A}_{2019}}{\bar{A}_{1999}}\right)^{3/2}\left(\frac{\bar{s}_{2019}}{\bar{s}_{1999}}\right)^{1/2},$$
+
+which we solve for the productivity ratio.
+(c) In logs, the same equation reads
+
+$$\ln\frac{y_{2019}}{y_{1999}} = \frac{3}{2}\ln\frac{\bar{A}_{2019}}{\bar{A}_{1999}} + \frac{1}{2}\ln\frac{\bar{s}_{2019}}{\bar{s}_{1999}},$$
+
+so the investment term divided by the total is the share of the rise that investment accounts for.
+The first cell below computes the three answers, and the second puts them into words, together with (d).
+
+```{python}
+# Problem 2: the investment factor of (a), the productivity factor of (b) and the
+# investment share of (c), from the data of the problem
+s_1999 = ethiopia_data["investment rate, 1990-1999, percent"]
+s_2019 = ethiopia_data["investment rate, 2010-2019, percent"]
+inv_factor = (s_2019 / s_1999) ** 0.5                       # (a) equation (4) with A and d fixed
+income_factor = ethiopia_data["GDP per person, 2019"] / ethiopia_data["GDP per person, 1999"]
+A_factor = (income_factor / inv_factor) ** (2 / 3)          # (b) solved for A_2019 / A_1999
+inv_share = np.log(inv_factor) / np.log(income_factor)      # (c) the investment share of the rise in ln y
+print(f"(a) investment factor: {inv_factor:.2f}")
+print(f"(b) income factor: {income_factor:.2f}, implied productivity factor: {A_factor:.2f}")
+print(f"(c) investment share of the rise in ln y: {inv_share:.2f}")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 2 in words
+s_2023 = ethiopia.inv_rate[2023]
+assert 4.5 < s_2019 / s_1999 < 5.5 and 2 < inv_factor < 2.5 and inv_share > 0.5 and s_2023 < s_2019
+Markdown("\n".join([
+    rf"(a) $({s_2019:.2f}/{s_1999:.2f})^{{1/2}} \approx {inv_factor:.2f}$.",
+    "A fivefold rise in the investment rate would, on its own, a bit more than double steady-state "
+    "output per person.",
+    "",
+    rf"(b) The actual rise is ${income_factor:.2f}$, so $\bar{{A}}_{{2019}}/\bar{{A}}_{{1999}} = "
+    rf"({income_factor:.2f}/{inv_factor:.2f})^{{2/3}} \approx {A_factor:.2f}$.",
+    f"Productivity would have risen by about {100 * (A_factor - 1):.0f} percent in the two decades from "
+    f"1999 to 2019, or {100 * (A_factor ** (1 / 20) - 1):.1f} percent a year.",
+    "",
+    rf"(c) The investment term is $\ln {inv_factor:.2f} \approx {np.log(inv_factor):.2f}$ and the total is "
+    rf"$\ln {income_factor:.2f} \approx {np.log(income_factor):.2f}$.",
+    f"So investment accounts for {inv_share:.2f} of the rise, and productivity for the remaining "
+    f"{1 - inv_share:.2f}.",
+    "This is unusual: across countries, investment explains only a small part of income gaps "
+    "(Key numbers under Fig. 3).",
+    "Ethiopia is an exception because its investment rate rose fivefold.",
+    "",
+    "(d) Probably not.",
+    "Equation (6) says that capital moves only gradually toward a new steady state.",
+    "After only a decade or so of high investment, Ethiopia was most likely still catching up in 2019, "
+    r"with $y_{2019}$ below its new steady state.",
+    f"The steady-state rise would then be larger than {income_factor:.2f}, and the rise in $\\bar{{A}}$ "
+    f"needed to explain it larger than {100 * (A_factor - 1):.0f} percent.",
+    f"Our {100 * (A_factor - 1):.0f} percent is a lower bound.",
+    "The same World Bank page adds that the model did not raise productivity enough to transform the "
+    f"economy, and in our data the investment rate of Ethiopia fell back to {s_2023:.1f} percent by 2023.",
+]))
+```
+
+<!-- cell -->
+
+**Solution to Problem 3.**
+
+(a) From $y = \bar{A}k^{1/3}$ we get $k^{1/3} = y/\bar{A}$, so $k = (y/\bar{A})^3$ and
+
+$$k^{-2/3} = \left(\frac{y}{\bar{A}}\right)^{-2} = \bar{A}^{2}y^{-2}
+\quad\Longrightarrow\quad
+MPK = \frac{1}{3}\bar{A}\cdot\bar{A}^{2}y^{-2} = \frac{1}{3}\bar{A}^{3}y^{-2}.$$
+
+With the same $\bar{A}$, only $y$ differs, so $MPK_{India}/MPK_{US} = (y_{US}/y_{India})^{2}$.
+
+(b) Now $MPK = \alpha\bar{A}k^{\alpha-1}$ and $k = (y/\bar{A})^{1/\alpha}$, so $k^{\alpha-1} = (y/\bar{A})^{(\alpha-1)/\alpha}$ and
+
+$$MPK = \alpha\bar{A}^{1/\alpha}y^{(\alpha-1)/\alpha}
+\quad\Longrightarrow\quad
+\frac{MPK_{India}}{MPK_{US}} = \left(\frac{y_{US}}{y_{India}}\right)^{(1-\alpha)/\alpha}.$$
+
+With $\alpha = 0.4$ the exponent is $0.6/0.4 = 1.5$, and $15^{1.5} \approx 58.1$: the famous factor of Lucas.
+
+(c) In the steady state $k^*/y^* = \bar{s}/\bar{d}$ (equation 5), so
+
+$$MPK^* = \frac{1}{3}\,\frac{y^*}{k^*} = \frac{1}{3}\,\frac{\bar{d}}{\bar{s}}.$$
+
+Productivity has dropped out.
+With the same $\bar{d}$, $MPK_{India}/MPK_{US} = \bar{s}_{US}/\bar{s}_{India}$.
+The first cell below computes the ratios of (a) and (c), and the second puts them into words.
+
+```{python}
+# Problem 3: the MPK ratio with the same A, (a), and in the steady state, (c), and the
+# productivity ratio at which the two MPKs are equal
+income_ratio = us_india["GDP per person, United States / India, 2023"]
+s_us = us_india["investment rate since 1990, United States, percent"]
+s_india = us_india["investment rate since 1990, India, percent"]
+mpk_same_A = income_ratio ** 2                       # (a) (y_US / y_India)^2
+mpk_steady = s_us / s_india                          # (c) s_US / s_India
+A_equal = (1 / income_ratio) ** (2 / 3)              # A_India / A_US with equal MPKs, from (a)
+print(f"(a) MPK ratio, same A: {mpk_same_A:.1f}")
+print(f"(c) MPK ratio, steady states: {mpk_steady:.3f}")
+print(f"Equal MPKs at A_India / A_US = {A_equal:.2f}")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 3 in words
+assert mpk_same_A > 50 and mpk_steady < 1 and 0.2 < A_equal < 0.3
+Markdown("\n".join([
+    rf"(a) $MPK_{{India}}/MPK_{{US}} = {income_ratio:.2f}^2 \approx {mpk_same_A:.0f}$.",
+    f"A machine in India would earn about {mpk_same_A:.0f} times as much as the same machine in the "
+    "United States.",
+    "",
+    rf"(c) $MPK_{{India}}/MPK_{{US}} = {s_us:.2f}/{s_india:.2f} \approx {mpk_steady:.2f}$.",
+    f"India's return would be about {100 * (1 - mpk_steady):.0f} percent *lower*, not "
+    f"{mpk_same_A:.0f} times higher.",
+    r"The puzzle came from assuming the same $\bar{A}$.",
+    "India is poorer mainly because its productivity is lower (equation 7), and lower productivity also "
+    "lowers what each machine earns.",
+    r"By the formula of (a), the two MPKs are equal when "
+    rf"$\bar{{A}}_{{India}}/\bar{{A}}_{{US}} = (1/{income_ratio:.2f})^{{2/3}} \approx {A_equal:.2f}$.",
+]))
+```
+
+When [Caselli and Feyrer (2007)](https://ideas.repec.org/a/oup/qjecon/v122y2007i2p535-568..html) measured MPKs across countries, they found them "remarkably similar".
+The policy lesson: more capital alone does not earn high returns in a poor country unless its productivity rises too.
+
+<!-- cell -->
+
+**Solution to Problem 4.**
+
+We average the investment rate of each country, attach it to the income groups, and take the median in each group.
+The last three lines compare the result with the income gap.
+
+```{python}
+# Problem 4: the median investment rate since 1990 in each income group
+pwt = pd.read_csv(data("pwt_panel.csv"))
+groups = pd.read_csv(data("regions.csv"))
+rows = pwt[(pwt.year >= 1990) & (pwt.inv_rate <= 100)]        # drop implausible rates (Fig. 3)
+groups["s"] = groups.iso3.map(rows.groupby("iso3").inv_rate.mean())
+by_group = groups.groupby("income_group").s.median().sort_values()
+print(by_group.round(1))
+
+groups["y"] = groups.iso3.map(pwt[pwt.year == 2023].set_index("iso3").gdp_pc)
+y_by_group = groups.groupby("income_group").y.median()
+print(f"Ratio of median GDP per person, high / low income, 2023: {y_by_group['High income'] / y_by_group['Low income']:.0f}")
+print(f"Ratio that investment alone explains (equation 7): {(by_group['High income'] / by_group['Low income']) ** 0.5:.2f}")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 4 in words
+GROUP_NAMES = {"Low income": "low-income", "Lower middle income": "lower-middle-income",
+               "Upper middle income": "upper-middle-income", "High income": "high-income"}
+s_low, s_high = by_group["Low income"], by_group["High income"]
+y_ratio = y_by_group["High income"] / y_by_group["Low income"]
+top_two = groups.nlargest(2, "s")
+assert by_group.index[0] == "Low income" and by_group.index[-1] == "High income"
+assert 1.7 < s_high / s_low < 2 and by_group["Upper middle income"] < by_group["Lower middle income"]
+assert set(top_two.country) == {"Anguilla", "Turks and Caicos Islands"}
+assert set(top_two.income_group) == {"High income"}
+medians = [f"{rate:.1f} percent for {GROUP_NAMES[group]}" for group, rate in by_group.items()]
+Markdown("\n".join([
+    f"The medians are {', '.join(medians[:-1])} and {medians[-1]} countries.",
+    "So broadly yes: high-income countries invest almost twice as large a share of output as low-income ones.",
+    "But the two middle groups are out of order, so investment is not the only thing that differs between them.",
+    "",
+    "The gap is also far too small to explain incomes.",
+    rf"By equation (7), investment alone would make the high-income group $({s_high:.1f}/{s_low:.1f})^{{1/2}} "
+    rf"\approx {(s_high / s_low) ** 0.5:.2f}$ times richer.",
+    f"But its median GDP per person in 2023 is {y_ratio:.0f} times that of the low-income group.",
+    "We use medians because a few tiny economies, Anguilla and the Turks and Caicos Islands, invest a very "
+    "large share of output even after the filter, and they would pull a mean.",
+]))
+```
+
+That is the lesson of the Key numbers under Fig. 3 again: productivity explains most of the gap.
+Keep in mind, too, that the link can run both ways: richer countries also find it easier to save.
+
+<!-- cell -->
+
+**Solution to Problem 5.**
+
+(a) and (b) The code computes the implied rate, sorts the countries by it, and then adds the growth rate of each country.
+
+```{python}
+# Problem 5: the implied depreciation rate of each country, (a), and its link with growth, (b)
+ky = pd.read_csv(data("fig5-3.csv"))
+ky["d_implied"] = (ky.inv_rate_avg_1990_2023 / 100) / ky.ky_2023       # equation (5) solved for d
+pwt = pd.read_csv(data("pwt_panel.csv"))
+rows_1990 = pwt[pwt.year == 1990][["iso3", "gdp_pc"]]
+rows_2023 = pwt[pwt.year == 2023][["iso3", "gdp_pc"]]
+both = rows_1990.merge(rows_2023, on="iso3", suffixes=("_1990", "_2023"))
+both["growth"] = 100 * ((both.gdp_pc_2023 / both.gdp_pc_1990) ** (1 / 33) - 1)
+ky = ky.merge(both[["iso3", "growth"]], on="iso3").sort_values("d_implied")
+print(f"Median implied depreciation rate: {ky.d_implied.median():.3f}")
+print(ky.head(5)[["country", "d_implied", "growth"]].round(3).to_string(index=False))
+print(ky.tail(5)[["country", "d_implied", "growth"]].round(3).to_string(index=False))
+print(f"Correlation of growth and the implied rate: {ky.growth.corr(ky.d_implied):.2f}")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 5 in words
+SHORT_NAMES = {"Central African Republic": "the Central African Republic",
+               "U.R. of Tanzania: Mainland": "Tanzania", "Syrian Arab Republic": "Syria"}
+
+
+def name_list(rows):
+    """The countries of `rows`, in order, as one line of text."""
+    names = [SHORT_NAMES.get(name, name) for name in rows.country]
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+bottom, top = ky.head(5), ky.tail(5)
+fell = bottom[bottom.growth < 0]
+median_d = ky.d_implied.median()
+correlation = ky.growth.corr(ky.d_implied)
+assert median_d > 0.05 and correlation > 0.5
+assert len(fell) == 4 and set(bottom.country) - set(fell.country) == {"South Africa"}
+Markdown("\n".join([
+    rf"The median implied rate is {median_d:.3f}, well above the $0.05$ of the capital data.",
+    f"The lowest values belong to {name_list(bottom)}, and the highest to {name_list(top)}.",
+    f"The correlation with growth is {correlation:.2f}: the faster a country grew, the higher its implied rate.",
+    "Four of the five at the bottom, all but South Africa, even saw GDP per person fall.",
+]))
+```
+
+(c) Divide the accumulation equation by $K_t$:
+
+$$\frac{\Delta K_{t+1}}{K_t} = \bar{s}\,\frac{Y_t}{K_t} - \bar{d}.$$
+
+If $K/Y$ stays constant, capital grows at the same rate $g$ as output, so $g = \bar{s}/(K/Y) - \bar{d}$, or
+
+$$\frac{\bar{s}}{K/Y} = \bar{d} + g.$$
+
+Equation (9) is the special case in which output grows at the rate of population growth, $g = \bar{n}$.
+So the "implied depreciation rate" is really depreciation plus the growth rate of total GDP.
+In a growing economy, investment must also equip the new workers and keep up with rising output, just as population growth acted like extra depreciation in Fig. 11.
+
+```{python}
+#| kind: helper
+# @title Problem 5 (c) in numbers
+Markdown(
+    rf"With $\bar{{d}} = 0.05$, a median of {median_d:.3f} would mean that total GDP grows by about "
+    rf"${median_d:.3f} - 0.05 = {median_d - 0.05:.3f}$, or {100 * (median_d - 0.05):.0f} percent a year."
+)
+```
+
+Fast-growing countries need more investment just to keep $K/Y$ constant, so their implied rates are higher.
+The correlation is not perfect, because many countries are not at a steady state and because our growth rate leaves out population growth.
+
+<!-- cell -->
+
+**Solution to Problem 6.**
+
+(a) and (b) The code builds one row per country with its growth rate, its log GDP per person in 1990 and its investment rate, then fits the three lines.
+
+```{python}
+# Problem 6: the slope of growth on log income in 1990, for all countries, (a), and
+# within the two halves of the investment rate, (b)
+pwt = pd.read_csv(data("pwt_panel.csv"))
+pwt = pwt[pwt.country != "Venezuela (Bolivarian Republic of)"]       # implausible 2023 value (Fig. 3)
+rates = pwt[(pwt.year >= 1990) & (pwt.inv_rate <= 100)].groupby("iso3").inv_rate.mean()
+rows_1990 = pwt[pwt.year == 1990][["iso3", "gdp_pc"]]
+rows_2023 = pwt[pwt.year == 2023][["iso3", "gdp_pc"]]
+cc = rows_1990.merge(rows_2023, on="iso3", suffixes=("_1990", "_2023")).dropna()
+cc["growth"] = 100 * ((cc.gdp_pc_2023 / cc.gdp_pc_1990) ** (1 / 33) - 1)
+cc["log_y1990"] = np.log(cc.gdp_pc_1990)
+cc["s"] = cc.iso3.map(rates)
+cc = cc.dropna()
+high = cc[cc.s >= cc.s.median()]
+low = cc[cc.s < cc.s.median()]
+print(f"All countries ({len(cc)}):     slope {np.polyfit(cc.log_y1990, cc.growth, 1)[0]:.2f}")
+print(f"High investment ({len(high)}): slope {np.polyfit(high.log_y1990, high.growth, 1)[0]:.2f}")
+print(f"Low investment ({len(low)}):  slope {np.polyfit(low.log_y1990, low.growth, 1)[0]:.2f}")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 6 in words
+slope_all, slope_high, slope_low = (np.polyfit(t.log_y1990, t.growth, 1)[0] for t in (cc, high, low))
+ln2 = np.log(2)
+assert slope_high < slope_all < slope_low < 0 and slope_high < 2 * slope_low
+Markdown("\n".join([
+    rf"For all {len(cc)} countries the slope is ${slope_all:.2f}$.",
+    rf"A country half as rich as another in 1990 (a log difference of $\ln 2 \approx {ln2:.2f}$) grew on "
+    rf"average only ${ln2:.2f} \times {-slope_all:.2f} \approx {-ln2 * slope_all:.2f}$ points a year faster.",
+    rf"Among the {len(high)} countries that invest at least the median rate, the slope is ${slope_high:.2f}$: "
+    f"half as rich meant about {-ln2 * slope_high:.2f} points faster growth.",
+    rf"Among the {len(low)} that invest less, it is only ${slope_low:.2f}$, or about "
+    f"{-ln2 * slope_low:.2f} points.",
+    "Catch-up is much stronger among the high investors.",
+]))
+```
+
+(c) By the principle of transition dynamics (equation 6), a country grows fast when it is far below *its own* steady state.
+Equation (4) says that the steady state depends on $\bar{s}$, $\bar{A}$ and $\bar{d}$ (and on $\bar{n}$, equation 9).
+Across the whole world, many poor countries are poor because their steady state is low, so being poor does not mean being far below their own steady state, and they do not grow faster (Fig. 9).
+Within a group of countries with similar investment rates, steady states are more alike, so a poor country is more often a country that is far below its steady state, and it grows faster.
+
+The split is only rough.
+It makes $\bar{s}$ similar, but productivity $\bar{A}$, which enters $y^*$ with the larger exponent $3/2$, still differs a lot within each half, and so do $\bar{n}$ and $\bar{d}$.
+The low-investment half shows little catch-up, as we would expect if its members are poor mainly because their own steady states are low.
+
+```{python}
+#| kind: helper
+# @title Problem 6 without Bosnia and Herzegovina
+bosnia = cc[cc.iso3 == "BIH"].iloc[0]
+croatia = cc[cc.iso3 == "HRV"].iloc[0]
+high_without = high[high.iso3 != "BIH"]
+slope_without = np.polyfit(high_without.log_y1990, high_without.growth, 1)[0]
+assert len(high_without) == len(high) - 1 and bosnia.gdp_pc_1990 < croatia.gdp_pc_1990 / 5
+assert slope_without < slope_all
+Markdown(
+    "The result does not hinge on one country.\n"
+    f"The 1990 value of Bosnia and Herzegovina ({bosnia.gdp_pc_1990:,.0f} dollars, next to "
+    f"{croatia.gdp_pc_1990:,.0f} for Croatia) looks implausibly low, but without it the slope of the "
+    rf"high-investment half is still ${slope_without:.2f}$."
+)
+```
+
+<!-- cell -->
+
+**Solution to Problem 7.**
+
+(a) With $\bar{d} = 0.12$ the title reads $k^* = 6.09$ and a net investment of $-0.160$ at $k_0 = 8$.
+Depreciation, $0.12 \times 8 = 0.96$, is now larger than investment, $0.4 \times 2 = 0.8$, so capital starts to fall.
+It falls toward $k^* = (0.4/0.12)^{3/2} \approx 6.09$, and $6.09/8 \approx 0.76$: about $24$ percent less capital.
+Output per person falls toward $y^* = (0.4/0.12)^{1/2} \approx 1.826$, and $1.826/2 \approx 0.913$: $8.7$ percent below $2$.
+
+(b) Without the subsidy, $c^* = 0.6 \times 1.826 \approx 1.095$.
+With it, $y^* = (0.48/0.12)^{1/2} = 2$ as before, but $c^* = 0.52 \times 2 = 1.04$.
+The cell below checks both answers with the functions of the chapter.
+
+```{python}
+# Problem 7: k* after the storms, (a), and c* without and with the subsidy, (b)
+c_without = (1 - 0.4) * steady_state_y(s=0.4, d=0.12)
+c_with = (1 - 0.48) * steady_state_y(s=0.48, d=0.12)
+print(f"k* without the subsidy: {steady_state_k(s=0.4, d=0.12):.2f}")
+print(f"c* without the subsidy: {c_without:.3f}   with the subsidy: {c_with:.3f}")
+```
+
+Doing nothing leaves people *more* to consume in the long run, even though output per person is lower.
+The subsidy keeps output at $2$, but people must hand $48$ instead of $40$ percent of it to investment, and all the extra investment does is replace the capital that the storms destroy.
+This economy already invests more than the rate that maximizes consumption (see Problem 10), so investing even more makes things worse.
+Both options leave consumption below its old level of $0.6 \times 2 = 1.2$: the storms make people poorer either way.
+
+<!-- cell -->
+
+**Solution to Problem 8.**
+
+(a) The title shows $y^{**} = 2.19$ at $\bar{s}' = 0.48$ and $2.21$ at $0.49$, so the target lies between the two.
+Exactly, equation (4) gives $y^{**}/y^* = (\bar{s}'/0.4)^{1/2} = 1.1$, so $\bar{s}' = 0.4 \times 1.1^2 = 0.484$.
+The tax break must raise investment by $0.484 - 0.4 = 0.084$, or $8.4$ points of GDP.
+
+(b) The title reads a growth of $+0.7$ percent in 2031.
+In 2030 capital rises from $8$ to $8 + 0.48 \times 2 - 0.1 \times 8 = 8.16$, so output in 2031 is $8.16^{1/3} \approx 2.013$, a rise of $0.66$ percent.
+After that, growth slows down year by year as the economy approaches $y^{**}$.
+
+(c) and (d) The cell below follows the economy after the exact change of (a), and finds the investment rate of (d).
+
+```{python}
+# Problem 8: the exact rate of (a), the year of (c) and the rate of (d)
+s_target = 0.4 * 1.1 ** 2                              # (a) from equation (4)
+years, y_path = simulate(s_old=0.4, s_new=s_target)
+halfway = years[y_path >= 2.1][0]                      # (c) the first year with half of the gain
+print(f"(a) s' = {s_target:.3f} gives y** = {steady_state_y(s=s_target, d=0.1):.3f}")
+print(f"(c) half of the gain is reached in {halfway}, {halfway - 2030} years after the change")
+print(f"(d) s' for a 20% gain: {0.4 * 1.2 ** 2:.3f}")
+```
+
+```{python}
+#| kind: helper
+# @title Problem 8 in words
+assert halfway - 2030 >= 5
+Markdown(f"Half of the gain arrives only in {halfway}, {halfway - 2030} years after the change: "
+         "the transition is slow.")
+```
+
+A $20$ percent target needs $\bar{s}' = 0.4 \times 1.2^2 = 0.576$, a rise of $17.6$ points, more than twice the $8.4$ points of the $10$ percent target.
+Because $y^*$ rises only with the square root of $\bar{s}$, each extra percent of income costs more investment than the one before.
+Note also what the policy does to consumption: at $\bar{s}' = 0.484$, $c^{**} = 0.516 \times 2.2 \approx 1.135$, below the current $0.6 \times 2 = 1.2$ (see Problem 7 and Problem 10).
+Higher output is not the same as higher living standards.
+
+<!-- cell -->
+
+**Solution to Problem 9.**
+
+(a) At $\bar{n} = 0.024$ the title shows $k^* = 8.16$ and $y^* = 2.01$.
+Investment per person is $0.3 \times 2.013 \approx 0.604$, and equipping the newcomers takes $0.024 \times 8.163 \approx 0.196$ of it, a share of $0.196/0.604 \approx 0.324$.
+The other $0.05 \times 8.163 \approx 0.408$ replaces worn-out capital.
+In general, the steady state is where the investment curve meets the line, $\bar{s}y^* = (\bar{n}+\bar{d})k^*$, so
+
+$$\frac{\bar{n}k^*}{\bar{s}y^*} = \frac{\bar{n}k^*}{(\bar{n}+\bar{d})k^*} = \frac{\bar{n}}{\bar{n}+\bar{d}} = \frac{0.024}{0.074} \approx 0.324.$$
+
+The share depends neither on $\bar{s}$ nor on $\bar{A}$.
+With $\bar{n} = 0.010$ it falls to $0.010/0.060 \approx 0.167$: about a sixth of investment instead of a third.
+With fewer newcomers to equip, more of the investment of each year raises capital per person, and the title shows $k^*$ rising from $8.16$ to $11.18$.
+
+(b) Equation (9) depends only on $\bar{s}/(\bar{n}+\bar{d})$.
+With $\bar{n} = 0.010$ the title shows $y^* = 2.24$, against $2.01$ at $\bar{n} = 0.024$.
+At $\bar{n} = 0.024$, the same $y^*$ needs $\bar{s} = 0.3 \times 0.074/0.060 = 0.37$.
+Slower population growth is worth as much as $0.37 - 0.3 = 0.07$ of investment, seven more points.
+Unlike more investment, it does not take anything away from consumption: $c^* = 0.7 \times 2.236 \approx 1.565$ with slower population growth.
+With $\bar{s} = 0.37$ instead, $c^* = 0.63 \times 2.236 \approx 1.409$, about the same as the $0.7 \times 2.013 \approx 1.409$ we started from.
+The cell below checks (a) and (b).
+
+```{python}
+# Problem 9: the newcomers' share of investment, (a), and the investment rate of (b)
+for n_growth in (0.024, 0.010):
+    k_ss = steady_state_k(s=0.3, d=0.05, n=n_growth)
+    y_ss = steady_state_y(s=0.3, d=0.05, n=n_growth)
+    newcomers = n_growth * k_ss / (0.3 * y_ss)           # (a) the share of investment that equips newcomers
+    print(f"(a) n = {n_growth:.3f}: k* = {k_ss:.2f}, y* = {y_ss:.3f}, newcomers' share {100 * newcomers:.1f}%")
+s_same = 0.3 * (0.024 + 0.05) / (0.010 + 0.05)
+print(f"(b) s = {s_same:.2f} with n = 0.024 gives y* = {steady_state_y(s=s_same, d=0.05, n=0.024):.3f}")
+```
+
+(c) In the steady state, total GDP grows at the rate $\bar{n}$: $1.0$ percent a year instead of $2.4$ percent.
+The economy adds fewer people each year, so its total output grows more slowly.
+But living standards depend on output *per person*, and that is higher: $y^* = 2.24$ instead of $2.01$, or $(0.074/0.060)^{1/2} \approx 1.111$ times as much, $11.1$ percent more.
+
+(d) No.
+In the model the number of workers is the population: $L_t$ grows at $\bar{n}$, and age plays no role.
+The model captures only the capital channel, fewer newcomers to equip with machines.
+A falling birth rate also raises, for a while, the share of people of working age, and with more workers per person, output per person rises further.
+That is the dividend the UNFPA describes, so our $11.1$ percent understates the possible gain.
+
+<!-- cell -->
+
+**Solution to Problem 10.**
+
+(a) By equation (4), $c^* = (1-\bar{s})(\bar{s}/\bar{d})^{1/2}\bar{A}^{3/2}$.
 In logs,
 
 $$\ln c^* = \ln(1-\bar{s}) + \tfrac{1}{2}\ln\bar{s} - \tfrac{1}{2}\ln\bar{d} + \tfrac{3}{2}\ln\bar{A}.$$
@@ -4252,13 +4423,14 @@ Neither $\bar{d}$ nor $\bar{A}$ matters.
 A higher $\bar{s}$ raises output but lowers the share of it that people consume, and at $\bar{s} = \alpha$ the two effects just balance.
 At that point the return on capital equals depreciation: with the formula of step 7, $\frac{1}{3}\,\bar{d}/\bar{s} = \bar{d}$ when $\bar{s} = 1/3$.
 
-**(b)** The title shows $c^* = 1.19$ at $\bar{s} = 0.42$ and $1.22$ at $0.33$.
-With the functions, $c^* = 0.58 \times 2.049 \approx 1.189$ at 0.42 and $\frac{2}{3}\times 1.826 \approx 1.217$ at $1/3$: a gain of 2.4 percent.
+(b) The title shows $c^* = 1.19$ at $\bar{s} = 0.42$ and $1.22$ at $0.33$.
+With the functions, $c^* = 0.58 \times 2.049 \approx 1.189$ at $0.42$ and $\frac{2}{3}\times 1.826 \approx 1.217$ at $1/3$: a gain of $2.4$ percent.
 The gain is small because $c^*$ is flat near its peak.
 
-**(c)**
+(c) Consumption in year $t$ is $(1-\bar{s}_t)\,y_t$, and the cell below follows it year by year.
 
-```python
+```{python}
+# Problem 10: consumption per person, year by year, when s falls from 0.42 to 1/3 in 2030
 years, y_path = simulate(s_old=0.42, s_new=1 / 3)
 c_path = []
 for i in range(len(years)):
@@ -4272,16 +4444,31 @@ print(f"2030: c = {c_path[15]:.3f}   2050: c = {c_path[35]:.3f}   2115: c = {c_p
 print(f"Lowest c from 2030 on: {c_path[15:].min():.3f}")
 ```
 
-Consumption jumps from 1.189 to 1.366 in 2030, 14.9 percent more, because people now consume two thirds of an output that has not changed yet, instead of 58 percent.
-Then it slowly declines, to 1.256 in 2050 and 1.218 in 2115, as capital falls toward the new steady state, where $c^* = 1.217$.
-It never drops below its old level: no year is worse.
+```{python}
+#| kind: helper
+# @title Problem 10 in words
+c_new = (1 - 1 / 3) * steady_state_y(s=1 / 3, d=0.1)          # the new steady state, (b)
+assert years[0] == 2015 and years[15] == 2030 and years[35] == 2050
+assert c_path[15:].min() >= c_path[0] and c_path[15] > c_path[35] > c_path[-1] > c_new
+Markdown("\n".join([
+    f"Consumption jumps from {c_path[0]:.3f} to {c_path[15]:.3f} in 2030, "
+    f"{100 * (c_path[15] / c_path[0] - 1):.1f} percent more.",
+    "People now consume two thirds of an output that has not changed yet, instead of 58 percent.",
+    f"Then it slowly declines, to {c_path[35]:.3f} in 2050 and {c_path[-1]:.3f} in {years[-1]}, as capital "
+    rf"falls toward the new steady state, where $c^* = {c_new:.3f}$.",
+    "It never drops below its old level: no year is worse.",
+]))
+```
+
 An economy that invests more than the golden-rule rate can consume more in every year by investing less.
 Economists call such an economy *dynamically inefficient*.
 
-**(d)** Inside the model, the IMF's advice is right: for an economy that invests 42 percent of output with a capital exponent of $1/3$, investing less raises consumption now and later.
+(d) Inside the model, the advice of the IMF is right: for an economy that invests $42$ percent of output with a capital exponent of $1/3$, investing less raises consumption now and later.
 Two reasons for caution.
 First, by (a), the golden-rule rate equals the capital exponent; if the capital share of income in China were well above one third, the golden-rule rate would be higher too and the case for a cut would be weaker.
 Second, the Solow model is a long-run model in which whatever is not invested is consumed.
 It says nothing about the short-run risk that a sudden fall in investment lowers demand and output, the question that the short-run chapters of the original book take up, starting with [Chapter 9](https://quarcs-lab.github.io/macro102-site/notebooks/ch09-an-introduction-to-the-short-run.html).
 
-</details>
+<!-- cell -->
+
+:::
