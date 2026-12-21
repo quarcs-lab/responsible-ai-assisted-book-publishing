@@ -107,6 +107,20 @@ def fill(text: str, values: dict[str, str]) -> tuple[str, list[str]]:
     return TOKEN.sub(one, text), unknown
 
 
+def build(root: Path, book: B.Book, slug: str):
+    """The notebook the source of a chapter builds to, its tokens filled (code/notebook.py).
+
+    Stage 02 writes it, and stage 04 and the notebook gate compare the
+    committed notebook with it, so the two can never build a chapter two ways.
+    """
+    import notebook as NB
+    text, unknown = fill(source(root, slug).read_text(), tokens(book, slug))
+    if unknown:
+        raise NB.BuildError(f"unknown token(s): {', '.join(sorted(set(unknown)))} "
+                            f"(tokens: {', '.join(tokens(book, slug))})")
+    return NB.build(text, label(slug), slug)
+
+
 def cli(argv: list[str], usage: str) -> tuple[Path, list[str]]:
     """Read `[--root DIR] [SLUG ...]`: the book folder (default: this repository)
     and the chapters to work on (default: every chapter of book.yml)."""

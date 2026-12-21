@@ -27,11 +27,7 @@ USAGE = "usage: python code/02_notebooks.py [--root DIR] [SLUG ...]"
 
 
 def build_one(root: Path, book, slug: str) -> Path:
-    text, unknown = CH.fill(CH.source(root, slug).read_text(), CH.tokens(book, slug))
-    if unknown:
-        raise NB.BuildError(f"unknown token(s): {', '.join(sorted(set(unknown)))} "
-                            f"(tokens: {', '.join(CH.tokens(book, slug))})")
-    nb = NB.build(text, CH.label(slug), slug)
+    nb = CH.build(root, book, slug)
     # Stage 03 refuses a built notebook whose record no longer matches.
     nb.metadata["book"]["built_from"] = F.built_from(root, book, slug)
     out = CH.built(root, slug)

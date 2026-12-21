@@ -61,10 +61,11 @@ def chart(cell_id="fig"):
 
 
 def executed(root: Path, slug: str, cells=None):
-    """Write notebooks/<slug>.ipynb with a fresh record, as stage 03 would."""
-    nb = nbformat.v4.new_notebook()
-    nb.cells = cells if cells is not None else [
-        nbformat.v4.new_markdown_cell("# x"), nbformat.v4.new_code_cell("a = 1")]
+    """Write notebooks/<slug>.ipynb with a fresh record, as stage 03 would: the
+    notebook its source builds to, or the given cells (which rule F then names)."""
+    nb = CH.build(root, CH.load(root), slug)
+    if cells is not None:
+        nb.cells = cells
     for n, cell in enumerate((c for c in nb.cells if c.cell_type == "code"), 1):
         cell.execution_count = n
     nb.metadata["book"] = {"slug": slug, "freshness": F.record(root, CH.load(root), slug)}

@@ -30,6 +30,7 @@ THE SOURCE FORMAT. A chapter source, src/<slug>.qmd, is Markdown with
 """
 from __future__ import annotations
 
+import json
 import re
 
 import nbformat
@@ -82,7 +83,7 @@ def code_cell(body: str, i: int):
     src = "\n".join(lines[k:]).strip("\n")
     kind = meta.pop("kind", None)
     if kind and kind not in KINDS:
-        raise BuildError(f"code cell {i}: unknown '#| kind: {kind}' (kinds: {', '.join(KINDS)})")
+        raise BuildError(f"code cell {i + 1}: unknown '#| kind: {kind}' (kinds: {', '.join(KINDS)})")
     cell = nbformat.v4.new_code_cell(src)
     cell.id = f"c{i:03d}"
     if kind:
@@ -91,7 +92,7 @@ def code_cell(body: str, i: int):
         if kind in FORMS:
             cell.metadata["cellView"] = "form"   # Colab: show the title, hide the code
             if not src.startswith("# @title"):
-                raise BuildError(f"code cell {i} ({kind}) must start with a '# @title ...' line")
+                raise BuildError(f"code cell {i + 1} ({kind}) must start with a '# @title ...' line")
     cell.metadata.update(meta)
     return cell
 
@@ -167,12 +168,19 @@ def build(text: str, label: str, slug: str):
         if end < 0:
             raise BuildError("the front matter opened with '---' is never closed")
         text = text[end + 4:]
+    # Code and markdown cells are counted apart, so that a new paragraph or
+    # cell break never renumbers the code cells: stage 03 reuses the outputs
+    # of unchanged code cells, and the risk gate compares them by id.
     cells, pos = [], 0
+
+    def n(kind: str) -> int:
+        return sum(c.cell_type == kind for c in cells)
+
     for m in FENCE.finditer(text):
-        cells += markdown_cells(text[pos:m.start()], len(cells))
-        cells.append(code_cell(m.group(1), len(cells)))
+        cells += markdown_cells(text[pos:m.start()], n("markdown"))
+        cells.append(code_cell(m.group(1), n("code")))
         pos = m.end()
-    cells += markdown_cells(text[pos:], len(cells))
+    cells += markdown_cells(text[pos:], n("markdown"))
     if "```{python}" in "".join(c.source for c in cells if c.cell_type == "markdown"):
         raise BuildError("a ```{python} fence is never closed")
     number_title(cells, label)
@@ -194,6 +202,29 @@ def build(text: str, label: str, slug: str):
     }
     nbformat.validate(nb)
     return nb
+
+
+def cell_key(cell) -> str:
+    """What a cell holds apart from its outputs: its kind, id, text and options.
+
+    Two code cells with the same key produce the same outputs from the same
+    data, lock and pipeline code, which is what lets stage 03 reuse them.
+    `execution` is left out because nbclient adds it and finish() removes it.
+    """
+    meta = {k: v for k, v in cell.get("metadata", {}).items() if k != "execution"}
+    return json.dumps([cell.cell_type, cell.get("id"), cell.source, meta], sort_keys=True)
+
+
+def differences(built, nb) -> list[str]:
+    """How a committed notebook departs from the notebook its source builds to, outputs aside."""
+    if len(built.cells) != len(nb.cells):
+        return [f"it holds {len(nb.cells)} cells, and its source builds {len(built.cells)}"]
+    found = [f"cell {k + 1} ({have.get('id')}) is not what its source builds"
+             for k, (want, have) in enumerate(zip(built.cells, nb.cells))
+             if cell_key(want) != cell_key(have)]
+    if built.metadata.get("colab") != nb.metadata.get("colab"):
+        found.append("its Colab settings are not what its source builds")
+    return found
 
 
 def strip_plotly_mathjax(nb) -> int:

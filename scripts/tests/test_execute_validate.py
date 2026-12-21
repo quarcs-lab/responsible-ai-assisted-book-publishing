@@ -41,16 +41,19 @@ def book(tmp_path):
 
 
 def executed(root: Path, slug: str, outputs=None, counts=None):
-    """Write notebooks/<slug>.ipynb as stage 03 would, without a kernel."""
-    nb = nbformat.v4.new_notebook()
-    cells = [nbformat.v4.new_markdown_cell("# x"), nbformat.v4.new_code_cell("a = 1"),
-             nbformat.v4.new_code_cell("a")]
-    for cell, n in zip([c for c in cells if c.cell_type == "code"], counts or [1, 2]):
+    """Write notebooks/<slug>.ipynb as stage 03 would, without a kernel: the
+    notebook its source builds to, every code cell numbered in order unless
+    `counts` sets the first ones, and `outputs` on the last code cell."""
+    book = CH.load(root)
+    nb = CH.build(root, book, slug)
+    code = [c for c in nb.cells if c.cell_type == "code"]
+    numbers = list(counts or []) + list(range(len(counts or []) + 1, len(code) + 1))
+    for cell, n in zip(code, numbers):
         cell.execution_count = n
-    cells[2].outputs = outputs if outputs is not None else [
-        nbformat.v4.new_output("execute_result", data={"text/plain": "1"}, execution_count=2)]
-    nb.cells = cells
-    nb.metadata["book"] = {"slug": slug, "freshness": F.record(root, CH.load(root), slug)}
+    code[-1].outputs = outputs if outputs is not None else [
+        nbformat.v4.new_output("execute_result", data={"text/plain": "1"},
+                               execution_count=code[-1].execution_count)]
+    nb.metadata["book"] = {"slug": slug, "freshness": F.record(root, book, slug)}
     path = CH.notebook(root, slug)
     path.parent.mkdir(parents=True, exist_ok=True)
     nbformat.write(nb, path)
@@ -135,6 +138,24 @@ def test_each_execution_failure_is_named(book, kwargs, code):
     executed(book, "ch02-beta")
     problems = V.validate(book, home="/home/someone")
     assert any(p.startswith(code) for p in problems), problems
+
+
+def test_a_hand_edited_notebook_is_named(book):
+    both(book)
+    path = CH.notebook(book, "ch01-alpha")
+    nb = nbformat.read(path, as_version=4)
+    nb.cells[0].source += "\n\nA sentence typed into the notebook."
+    nbformat.write(nb, path)
+    assert V.validate(book, home="") == ["F ch01-alpha: cell 1 (m000) is not what its source builds"]
+
+
+def test_a_notebook_with_a_cell_more_or_less_is_named(book):
+    both(book)
+    path = CH.notebook(book, "ch02-beta")
+    nb = nbformat.read(path, as_version=4)
+    nb.cells.append(nbformat.v4.new_markdown_cell("An extra cell."))
+    nbformat.write(nb, path)
+    assert any(p.startswith("F ch02-beta: it holds") for p in V.validate(book, home=""))
 
 
 def test_an_orphaned_notebook_and_a_broken_one_are_named(book):

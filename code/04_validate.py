@@ -8,7 +8,9 @@ For every chapter of book.yml:
   B. every code cell ran, in order, and no output is an error;
   C. no output holds the home folder of the machine that executed it, which
      would publish a private path (and usually means a traceback slipped in);
-  D. its freshness record matches the files as they are now (code/freshness.py).
+  D. its freshness record matches the files as they are now (code/freshness.py);
+  F. it holds exactly the cells its source builds to (code/chapters.py build),
+     outputs aside, so neither prose nor code can be edited in the notebook.
 
 And for the folder as a whole:
 
@@ -27,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chapters as CH  # noqa: E402
 import freshness as F  # noqa: E402
 import nbformat  # noqa: E402
+import notebook as NB  # noqa: E402
 
 USAGE = "usage: python code/04_validate.py [--root DIR]"
 
@@ -60,6 +63,10 @@ def check_notebook(root: Path, book, slug: str, home: str) -> list[str]:
             if home and home in output_text(out):
                 problems.append(f"C {slug}: cell {cell.get('id')} prints a path under {home}")
     problems += [f"D {slug}: stale, {why}" for why in F.stale(root, book, slug, nb)]
+    try:
+        problems += [f"F {slug}: {why}" for why in NB.differences(CH.build(root, book, slug), nb)]
+    except NB.BuildError as exc:
+        problems.append(f"F {slug}: src/{slug}.qmd does not build ({exc})")
     return problems
 
 
