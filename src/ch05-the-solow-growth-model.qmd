@@ -3630,7 +3630,8 @@ The policy lesson: more capital alone does not earn high returns in a poor count
 
 **Problem 4 (Basic): Do rich countries invest more?** Equation (4) says that countries that invest more should be richer.
 Check this with the [Penn World Table 11.0](https://www.rug.nl/ggdc/productivity/pwt/) (`pwt_panel.csv`) and the [World Bank income groups](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups) in `regions.csv`.
-Compute the average investment rate of each country since 1990, after dropping the implausible rows above 100 percent (see the warning under Fig. 3), and then the median of these averages in each income group. Do the medians rise with income?
+Compute the average investment rate of each country since 1990, after dropping the implausible rows above 100 percent (see the warning under Fig. 3), and then the median of these averages in each income group.
+Do the medians rise with income?
 
 <details><summary>Hint</summary>
 
@@ -3651,7 +3652,8 @@ Then use `groupby("income_group")` and `.median()`.
 
 <details><summary>Solution</summary>
 
-We average the investment rate of each country, attach it to the income groups, and take the median in each group. The last three lines compare the result with the income gap.
+We average the investment rate of each country, attach it to the income groups, and take the median in each group.
+The last three lines compare the result with the income gap.
 
 ```python
 pwt = pd.read_csv(data("pwt_panel.csv"))
@@ -3672,7 +3674,9 @@ So broadly yes: high-income countries invest almost twice as large a share of ou
 But the two middle groups are out of order, so investment is not the only thing that differs between them.
 
 The gap is also far too small to explain incomes.
-By equation (7), investment alone would make the high-income group $(26.3/14.0)^{1/2} \approx 1.37$ times richer, but its median GDP per person in 2023 is 22 times that of the low-income group. That is the lesson of the Key numbers under Fig. 3 again: productivity explains most of the gap. Keep in mind, too, that the link can run both ways: richer countries also find it easier to save.
+By equation (7), investment alone would make the high-income group $(26.3/14.0)^{1/2} \approx 1.37$ times richer, but its median GDP per person in 2023 is 22 times that of the low-income group.
+That is the lesson of the Key numbers under Fig. 3 again: productivity explains most of the gap.
+Keep in mind, too, that the link can run both ways: richer countries also find it easier to save.
 We use medians because a few tiny economies, such as Bermuda, have extreme investment rates that would pull a mean.
 
 </details>
