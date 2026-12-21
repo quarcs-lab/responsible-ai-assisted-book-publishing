@@ -125,3 +125,37 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Confidence:** Medium.
   A chapter whose outputs depend on something outside the record, such as a live web download inside a cell, would be the evidence that the record needs another part.
 - **Trail:** issue #9; `code/freshness.py`, `code/03_execute.py`, `code/04_validate.py`, `code/run_all.py`, `scripts/tests/fixtures/book/src/ch01-alpha.qmd` (the data helper), `scripts/tests/test_execute_validate.py`.
+
+## D-0006: The chapter gates read Quarto Markdown, refuse every digit typed into prose, and check notebooks by their record
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** The merge gate reads the chapter sources and the committed notebooks, and it executes nothing.
+  The house style applies to chapter prose, with exemptions for the short pieces a book is made of.
+  A digit in prose fails unless an allowlist covers it or the line cites its source.
+  The notebook rules of stage 04 run in CI on the committed notebooks.
+  The copyright guard, source notes and text overlap, runs only when `companion_guard` is on.
+- **Context / question:** The article template gated two LaTeX files and only warned about a typed decimal, because its numbers came through verified macros.
+  A book has no macros, and the owner chose that a number reaches a chapter through a code cell that prints the sentence, or through a citation.
+  The owner also chose that CI checks notebooks by hashes rather than by executing them.
+- **Alternatives rejected:**
+  - Keeping the typed-decimal check as a warning: a typed result would pass with a line that readers learn to skip.
+  - A waiver for any stated reason, such as `<!-- num: REASON -->`: it would cost nothing to bypass the gate.
+    The only waiver names a key that must exist in `references.bib`.
+  - Reading digits inside math: equations and the parameter values of a model belong there, so nearly every model paragraph would fail.
+    The hole this leaves, a result typed as `$0.42$`, is named in the gate, in its README and in the pull request template.
+  - Applying the three-sentence rule to every block: a list item, a hint, a callout or a source note is short by design.
+  - Executing the notebooks in CI to compare outputs: execution needs the notebook environment and minutes per chapter.
+    Plotly also writes random identifiers, so two executions never match byte for byte.
+  - Keeping the source text for the overlap check in CI, as a secret or a stored asset: that places copyrighted text where the author has no control.
+    It stays in the git-ignored `vault/`, and CI prints SKIP.
+  - Landing the rule that makes a prose-only chapter edit low risk in this step, as the plan said: a prose edit makes its notebook stale.
+    Re-execution then rewrites the chart bytes, so the rule first needs stage 03 to reuse saved outputs.
+    On 2026-12-21 the owner moved it to its own issue after this one.
+- **Rationale:** Each gate refuses something a reader would otherwise see.
+  That is a sentence that breaks the style, a number nobody can trace, a citation without an entry, a stale notebook, or an uncredited adaptation.
+  The allowlist is short and explicit, so a human can read it in a minute and extend it through a decision rather than a waiver.
+- **Confidence:** Medium.
+  If the rewrite of the sample chapters in steps 9 and 10 needs awkward phrasing to pass the numbers gate, the allowlist is too narrow.
+  If a reviewer finds a typed result inside math, that hole needs its own gate.
+- **Trail:** issue #11; `scripts/checks/qmd.py`, `style.py`, `prose_numbers.py`, `references.py`, `notebooks.py`, `source_notes.py`, `text_overlap.py`, `run_all.py`; `scripts/tests/test_prose_gates.py`, `test_prose_numbers.py`, `test_chapter_gates.py`, `test_checks_runner.py`.

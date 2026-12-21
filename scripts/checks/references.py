@@ -1,6 +1,13 @@
 """Gate: the bibliography is well formed and matches what the prose cites.
 
-Usage:  python scripts/checks/references.py [references.bib] [manuscript.tex ...]
+Usage:  python scripts/checks/references.py [references.bib] [src/chNN-slug.qmd ...]
+        (default: references.bib at the root and every src/*.qmd)
+
+The chapters cite in Pandoc syntax: [@key], [@key, p. 3], [see @a; @b],
+@key in running text, and [-@key]. A Quarto cross-reference such as
+@fig-growth or @sec-intro is not a citation and is not counted. Code cells,
+inline code, link addresses and HTML comments are not read. `nocite: "@*"` in
+the front matter of a chapter counts every entry as cited.
 
 A bibliography is where an AI-assisted draft fails quietly. A citation that
 compiles can still name an entry that does not exist, and an entry that renders
@@ -31,9 +38,12 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import qmd  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 BIB = ROOT / "references.bib"
-DOCS = ("manuscript.tex", "appendix.tex")
+SOURCES = ROOT / "src"
 
 # Fields every entry of a type must carry.
 REQUIRED = {
@@ -60,8 +70,9 @@ DOI_DRESSED = re.compile(r"^(?:https?://|doi:|dx\.doi\.org|doi\.org)", re.I)
 KEY_SHAPE = re.compile(r"^[a-z]+\d{4}[a-z]?$")
 
 ENTRY_START = re.compile(r"@([A-Za-z]+)\s*\{\s*([^,\s}]*)\s*,", re.M)
-CITE = re.compile(r"\\[A-Za-z]*cite[A-Za-z]*\s*(?:\[[^\]]*\])*\s*\{([^}]*)\}")
-NOCITE = re.compile(r"\\nocite\s*\{([^}]*)\}")
+FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+NOCITE_ALL = re.compile(r"^nocite:.*?@\*", re.M | re.S)
+NOT_PROSE = re.compile(r"^(```|~~~).*?^\1[^\n]*$|<!--.*?-->", re.M | re.S)
 
 
 def brace_body(text: str, open_at: int) -> tuple[str, int]:
@@ -133,27 +144,25 @@ def parse_bib(text: str):
 
 
 def cited_keys(docs: list[Path]) -> tuple[set[str], bool]:
-    """Every key cited across the documents, and whether \\nocite{*} appeared."""
+    """Every key cited across the chapter sources, and whether nocite @* appeared."""
     keys: set[str] = set()
     star = False
     for doc in docs:
-        text = re.sub(r"(?<!\\)%.*$", "", doc.read_text(), flags=re.M)
-        for m in NOCITE.finditer(text):
-            if m.group(1).strip() == "*":
-                star = True
-        for m in CITE.finditer(text):
-            for k in m.group(1).split(","):
-                if k.strip() and k.strip() != "*":
-                    keys.add(k.strip())
+        text = doc.read_text()
+        front = FRONT_MATTER.match(text)
+        if front:
+            star = star or bool(NOCITE_ALL.search(front.group(1)))
+            text = text[front.end():]
+        keys.update(qmd.citation_keys(NOT_PROSE.sub(" ", text)))
     return keys, star
 
 
 def main(argv: list[str]) -> int:
     args = [Path(a) for a in argv]
     bib = next((a for a in args if a.suffix == ".bib"), BIB)
-    docs = [a for a in args if a.suffix == ".tex"]
+    docs = [a for a in args if a.suffix == ".qmd"]
     if not docs:
-        docs = [ROOT / d for d in DOCS]
+        docs = sorted(SOURCES.glob("*.qmd")) if SOURCES.is_dir() else []
     docs = [d for d in docs if d.exists()]
 
     if not bib.exists():
@@ -201,9 +210,9 @@ def main(argv: list[str]) -> int:
             warnings += 1
 
     if not docs:
-        # The manuscript may not be written yet. Say so rather than reporting a
+        # No chapter may be written yet. Say so rather than reporting a
         # cross-check that never ran as a clean one.
-        print("SKIP citation cross-check (no .tex document found)")
+        print("SKIP citation cross-check (no chapter source under src/)")
     else:
         cited, star = cited_keys(docs)
         for key in sorted(cited - set(defined)):

@@ -1,21 +1,31 @@
-# `scripts/checks/` — the prose gates
+# `scripts/checks/` — the chapter gates
 
-These are the automated guards on everything the book says, as opposed to everything it computes.
-They read the chapter sources under `src/` and `references.bib`, and they block a merge when a hard rule is broken.
-CI runs them on every push, and a human still reads the prose afterwards.
+These are the automated guards on everything the book says and on the notebooks that say it.
+They read the chapter sources under `src/`, `references.bib` and the committed notebooks under `notebooks/`, and they block a merge when a hard rule is broken.
+CI runs them on every push without executing a notebook, and a human still reads the prose afterwards.
 
 ```bash
 python scripts/checks/run_all.py             # exit 1 on any hard violation
 python scripts/checks/run_all.py --publish   # additionally fail on a [PENDING] or [FILL] marker
 ```
 
+| Gate | What it refuses |
+|------|-----------------|
+| `style.py` | Prose that breaks a hard rule of the house style. |
+| `prose_numbers.py` | A number typed into prose by hand. |
+| `references.py` | A citation without an entry, or an entry a reader cannot resolve. |
+| `notebooks.py` | A chapter whose notebook is missing, failed, leaks a home folder or is stale. |
+| `source_notes.py` | A figure without a note that credits the source textbook (copyright guard). |
+| `text_overlap.py` | A long run of words copied from the source textbook (copyright guard). |
+
 A gate with nothing to read prints `SKIP`, never a clean result.
-Before the first chapter exists, the style gate and the placeholder gate both skip, and the bibliography gate skips until `references.bib` exists.
+Before the first chapter exists, every gate skips, and the bibliography gate skips until `references.bib` exists.
+The two guard gates skip unless `companion_guard.enabled` is true in `book.yml`.
 An unconfigured gate must never look like a satisfied one.
 
-The chapter gates arrive with step 5 of issue #1.
-They teach `style.py` to read a `.qmd` chapter, with exemptions for book elements, and they add a gate on hand-typed numbers in prose, a freshness check on the notebooks, and the optional source-note and overlap checks for a book that follows a copyrighted textbook.
-Until then `style.py` and `references.py` still read LaTeX, which no file of this repository holds.
+`qmd.py` is not a gate, but the reader that every prose gate shares.
+It drops what is not prose: front matter, code, math, comments, HTML, tables, images and rows of badges.
+It keeps a bold run-in head apart from the sentence that follows it, and it tells a citation such as `[@solow1956]` from a cross-reference such as `@fig-growth`.
 
 ## `style.py` — the writing rules
 
@@ -29,12 +39,49 @@ Warnings report and exit 0, because they flag a candidate rather than a defect.
 | H3 | No contractions. |
 | H4 | No possessive apostrophe on a common noun. |
 | H5 | Every paragraph has at least three sentences. |
-| W1 | A sentence runs longer than thirty words. |
-| W2 | A decimal is typed in prose. |
+| W1 | A line runs longer than thirty words. |
 | W3 | A `[PENDING]` placeholder survives. |
 
-Anything that is genuinely short says so in the source, with a reason.
-A waiver with no reason is itself a hard violation, because an escape hatch that costs nothing to use stops meaning anything.
+A book is made of short pieces, so H5 does not apply to every block.
+A list, a callout, a hint or a solution in `<details>`, and a quotation are exempt.
+So are a source note, a "Your turn" prompt and a practice problem.
+A lead-in is exempt too, when it ends with a colon or runs into a code cell, a list, a table, an image or a callout.
+Display math does not end a paragraph, so an equation does not split the argument around it.
+Anything else that is genuinely short says so on the line before it, with a reason:
+
+```markdown
+<!-- style: allow-short-paragraph the chapter ends on one sentence by design -->
+```
+
+A waiver with no reason is itself a hard violation.
+An escape hatch that costs nothing to use soon stops meaning anything.
+The reason also tells the next reader why the paragraph was left short.
+
+## `prose_numbers.py` — no number typed by hand
+
+A computed number belongs in a code cell that prints the sentence around it.
+The saved output of the notebook is then the only place the number is written, and the notebook gate proves that it is current.
+
+| Code | Rule |
+|------|------|
+| N1 | A digit is typed in prose, outside the allowlist. |
+| N2 | A number is set alone in a code span, such as `` `0.42` ``. |
+| N3 | A `<!-- num: cited KEY -->` waiver names a key that is not in `references.bib`. |
+
+The allowlist holds what is never a result:
+
+- years and decades;
+- references such as Chapter 5, Fig. 3 or Appendix C.5, and an equation number such as (1);
+- a name with a digit, such as G7 or COVID-19;
+- the number of a list item or of a run-in head, and a century.
+
+Math, code, link addresses and citations are not read.
+A constant quoted from a source may be typed on a line that cites the source, with `[@key]` or `@key`, or that ends with `<!-- num: cited KEY -->`.
+The bibliography gate checks every cited key, and N3 checks the key of a waiver.
+
+Math is not read, because the equations and the parameter values of a model belong there.
+That leaves one hole: a result typed as `$0.42$` passes this gate.
+A reviewer therefore reads any math that holds a decimal, and the pull request template asks for that check.
 
 ## `references.py` — the bibliography
 
@@ -46,21 +93,46 @@ This check reads `references.bib` directly rather than trusting a rendered page.
 |------|------|
 | R1 | A required field is missing for the entry type. |
 | R2 | A DOI is dressed with a scheme or a `doi.org` prefix, or does not parse. |
-| R3 | A key is cited in the prose but not defined in the bibliography. |
+| R3 | A key is cited in a chapter but not defined in the bibliography. |
 | R4 | The same key is defined twice. |
 | W1 | An entry is defined but never cited. |
 | W2 | A key does not follow the `firstauthorYYYY` convention. |
 | W3 | An entry ends with a comma before its closing brace. |
 
+The chapters cite in Pandoc syntax, and `nocite: "@*"` in the front matter of a chapter counts every entry as cited.
 An R is something a reader cannot resolve, so it blocks a merge.
 A W is a house convention, so it informs a human instead of stopping the work.
-Move a rule across that line by editing the sets at the top of the file, and never by silencing the output.
+Resolving the identifier remains the human step, because a correct render proves nothing about the entry that produced it.
 
-Resolving the identifier remains the human step.
-A correct render proves nothing about the entry that produced it.
+## `notebooks.py` — the committed notebooks
+
+It applies the rules of stage 04 (`code/04_validate.py`) to the committed notebooks, without a kernel.
+
+| Code | Rule |
+|------|------|
+| A | Every chapter of `book.yml` has a valid `notebooks/<slug>.ipynb`. |
+| B | Every code cell ran, in order, and no output is an error. |
+| C | No output prints a home folder, such as `/Users/<name>` or `/home/<name>`. |
+| D | The freshness record matches the source, the token values, the data, the notebook lock and the pipeline code. |
+| E | No notebook in `notebooks/` is missing from the table of contents. |
+
+Rule C looks for any home folder, because CI runs on a machine other than the one that executed the notebook.
+A stale notebook is fixed by running `python code/run_all.py` where the notebook kernel exists and committing what it changes, never by editing a notebook or its record.
+The notebook and its record then change in the same commit as the inputs that made them stale.
+
+## `source_notes.py`, `text_overlap.py` — the copyright guard
+
+A book that follows a copyrighted textbook turns on `companion_guard` in `book.yml`.
+`source_notes.py` then requires every figure in a notebook to be followed by a note that starts `**Source`, names the textbook and links to it (S1 to S3).
+`text_overlap.py` lists every run of ten or more words that a chapter shares verbatim with the text of its source chapter (T1); `--min N` changes the length.
+
+The source text lives in `vault/<slug>.txt`, `.md` or `.tex`, in the git-ignored `vault/` folder, because it is the copyrighted work of another author.
+CI never holds it, so the overlap gate prints `SKIP` there and protects the book only on a machine that does.
+A quotation in quotation marks or in a block quote is not compared, because quoting with a citation is how a book uses the exact words of another author.
 
 ## `risk_gate.py`, `repo_hygiene.py` — the repository guards
 
 These two read no prose.
-`risk_gate.py` classifies a pull request as low or high risk and holds a high one until the owner adds the `desk-reviewed` label, and `repo_hygiene.py` refuses huge files, key files, nested repositories and unannounced raw data.
+`risk_gate.py` classifies a pull request as low or high risk, and holds a high one until the owner adds the `desk-reviewed` label.
+`repo_hygiene.py` refuses huge files, key files, nested repositories and unannounced raw data.
 Both run in their own workflows, and their docstrings state every rule.

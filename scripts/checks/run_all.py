@@ -1,19 +1,26 @@
-"""Run every prose check on the book sources that ship.
+"""Run every prose and notebook gate on the book that ships.
 
     python scripts/checks/run_all.py              report; exit 1 on hard violations
     python scripts/checks/run_all.py --publish    additionally fail on any [PENDING]
                                                   or [FILL] marker left in a source
 
-The default run is the one CI runs on every push: the style rules and the
-bibliography, over every chapter source under src/. `--publish` adds the gate
-that only matters when the book is about to leave the building: no placeholder
-survives in a page a reader would see.
+The default run is the one CI runs on every push, over every chapter source
+under src/ and every committed notebook, without executing anything:
 
-AN UNCONFIGURED GATE MUST NEVER LOOK LIKE A SATISFIED ONE. When there is no
-chapter source yet, the style gate prints SKIP rather than a clean result, so a
-run over nothing can never be mistaken for a run that found nothing wrong.
-The chapter gates of issue #6 (numbers in prose, notebook freshness, source
-notes) are added to this runner by that issue.
+  style.py          the hard rules of the house style on chapter prose
+  prose_numbers.py  no number typed into prose by hand
+  references.py     the bibliography is well formed and matches the citations
+  notebooks.py      every chapter has a notebook that ran cleanly and is fresh
+  source_notes.py   the copyright guard: every figure credits the source
+  text_overlap.py   the copyright guard: no long run of the source text
+
+The two guard gates run only when `companion_guard.enabled` is true in
+book.yml. `--publish` adds the gate that only matters when the book is about to
+leave the building: no placeholder survives in a page a reader would see.
+
+AN UNCONFIGURED GATE MUST NEVER LOOK LIKE A SATISFIED ONE. A gate with nothing
+to read prints SKIP rather than a clean result, so a run over nothing can never
+be mistaken for a run that found nothing wrong.
 """
 from __future__ import annotations
 
@@ -25,6 +32,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 SOURCES = ROOT / "src"
 MARKERS = ("[PENDING", "[FILL")
+GATES = ("style.py", "prose_numbers.py", "references.py", "notebooks.py",
+         "source_notes.py", "text_overlap.py")
 
 
 def sources() -> list[Path]:
@@ -51,17 +60,17 @@ def placeholder_gate(docs: list[Path]) -> int:
 
 
 def main(argv: list[str]) -> int:
-    publish = "--publish" in argv
-    docs = sources()
+    unknown = [a for a in argv if a != "--publish"]
+    if unknown:
+        print(f"unknown option(s): {' '.join(unknown)}", file=sys.stderr)
+        print("usage: run_all.py [--publish]", file=sys.stderr)
+        return 2
     rc = 0
-    if docs:
-        rc |= subprocess.call([sys.executable, str(HERE / "style.py"),
-                               *map(str, docs)])
-    else:
-        print("SKIP style (no chapter source under src/ yet)", flush=True)
-    rc |= subprocess.call([sys.executable, str(HERE / "references.py"),
-                           *map(str, docs)])
-    if publish:
+    for gate in GATES:
+        print(f"--- {gate}", flush=True)
+        rc |= subprocess.call([sys.executable, str(HERE / gate)])
+    if "--publish" in argv:
+        docs = sources()
         if docs:
             rc |= placeholder_gate(docs)
         else:
