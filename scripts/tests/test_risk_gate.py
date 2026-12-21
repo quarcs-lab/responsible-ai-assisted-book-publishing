@@ -166,6 +166,11 @@ def test_plain_prose_with_math_emphasis_and_a_citation_stays_low():
     ("See //example.org today.", "link scheme"),
     ("It grows\x00 quietly.", "control"),
     ("It grows\u200b quietly.", "control"),
+    ("As shown [see <img src=x onerror=alert()> @solow1956].", "outside plain prose"),   # a prefix is rendered
+    ("As shown [@solow1956, <b>here</b>].", "outside plain prose"),                    # and so is a suffix
+    ("As shown [see `code` @solow1956].", "outside plain prose"),
+    ("As shown [see https://example.org @solow1956].", "web address"),
+    ("As shown [see {{< meta x >}} @solow1956].", "outside plain prose"),
 ])
 def test_anything_off_the_prose_allowlist_is_high(line, why):
     assert why in R.prose_problem(line), line
@@ -186,6 +191,7 @@ def test_only_a_citation_key_may_hold_a_digit(line):
     "- Capital grows, and output follows.",
     "**The question.** Why does capital stop growing?",
     "As argued [see @solow1956; @swan1956], and @mankiw1992 agree.",
+    "As argued [see *the* original paper by @solow1956, and later work].",
     "@fig-growth shows it, with $\\alpha$ and $\\frac{s}{n + \\delta}$ and $k^{\\alpha}$.",
     "¿Por qué crece? «Porque sí» — dijo Solow…",
     "Note: capital stops growing when investment equals wear.",

@@ -236,7 +236,9 @@ def prose_problem(line: str) -> str | None:
         else:
             if i == 0:
                 part = LIST_ITEM.sub(" ", HEADING.sub(" ", part))
-            part = CITE_BRACKET.sub(" ", part).replace(CITED, " ")
+            # Only the brackets and the keys go: Pandoc renders the prefix and suffix of a
+            # citation as inline Markdown, so they face the same checks as the prose around them.
+            part = CITE_BRACKET.sub(lambda m: " " + m.group(0)[1:-1] + " ", part).replace(CITED, " ")
             if re.search(r":\S|//", part):
                 return "a web address or a link scheme"
             bad = {c for c in part if not (c.isalpha() or c in PROSE_MARKS)}
