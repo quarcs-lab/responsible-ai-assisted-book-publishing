@@ -145,6 +145,17 @@ def test_run_in_head_is_not_a_second_sentence(tmp_path, capsys):
     assert style(tmp_path, capsys, text)[0] == 0
 
 
+def test_an_abbreviation_is_only_a_whole_word(tmp_path, capsys):
+    """"p." is the abbreviation of page, but the end of "step." is a full stop (issue #24)."""
+    ends = "We take one more step.\nThe chart colors each group.\nNothing else can help.\n"
+    assert style(tmp_path, capsys, ends)[0] == 0
+    hard, _, out = style(tmp_path, capsys, "We take one more step. Then we stop.\nA second line.\nA third line.\n")
+    assert hard == 1 and ": H1 " in out
+    real = ("See p. 12 and pp. 3-4, as in Fig. 3, Figs. 4 and 5, the U.S. data and e.g. Japan.\n"
+            "A second line.\nA third line.\n")
+    assert style(tmp_path, capsys, real)[0] == 0
+
+
 def test_short_paragraph_is_h5(tmp_path, capsys):
     hard, _, out = style(tmp_path, capsys, "Only one sentence.\n\n## Next\n")
     assert hard == 1 and "H5 paragraph has 1 sentence(s)" in out
