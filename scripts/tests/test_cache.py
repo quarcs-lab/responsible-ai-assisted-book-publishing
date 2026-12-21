@@ -181,3 +181,19 @@ def test_the_documented_blind_spot_same_size_and_mtime(toy):
     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
     assert toy.run() == []
     assert toy.run(force=True) == ["a", "b"]
+
+
+def test_one_script_run_per_chapter_keeps_one_record_per_chapter(tmp_path):
+    script = tmp_path / "code" / "per_chapter.py"
+    script.parent.mkdir()
+    script.write_text("pass\n")
+    (tmp_path / "a.txt").write_text("a")
+    (tmp_path / "b.txt").write_text("b")
+    one = Stage(script, inputs=(tmp_path / "a.txt",), args=("ch01-one",))
+    two = Stage(script, inputs=(tmp_path / "b.txt",), args=("ch02-two",))
+    assert (one.name, two.name) == ("per_chapter.py ch01-one", "per_chapter.py ch02-two")
+    cache = CACHE.Cache(tmp_path, tmp_path / "manifest.json")
+    cache.record(one, cache.check(one)[1])
+    assert cache.check(one)[0] and not cache.check(two)[0]
+    (tmp_path / "b.txt").write_text("changed")
+    assert cache.check(one)[0]

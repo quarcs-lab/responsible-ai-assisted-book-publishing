@@ -71,6 +71,7 @@ def test_a_good_book_loads(root):
     assert book.source("ch01-intro") == root / "src" / "ch01-intro.qmd"
     assert book.site.checkout == (root / ".." / "book-site").resolve()
     assert book.languages == ("es", "ja") and not book.guard.enabled
+    assert book.site.branch == "main"
 
 
 @pytest.mark.parametrize("changes, needle", [
@@ -84,6 +85,7 @@ def test_a_good_book_loads(root):
     ({"license__content_url": "http://example.org"}, "https://"),
     ({"public__site__repo": "not-a-repo"}, "OWNER/NAME"),
     ({"public__hub__url": "ftp://x"}, "https://"),
+    ({"public__site__branch": "main; rm -rf"}, "not a branch name"),
     ({"public__site__checkout": "site"}, "inside this repository"),
     ({"public__site__checkout": "."}, "inside this repository"),
     ({"public__hub__repo": "org/book-site"}, "different repositories"),

@@ -56,13 +56,13 @@ def banner(lines: list[str]) -> None:
     print("+" + "-" * width + "+")
 
 
-def run_stage(stage: str, env: dict) -> None:
-    path = (HERE / stage).resolve()
-    print(f"=== running {pathlib.Path(stage).name} ===", flush=True)
-    result = subprocess.run([sys.executable, str(path)], env=env, cwd=str(ROOT))
+def run_stage(stage: Stage, env: dict) -> None:
+    print(f"=== running {stage.name} ===", flush=True)
+    result = subprocess.run([sys.executable, str(stage.script.resolve()), *stage.args],
+                            env=env, cwd=str(ROOT))
     if result.returncode != 0:
         raise SystemExit(
-            f"{pathlib.Path(stage).name} exited {result.returncode}. "
+            f"{stage.name} exited {result.returncode}. "
             "Nothing after it ran, so the committed outputs are still "
             "consistent with the last successful run.")
 
@@ -70,7 +70,7 @@ def run_stage(stage: str, env: dict) -> None:
 def run_cached(stages: list[Stage], env: dict, cache: Cache, force: bool,
                run=None) -> int:
     """Run each stage unless it is up to date; return how many ran."""
-    run = run or (lambda stage: run_stage(stage.name, env))
+    run = run or (lambda stage: run_stage(stage, env))
     cache.use_environment(env)
     ran = 0
     for stage in stages:

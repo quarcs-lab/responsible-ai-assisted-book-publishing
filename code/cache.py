@@ -49,14 +49,17 @@ CHUNK = 1 << 20
 
 @dataclass(frozen=True)
 class Stage:
-    """A pipeline stage: its script, the data it reads, the files it writes."""
+    """A pipeline stage: its script and arguments, the data it reads, the files
+    it writes. A script run once per chapter is one stage per chapter, and the
+    arguments are part of its name, so each chapter has its own record."""
     script: pathlib.Path
     inputs: tuple[pathlib.Path, ...] = ()
     outputs: tuple[pathlib.Path, ...] = ()
+    args: tuple[str, ...] = ()
 
     @property
     def name(self) -> str:
-        return self.script.name
+        return " ".join((self.script.name, *self.args))
 
 
 def local_modules(script: pathlib.Path) -> list[pathlib.Path]:
