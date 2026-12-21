@@ -44,11 +44,11 @@ The labor-market model takes three parameters and a minimum wage, and gives back
 
 **Road map.**
 
-1. [Measuring the facts: rates, ratios and the output gap](#measuring-the-facts-rates-ratios-and-the-output-gap): inflation, the [key relations](#deriving-the-key-relations) between the labor-market ratios, and the output gap. 2.
-   [Growth rates and compound growth](#growth-rates-and-compound-growth): [compound growth](#solving-compound-growth), the average growth rate and the rule of 70. 3.
-   [How a model works: the labor market](#how-a-model-works-the-labor-market): the [assumptions](#assumptions), [solving the model](#solving-the-model), and [what the model predicts](#what-the-model-predicts-1). 4.
-   [Extension: a minimum wage](#extension-a-minimum-wage): what happens when a law puts a floor under the wage. 5.
-   [Model in code](#model-in-code): the key results as Python functions, checked with numbers.
+1. [Measuring the facts: rates, ratios and the output gap](#measuring-the-facts-rates-ratios-and-the-output-gap): inflation, the [key relations](#deriving-the-key-relations) between the labor-market ratios, and the output gap.
+2. [Growth rates and compound growth](#growth-rates-and-compound-growth): [compound growth](#solving-compound-growth), the average growth rate and the rule of 70.
+3. [How a model works: the labor market](#how-a-model-works-the-labor-market): the [assumptions](#assumptions), [solving the model](#solving-the-model), and [what the model predicts](#what-the-model-predicts-1).
+4. [Extension: a minimum wage](#extension-a-minimum-wage): what happens when a law puts a floor under the wage.
+5. [Model in code](#model-in-code): the key results as Python functions, checked with numbers.
    Every later section reuses these functions.
 
 **Notation.** A bar over a letter marks a **parameter**: a number the model builder chooses, such as $\bar{a}$ or $\bar{f}$.
@@ -529,7 +529,12 @@ The wage is 14, employment is $60 - 14 = 46$ hours, and by equation (8) unemploy
 :::
 
 ::: {.callout-note .mo-recap title="Recap"}
-- **Rates and ratios make the facts comparable:** inflation, unemployment and deficits are percentages, not totals ([Fig. 3](#fig.-3-inflation-rates-in-certain-rich-countries)). - **The labor-market ratios are linked:** $e = p(1-u)$, so the employment ratio falls when unemployment rises or when people leave the labor force ([Fig. 2](#fig.-2-the-u.s.-employment-population-ratio)). - **The output gap** measures how far output is from potential, $100(Y_t/Y^{pot}_t - 1)$. - **Growth compounds:** $y_t = y_0(1+g)^t$ is a straight line on a ratio scale, and the rule of 70 turns a growth rate into a doubling time ([Fig. 1](#fig.-1-gdp-per-person-in-six-countries), [Fig. 7](#fig.-7-per-capita-gdp-in-the-united-states)). - **A model turns inputs into outcomes:** in the labor market, $w^* = (\bar{f}-\bar{\ell})/(1+\bar{a})$ and $L^* = (\bar{a}\bar{f}+\bar{\ell})/(1+\bar{a})$ ([Fig. 8](#fig.-8-the-labor-market)). - **A binding minimum wage creates unemployment** of $(1+\bar{a})(\bar{w}_{\min} - w^*)$ hours ([Fig. 6](#fig.-6-the-structure-of-economic-models)).
+- **Rates and ratios make the facts comparable:** inflation, unemployment and deficits are percentages, not totals ([Fig. 3](#fig.-3-inflation-rates-in-certain-rich-countries)).
+- **The labor-market ratios are linked:** $e = p(1-u)$, so the employment ratio falls when unemployment rises or when people leave the labor force ([Fig. 2](#fig.-2-the-u.s.-employment-population-ratio)).
+- **The output gap** measures how far output is from potential, $100(Y_t/Y^{pot}_t - 1)$.
+- **Growth compounds:** $y_t = y_0(1+g)^t$ is a straight line on a ratio scale, and the rule of 70 turns a growth rate into a doubling time ([Fig. 1](#fig.-1-gdp-per-person-in-six-countries), [Fig. 7](#fig.-7-per-capita-gdp-in-the-united-states)).
+- **A model turns inputs into outcomes:** in the labor market, $w^* = (\bar{f}-\bar{\ell})/(1+\bar{a})$ and $L^* = (\bar{a}\bar{f}+\bar{\ell})/(1+\bar{a})$ ([Fig. 8](#fig.-8-the-labor-market)).
+- **A binding minimum wage creates unemployment** of $(1+\bar{a})(\bar{w}_{\min} - w^*)$ hours ([Fig. 6](#fig.-6-the-structure-of-economic-models)).
 :::
 
 <!-- cell -->
@@ -3206,7 +3211,8 @@ Taking logs of equation (1) turns the product into a sum, so the change of $\ln 
 
 - **Spain:** $\Delta\ln e = \ln(43.7/53.5) = -0.202$.
   The participation part is $\ln(59.13/58.28) = +0.015$, and the unemployment part is $\ln(0.739/0.918) = -0.217$.
-  Higher unemployment explains 107 percent of the fall; participation explains $-7$ percent, because it rose and so softened the fall. - **United States:** $\Delta\ln e = \ln(58.1/62.0) = -0.065$.
+  Higher unemployment explains 107 percent of the fall; participation explains $-7$ percent, because it rose and so softened the fall.
+- **United States:** $\Delta\ln e = \ln(58.1/62.0) = -0.065$.
   The participation part is $-0.035$ (54 percent of the fall), and the unemployment part is $-0.030$ (46 percent).
 
 (c) In the United States, about half of the drop in the share of adults with a job came from people who stopped looking for work.
