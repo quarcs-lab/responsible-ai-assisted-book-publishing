@@ -48,7 +48,12 @@
     "without a prompt: pull places only a missing file whose digest is committed in",
     "data/STORE.lock, and never overwrites one. push uploads to a release, so it",
     "asks, as do gh release upload, create and edit. Deleting a release or an asset",
-    "is denied, because an older commit may still need the bytes it holds."
+    "is denied, because an older commit may still need the bytes it holds.",
+    "",
+    "NOTEBOOK ENVIRONMENT (step 3 of issue #1). code/tools/nbenv.py check, build,",
+    "probe and compare run without a prompt: build writes only the git-ignored",
+    ".venv-nb/. pin asks, because it moves the notebooks to other Colab versions,",
+    "and a version change is an event with its own issue."
   ],
   "permissions": {
     "allow": [
@@ -59,6 +64,10 @@
       "Bash(.venv/bin/python code/tools/datastore.py status*)",
       "Bash(.venv/bin/python code/tools/datastore.py verify*)",
       "Bash(.venv/bin/python code/tools/datastore.py pull*)",
+      "Bash(.venv/bin/python code/tools/nbenv.py check*)",
+      "Bash(.venv/bin/python code/tools/nbenv.py build*)",
+      "Bash(.venv/bin/python code/tools/nbenv.py probe*)",
+      "Bash(.venv/bin/python code/tools/nbenv.py compare*)",
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
@@ -151,6 +160,7 @@
       "Bash(git push)",
       "Bash(git push origin HEAD*)",
       "Bash(.venv/bin/python code/tools/datastore.py push*)",
+      "Bash(.venv/bin/python code/tools/nbenv.py pin*)",
       "Bash(gh release upload*)",
       "Bash(gh release create*)",
       "Bash(gh release edit*)",
