@@ -181,6 +181,28 @@ def test_a_record_that_names_a_path_outside_the_checkout_is_refused(world, tmp_p
     assert outside.read_text() == "keep me\n"
 
 
+@pytest.mark.parametrize("rel", ["../outside.txt", "/etc/hosts", ".git/config", ".GIT/config", ".Git/hooks/pre-commit",
+                                 "notebooks/.git/config", "a/./b", "a//b", "_SITE/index.html", ".Book-Publish.json",
+                                 "a\\b", "C:/x", ""])
+def test_a_path_the_tool_must_never_touch_is_refused(rel):
+    sys.path.insert(0, str(PUBLISH.parent))
+    import publish as P
+    assert not P.safe(rel)
+
+
+def test_a_record_that_names_a_git_file_in_another_case_is_refused(world):
+    root, site = world
+    publish(root, "site")
+    hook = site / ".git" / "description"
+    data = json.loads((site / ".book-publish.json").read_text())
+    data["files"][".GIT/description"] = hashlib.sha256(hook.read_bytes()).hexdigest()
+    (site / ".book-publish.json").write_text(json.dumps(data))
+    before = hook.read_bytes()
+    r = publish(root, "site")
+    assert r.returncode == 1 and "would never write" in r.stdout
+    assert hook.read_bytes() == before
+
+
 def test_it_needs_a_build_and_a_git_checkout(world):
     root, site = world
     shutil.rmtree(site / ".git")

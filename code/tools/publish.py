@@ -59,11 +59,25 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+RESERVED = {".git", RECORD, *QUARTO_OWN}
+
+
 def safe(rel: str) -> bool:
-    """A path the tool may write: relative, inside the checkout, never git's own or the record."""
-    p = PurePosixPath(rel)
-    return bool(rel) and not p.is_absolute() and ".." not in p.parts and "\\" not in rel \
-        and p.parts[0] not in (".git", *QUARTO_OWN) and rel != RECORD
+    """A path the tool may write: plain parts inside the checkout, never git's own, Quarto's or the record.
+
+    Every part is compared case-folded, because the default file system of a Mac
+    and of Windows ignores case: .GIT/config there is .git/config.
+    """
+    parts = rel.split("/")
+    return bool(rel) and "\\" not in rel and ":" not in rel and not rel.startswith("/") \
+        and all(part not in ("", ".", "..") and part.casefold() not in {r.casefold() for r in RESERVED}
+                for part in parts)
+
+
+def inside(dst: Path, rel: str) -> bool:
+    """Whether the path resolves inside the checkout and outside its .git folder."""
+    path, top = (dst / rel).resolve(), dst.resolve()
+    return top in path.parents and not (path == top / ".git" or (top / ".git") in path.parents)
 
 
 def built(src: Path) -> dict[str, bytes]:
@@ -111,10 +125,17 @@ def plan(src: Path, dst: Path) -> dict:
     if problems:
         return {"problems": problems, "edited": [], "foreign": [], "write": [], "remove": [], "files": {},
                 "record": False}
+    problems += [f"the build holds a path this tool would never write: {rel!r}" for rel in new if not safe(rel)]
+    if problems:
+        return {"problems": problems, "edited": [], "foreign": [], "write": [], "remove": [], "files": {},
+                "record": False}
     edited, foreign, write, remove = [], [], [], []
     for rel in sorted(set(new) | set(old)):
         if through_link(dst, rel):
             problems.append(f"{rel} is or passes through a symbolic link in the checkout")
+            continue
+        if not inside(dst, rel):
+            problems.append(f"{rel} resolves outside the checkout or into its .git folder")
             continue
         here = dst / rel
         current = here.read_bytes() if here.is_file() else None
