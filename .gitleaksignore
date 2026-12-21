@@ -1,0 +1,9 @@
+# Findings of gitleaks that were checked by hand and hold no secret.
+# One fingerprint per line, commit:file:rule:line, exactly as gitleaks prints it,
+# so each line silences one finding in one commit and nothing else.
+# Add a line only in a pull request that says what the value is (D-0013).
+
+# The "tokens" entry of a freshness record: a SHA-256 of the public book.yml
+# values the chapter tokens were filled with (PR #22). The key is "values"
+# since 45df481, and a test keeps every key clear of credential words.
+e863fd22df75c57e8c24810e1f7317908de35ecc:notebooks/ch01-introduction-to-macroeconomics.ipynb:generic-api-key:8109
