@@ -135,5 +135,6 @@ A quotation in quotation marks or in a block quote is not compared, because quot
 
 These two read no prose.
 `risk_gate.py` classifies a pull request as low or high risk, and holds a high one until the owner adds the `desk-reviewed` label.
+A chapter edit counts as low only when it changes prose alone: no code cell, no front matter, no digit, and a notebook whose code cells and outputs are untouched.
 `repo_hygiene.py` refuses huge files, key files, nested repositories and unannounced raw data.
 Both run in their own workflows, and their docstrings state every rule.

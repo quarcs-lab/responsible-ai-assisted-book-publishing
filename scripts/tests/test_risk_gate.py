@@ -7,7 +7,11 @@ low, what is high, and each way a desk-reviewed label can fail to count.
 from __future__ import annotations
 
 import importlib.util
+import json
 import pathlib
+import subprocess
+
+import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("risk_gate", ROOT / "scripts/checks/risk_gate.py")
@@ -49,10 +53,134 @@ def test_readme_inside_a_high_folder_is_high():
     assert cls(("notebooks/README.md", [])) == "high"
 
 
-def test_chapter_prose_is_high_until_the_chapter_gates_can_read_it():
+def test_a_chapter_edit_is_high_without_a_reader():
     # a chapter source mixes prose with code cells, and a diff hunk alone
     # cannot tell which side of a fence a line is on
     assert cls(("src/ch01-intro.qmd", ["The estimate is large between countries."])) == "high"
+
+
+# ------------------------------------------------- prose-only chapters (#13) ---
+SRC = ("---\ntitle: \"Intro\"\n---\n\n# Intro\n\nCapital grows.\n\n```{python}\nx = 1\nprint(x)\n```\n\n"
+       "It stops growing.\n")
+PROSE = SRC.replace("It stops growing.", "It stops growing, in the end.")
+
+
+def notebook(markdown="It stops growing.", source_hash="aaa", outputs=None, extra=None):
+    nb = {"nbformat": 4, "nbformat_minor": 5,
+          "metadata": {"book": {"slug": "ch01-intro", "executed_from": "aaa",
+                                "freshness": {"source": source_hash, "lock": "l", "tools": "t"}},
+                       **(extra or {})},
+          "cells": [{"cell_type": "markdown", "id": "m000", "metadata": {}, "source": "# 1. Intro"},
+                    {"cell_type": "code", "id": "c000", "metadata": {}, "source": "x = 1\nprint(x)",
+                     "execution_count": 1,
+                     "outputs": outputs if outputs is not None else [
+                         {"output_type": "stream", "name": "stdout", "text": "1\n"}]},
+                    {"cell_type": "markdown", "id": "m001", "metadata": {}, "source": markdown}]}
+    return json.dumps(nb)
+
+
+def reader(files):
+    def read(path):
+        if path not in files:
+            raise RuntimeError("404 Not Found")
+        return files[path]
+    return read
+
+
+PAIR = {"src/ch01-intro.qmd": (SRC, PROSE),
+        "notebooks/ch01-intro.ipynb": (notebook(), notebook("It stops growing, in the end.", "bbb"))}
+PAIR_CHANGES = [("src/ch01-intro.qmd", ["It stops growing.", "It stops growing, in the end."]),
+                ("notebooks/ch01-intro.ipynb", [])]
+
+
+def test_a_prose_only_chapter_edit_and_its_notebook_are_low():
+    assert R.classify(PAIR_CHANGES, reader(PAIR)) == ("low", [])
+
+
+def test_a_prose_only_source_alone_is_low():
+    # its stale notebook is the notebook gate's to refuse, which CI runs
+    assert R.classify(PAIR_CHANGES[:1], reader(PAIR))[0] == "low"
+
+
+@pytest.mark.parametrize("head,lines,why", [
+    (SRC.replace("x = 1", "x = 2"), ["x = 1", "x = 2"], "a code cell or the front matter changed"),
+    (SRC.replace('title: "Intro"', 'title: "Start"'), ['title: "Intro"', 'title: "Start"'],
+     "a code cell or the front matter changed"),
+    (SRC.replace("It stops growing.", "It stops growing in 2030."),
+     ["It stops growing.", "It stops growing in 2030."], "a changed line holds a digit"),
+    (SRC.replace("It stops growing.", "It stops.\n\n```{python}\ny = 0\n```\n"),
+     ["```{python}", "y = 0", "```"], "a code cell or the front matter changed"),
+])
+def test_a_chapter_edit_that_is_not_prose_alone_is_high(head, lines, why):
+    c, reasons = R.classify([("src/ch01-intro.qmd", lines)], reader({"src/ch01-intro.qmd": (SRC, head)}))
+    assert c == "high" and why in reasons[0]
+
+
+def test_a_chapter_without_a_patch_is_high():
+    c, reasons = R.classify([("src/ch01-intro.qmd", None)], reader(PAIR))
+    assert c == "high" and "no patch text" in reasons[0]
+
+
+@pytest.mark.parametrize("head,why", [
+    (notebook("It stops growing, in the end.", "bbb", outputs=[]), "a code cell or an output changed"),
+    (notebook("It stops growing, in the end.", "bbb", extra={"colab": {"x": 1}}),
+     "its metadata changed beyond the source hash"),
+    ("{not json", "does not parse"),
+])
+def test_a_notebook_that_changed_beyond_its_prose_is_high(head, why):
+    files = {**PAIR, "notebooks/ch01-intro.ipynb": (notebook(), head)}
+    c, reasons = R.classify(PAIR_CHANGES, reader(files))
+    assert c == "high" and len(reasons) == 1 and why in reasons[0]
+
+
+def test_a_notebook_without_its_chapter_source_is_high():
+    c, reasons = R.classify(PAIR_CHANGES[1:], reader(PAIR))
+    assert c == "high" and "changed without its chapter source" in reasons[0]
+
+
+def test_a_chapter_that_cannot_be_read_is_high():
+    c, reasons = R.classify([("src/ch09-new.qmd", ["A new chapter."])], reader({}))
+    assert c == "high" and "could not be read" in reasons[0] and "404" in reasons[0]
+
+
+def test_other_high_files_stay_high_beside_a_prose_edit():
+    c, reasons = R.classify(PAIR_CHANGES + [("code/02_notebooks.py", [])], reader(PAIR))
+    assert c == "high" and len(reasons) == 1 and "code/02_notebooks.py" in reasons[0]
+
+
+def test_a_path_outside_the_chapter_patterns_never_reaches_the_reader():
+    read = reader({})
+    for path in ["src/../book.yml", "src/sub/ch01.qmd", "notebooks/ch01-intro.ipynb.bak", "src/CH01.qmd"]:
+        assert R.classify([(path, [])], read)[0] == "high", path
+
+
+@pytest.mark.parametrize("base,path", [
+    ("0" * 40, "src/../book.yml"),                    # not a chapter path
+    ("0" * 40, "src/ch01-intro.qmd?ref=main"),        # a query smuggled into the path
+    ("main", "src/ch01-intro.qmd"),                   # a branch name, not a commit
+])
+def test_the_api_reader_refuses_before_any_call(base, path):
+    with pytest.raises(ValueError):
+        R.api_reader("o/r", base, "1" * 40)(path)
+
+
+def test_the_local_preview_reads_both_versions(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    run = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True)  # noqa: E731
+    run("init", "-q", "-b", "main")
+    run("config", "user.email", "t@example.org")
+    run("config", "user.name", "Test")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "ch01-intro.qmd").write_text(SRC)
+    run("add", ".")
+    run("commit", "-q", "-m", "base")
+    run("switch", "-q", "-c", "edit")
+    (tmp_path / "src" / "ch01-intro.qmd").write_text(PROSE)
+    run("commit", "-q", "-am", "prose")
+    assert R.classify(R.local_changes("main", "edit"), R.local_reader("main", "edit")) == ("low", [])
+    (tmp_path / "src" / "ch01-intro.qmd").write_text(PROSE.replace("x = 1", "x = 3"))
+    run("commit", "-q", "-am", "code")
+    assert R.classify(R.local_changes("main", "edit"), R.local_reader("main", "edit"))[0] == "high"
 
 
 def test_one_high_file_makes_the_whole_pr_high():

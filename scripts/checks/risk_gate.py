@@ -16,8 +16,20 @@ chapter sources, generated notebooks, companions, the site and hub skeletons,
 the book configuration, scripts, workflows, agent settings and hooks,
 CLAUDE.md, dependency files, the bibliography, and any path this list does not
 name. Unknown means high, because a new kind of file should be read before it
-is trusted. A rule that lets a prose-only edit of a chapter count as low comes
-with the chapter gates, which can tell prose from code in a chapter source.
+is trusted.
+
+ONE EXCEPTION: A PROSE-ONLY CHAPTER EDIT IS LOW (issue #13). The gate reads
+both versions of the file, never the diff alone, because a hunk cannot tell
+which side of a code fence a line is on. A changed `src/<slug>.qmd` is low when
+its front matter and every code cell are unchanged and no changed line holds a
+digit, so a phone never has to check a number. A changed
+`notebooks/<slug>.ipynb` is low when its chapter source changed in the same
+pull request, every code cell and output is identical, and its metadata
+differs at most in the source hash of its freshness record; stage 03 writes
+exactly that when only prose changed. The notebook gate, a required check,
+proves that the markdown of the notebook is what the source builds to (rule
+F). A file that cannot be read in both versions, a new or removed chapter
+among them, is high.
 
 THE LABEL. A high pull request passes only when all of these hold:
   1. the `desk-reviewed` label is on it now;
@@ -105,6 +117,82 @@ def classify_file(path: str, lines: list[str] | None) -> str | None:
     return "not on the low-risk list"
 
 
+CHAPTER = re.compile(r"src/([a-z0-9][a-z0-9-]*)\.qmd")
+NOTEBOOK = re.compile(r"notebooks/([a-z0-9][a-z0-9-]*)\.ipynb")
+FENCE_OPEN = re.compile(r"^\s*(`{3,}|~{3,})")
+FENCE_ONLY = re.compile(r"^\s*(`{3,}|~{3,})\s*$")
+
+
+def qmd_frame(text: str) -> list[str]:
+    """What a chapter source holds besides prose: its front matter and every code cell, in order."""
+    lines = text.split("\n")
+    frame, start = [], 0
+    if lines and lines[0].strip() == "---":
+        end = next((j for j in range(1, len(lines)) if lines[j].strip() == "---"), len(lines) - 1)
+        frame.append("\n".join(lines[:end + 1]))
+        start = end + 1
+    block: list[str] | None = None
+    for line in lines[start:]:
+        if block is None:
+            if FENCE_OPEN.match(line):
+                block = [line]
+        else:
+            block.append(line)
+            if FENCE_ONLY.match(line):
+                frame.append("\n".join(block))
+                block = None
+    if block is not None:
+        frame.append("\n".join(block))
+    return frame
+
+
+def chapter_edit(base: str, head: str, lines: list[str] | None) -> str | None:
+    """None when a chapter source changed prose alone, else why it is high."""
+    if lines is None:
+        return "chapter sources; no patch text to read"
+    if qmd_frame(base) != qmd_frame(head):
+        return "chapter sources; a code cell or the front matter changed"
+    if any(re.search(r"\d", line) for line in lines):
+        return "chapter sources; a changed line holds a digit"
+    return None
+
+
+def notebook_edit(base: str, head: str) -> str | None:
+    """None when a notebook changed in its markdown cells and its source hash alone."""
+    try:
+        old, new = json.loads(base), json.loads(head)
+    except ValueError:
+        return "generated notebooks; a version does not parse"
+
+    def code(nb):
+        return [c for c in nb.get("cells", []) if c.get("cell_type") != "markdown"]
+
+    def settings(nb):
+        meta = json.loads(json.dumps(nb.get("metadata", {})))
+        meta.get("book", {}).get("freshness", {}).pop("source", None)
+        return meta, nb.get("nbformat"), nb.get("nbformat_minor")
+
+    if code(old) != code(new):
+        return "generated notebooks; a code cell or an output changed"
+    if settings(old) != settings(new):
+        return "generated notebooks; its metadata changed beyond the source hash"
+    return None
+
+
+def prose_only(path: str, lines: list[str] | None, paths: set[str], read) -> str | None:
+    """None when a chapter source or its notebook changed prose alone, else why it is high."""
+    chapter = CHAPTER.fullmatch(path)
+    notebook = NOTEBOOK.fullmatch(path)
+    if notebook and f"src/{notebook.group(1)}.qmd" not in paths:
+        return "generated notebooks; changed without its chapter source"
+    try:
+        base, head = read(path)
+    except Exception as exc:  # noqa: BLE001 - any failure to read means high
+        return f"{'chapter sources' if chapter else 'generated notebooks'}; both versions could not be " \
+               f"read, as for a new or removed chapter ({str(exc)[:120]})"
+    return chapter_edit(base, head, lines) if chapter else notebook_edit(base, head)
+
+
 GATE_PATH = ".github/workflows/risk-gate.yml"
 PUSH_ACTIONS = ("opened", "synchronize", "reopened")
 
@@ -169,11 +257,16 @@ def label_freshness(label_at: str, gate_runs: list[dict], base_changes: list[str
     return True, "the label was given to the current head, and nothing moved since"
 
 
-def classify(changes: list[tuple[str, list[str] | None]]) -> tuple[str, list[str]]:
-    """('low' | 'high', reasons). `changes` holds (path, changed lines)."""
+def classify(changes: list[tuple[str, list[str] | None]], read=None) -> tuple[str, list[str]]:
+    """('low' | 'high', reasons). `changes` holds (path, changed lines);
+    `read(path)` returns the (base, head) texts of a file, or raises. Without
+    `read`, a chapter edit is always high."""
     reasons = []
+    paths = {path for path, _ in changes}
     for path, lines in changes:
         why = classify_file(path, lines)
+        if why and read is not None and (CHAPTER.fullmatch(path) or NOTEBOOK.fullmatch(path)):
+            why = prose_only(path, lines, paths, read)
         if why:
             reasons.append(f"`{path}`: {why}")
     return ("high" if reasons else "low"), reasons
@@ -228,10 +321,19 @@ def local_changes(base: str, head: str) -> list[tuple[str, list[str] | None]]:
     paths = [p for p in git("diff", "--no-renames", "--name-only", "-z", rng).split("\0") if p]
     out = []
     for p in paths:
-        wanted = p.startswith(".github/workflows/")
+        wanted = p.startswith(".github/workflows/") or CHAPTER.fullmatch(p)
         lines = changed_lines(git("diff", "--no-renames", "-U0", rng, "--", p)) if wanted else []
         out.append((p, lines))
     return out
+
+
+def local_reader(base: str, head: str):
+    """Read a file at the merge base and at the head, from local git."""
+    merge_base = git("merge-base", base, head).strip()
+
+    def read(path: str) -> tuple[str, str]:
+        return git("show", f"{merge_base}:{path}"), git("show", f"{head}:{path}")
+    return read
 
 
 def gh_api(path: str, jq: str, paginate: bool = False) -> list[str]:
@@ -244,10 +346,41 @@ def gh_api(path: str, jq: str, paginate: bool = False) -> list[str]:
     return [line for line in res.stdout.splitlines() if line.strip()]
 
 
+SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def api_reader(repo: str, base_sha: str, head_sha: str):
+    """Read a chapter file at the merge base and at the head, through the API.
+
+    Only a path the chapter patterns accept and a full commit SHA ever reach
+    the URL, so a file name chosen by the pull request cannot steer the call."""
+    def raw(path: str, ref: str) -> str:
+        if not (CHAPTER.fullmatch(path) or NOTEBOOK.fullmatch(path)) or not SHA.fullmatch(ref):
+            raise ValueError("not a chapter file at a commit")
+        res = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+                              f"repos/{repo}/contents/{path}?ref={ref}"], capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(res.stderr.strip()[:200])
+        return res.stdout
+
+    merge_base: list[str] = []
+
+    def read(path: str) -> tuple[str, str]:
+        if not (CHAPTER.fullmatch(path) or NOTEBOOK.fullmatch(path)):
+            raise ValueError("not a chapter file")
+        if not merge_base:
+            if not (SHA.fullmatch(base_sha) and SHA.fullmatch(head_sha)):
+                raise ValueError("the base or head is not a commit SHA")
+            merge_base.append(gh_api(f"repos/{repo}/compare/{base_sha}...{head_sha}",
+                                     ".merge_base_commit.sha")[0].strip())
+        return raw(path, merge_base[0]), raw(path, head_sha)
+    return read
+
+
 def api_facts(repo: str, pr: int, head_sha: str) -> dict:
     meta = json.loads(gh_api(f"repos/{repo}/pulls/{pr}",
-                             "{head: .head.sha, n: .changed_files, labels: [.labels[].name], created: .created_at,"
-                             " head_ref: .head.ref, head_repo: .head.repo.full_name}")[0])
+                             "{head: .head.sha, base: .base.sha, n: .changed_files, labels: [.labels[].name],"
+                             " created: .created_at, head_ref: .head.ref, head_repo: .head.repo.full_name}")[0])
     files = [json.loads(line) for line in gh_api(
         f"repos/{repo}/pulls/{pr}/files?per_page=100",
         ".[] | {filename, previous_filename, patch}", paginate=True)]
@@ -281,7 +414,7 @@ def api_facts(repo: str, pr: int, head_sha: str) -> dict:
         return label_freshness(label_at, runs, base_changes, pr, head)
 
     return {"meta": meta, "changes": changes, "nfiles": len(files), "events": events,
-            "changed_since": changed_since}
+            "changed_since": changed_since, "read": api_reader(repo, meta["base"], head_sha)}
 
 
 def report(lines: list[str]) -> None:
@@ -302,8 +435,8 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     if argv[0] == "classify":
-        cls, reasons = classify(local_changes(arg(argv, "--base", "origin/main"),
-                                              arg(argv, "--head", "HEAD")))
+        base, head = arg(argv, "--base", "origin/main"), arg(argv, "--head", "HEAD")
+        cls, reasons = classify(local_changes(base, head), local_reader(base, head))
         report([f"risk class: {cls.upper()}"] + [f"- {r}" for r in reasons])
         return 0
 
@@ -320,11 +453,11 @@ def main(argv: list[str]) -> int:
         return 1
     if facts["nfiles"] < meta["n"]:   # the files API stops at 3000; unseen means high
         facts["changes"].append(("(files beyond the API limit)", None))
-    cls, reasons = classify(facts["changes"])
+    cls, reasons = classify(facts["changes"], facts["read"])
     shown = reasons[:25] + ([f"... and {len(reasons) - 25} more"] if len(reasons) > 25 else [])
     if cls == "low":
         report(["## risk-gate: LOW risk, may merge from a phone once CI is green", "",
-                f"{meta['n']} file(s), all documentation, logs, or prose without numbers."])
+                f"{meta['n']} file(s), all documentation, logs, or chapter prose without numbers."])
         return 0
     ok, why = label_verdict(meta["labels"], facts["events"],
                             reviewers_from(os.environ.get("DESK_REVIEWERS")), facts["changed_since"])
