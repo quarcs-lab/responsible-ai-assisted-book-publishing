@@ -21,14 +21,14 @@ is trusted.
 ONE EXCEPTION: A PROSE-ONLY CHAPTER EDIT IS LOW (issue #13). The gate reads
 both versions of the file, never the diff alone, because a hunk cannot tell
 which side of a code fence a line is on. A changed `src/<slug>.qmd` is low when
-its front matter and every code cell are unchanged and no changed line holds a
-digit, so a phone never has to check a number, or markup that runs, embeds,
-links or restyles something (ACTIVE below). A changed
-`notebooks/<slug>.ipynb` is low when its chapter source changed in the same
-pull request, its cells pair up one to one and differ only in the text of
-markdown cells, and its metadata differs at most in the source hash of its
-freshness record; stage 03 writes
-exactly that when only prose changed. The notebook gate, a required check,
+its front matter and every fenced block are unchanged and every changed line
+is plain prose on an allowlist (prose_problem below): no digit, so a phone
+never has to check a number, and nothing that runs, embeds, links, styles or
+defines something. A changed `notebooks/<slug>.ipynb` is low when its chapter
+source changed in the same pull request, its cells pair up one to one and
+differ only in the text of markdown cells, and its metadata differs at most in
+the source hash of its freshness record; stage 03 writes exactly that when
+only prose changed. The notebook gate, a required check,
 proves that the markdown of the notebook is what the source builds to (rule
 F). A file that cannot be read in both versions, a new or removed chapter
 among them, is high.
@@ -66,6 +66,10 @@ import subprocess
 import sys
 from datetime import datetime
 from urllib.parse import quote
+
+# The shared chapter reader, standard library only, from the same base checkout.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import qmd  # noqa: E402
 
 LABEL = "desk-reviewed"
 LOW_FILES = {"LOG.md", "DECISIONS.md", "README.md"}
@@ -123,40 +127,94 @@ def classify_file(path: str, lines: list[str] | None) -> str | None:
 
 CHAPTER = re.compile(r"src/([a-z0-9][a-z0-9-]*)\.qmd")
 NOTEBOOK = re.compile(r"notebooks/([a-z0-9][a-z0-9-]*)\.ipynb")
-FENCE_OPEN = re.compile(r"^\s*(`{3,}|~{3,})")
-FENCE_ONLY = re.compile(r"^\s*(`{3,}|~{3,})\s*$")
-CITATION = re.compile(r"(?<![\w.])-?@[A-Za-z_][\w:.#$%&+?~/-]*")
-# Markup that a phone review cannot check, because it runs, embeds, links or
-# restyles something rather than saying it: code spans (Quarto executes
-# `{python} ...`), raw HTML and comments (<script>, <!-- cell -->), shortcodes,
-# link and image targets, reference definitions, attributes and divs, MathJax
-# commands that link or style, YAML block markers (a `---` block anywhere sets
-# document metadata), and table rows. A changed line holding any of them is high.
-ACTIVE = re.compile(r"`|<|>|\{\{|\]\(|\]:|\]\{|:::|\\(?:href|url|class|style|cssId|data|html|unicode|require)\b"
-                    r"|^\s*(?:-{3,}|\.{3}|\*{3,}|_{3,})\s*$|^\s*\|")
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+
+# A low chapter line is checked against an ALLOWLIST, never a list of known
+# dangers: whatever this does not name is high, so markup nobody thought of is
+# read at a desk. Outside math a changed line may hold letters, spaces, plain
+# punctuation, emphasis, a heading or list marker, a Quarto cross-reference
+# and a Pandoc citation. Inside $...$ it may hold letters, operators, braces
+# and the TeX commands below, none of which can link, load, style or define
+# anything. Citation keys are found with the reader the references gate uses
+# (qmd.citation_keys), so a key that is not in the bibliography fails that
+# gate, which every pull request must pass.
+PROSE_MARKS = set(" \t.,;:!?'\"()*_-/@‘’“”«»¿¡–—…")
+MATH_MARKS = set(" \t+-=*/^_(),.'|!:;[]{}")
+MATH_COMMANDS = set("""
+    alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa lambda mu nu xi pi
+    varpi rho varrho sigma varsigma tau upsilon phi varphi chi psi omega Gamma Delta Theta Lambda Xi
+    Pi Sigma Upsilon Phi Psi Omega
+    cdot times div pm mp ast star circ bullet frac dfrac tfrac sqrt left right big Big bigg Bigg
+    bar hat tilde dot ddot vec overline underline widehat widetilde prime
+    ln log exp max min sup inf lim arg sum prod int partial nabla infty
+    approx sim simeq equiv propto le leq ge geq lt gt ne neq ll gg
+    to gets rightarrow leftarrow Rightarrow Leftarrow leftrightarrow Leftrightarrow iff implies
+    uparrow downarrow quad qquad ldots cdots dots vdots
+    text textrm textit textbf mathrm mathit mathbf mathcal mathbb operatorname
+    in notin forall exists cup cap subset subseteq setminus emptyset varnothing mid vert Vert
+    langle rangle lbrace rbrace colon perp parallel neg land lor wedge vee top dagger
+""".split()) | set(",;:! {}|")
+YAML_KEY = re.compile(r"^\s*[A-Za-z_][\w-]*\s*:(\s|$)")
+HEADING = re.compile(r"^#{1,6}\s")
+LIST_ITEM = re.compile(r"^\s*[-*+]\s")
+CITE_BRACKET = re.compile(r"\[[^\[\]]*\bCITE\b[^\[\]]*\](?![(\[{])")
 
 
 def qmd_frame(text: str) -> list[str]:
-    """What a chapter source holds besides prose: its front matter and every code cell, in order."""
+    """What a chapter source holds besides prose: its front matter and every
+    fenced block, in order. A fence closes, as in CommonMark, only on a line of
+    the same character at least as long as the one that opened it."""
     lines = text.split("\n")
     frame, start = [], 0
     if lines and lines[0].strip() == "---":
-        end = next((j for j in range(1, len(lines)) if lines[j].strip() == "---"), len(lines) - 1)
+        end = next((j for j in range(1, len(lines)) if lines[j].strip() in ("---", "...")), len(lines) - 1)
         frame.append("\n".join(lines[:end + 1]))
         start = end + 1
     block: list[str] | None = None
+    opener = ""
     for line in lines[start:]:
+        m = FENCE.match(line)
         if block is None:
-            if FENCE_OPEN.match(line):
-                block = [line]
+            if m and not (m.group(1)[0] == "`" and "`" in m.group(2)):
+                block, opener = [line], m.group(1)
         else:
             block.append(line)
-            if FENCE_ONLY.match(line):
+            if m and m.group(1)[0] == opener[0] and len(m.group(1)) >= len(opener) and not m.group(2).strip():
                 frame.append("\n".join(block))
                 block = None
     if block is not None:
         frame.append("\n".join(block))
     return frame
+
+
+def prose_problem(line: str) -> str | None:
+    """None when a changed line is plain prose a phone can check, else what it holds."""
+    if not line.strip():
+        return None
+    text = qmd.CITE_KEY.sub(lambda m: m.group(0) if qmd.CROSSREF.match(m.group(1)) else " CITE ", line)
+    if re.search(r"\d", text):
+        return "a digit"
+    if not re.search(r"[^\W\d_]", line) or YAML_KEY.match(line):
+        return "a block marker or a metadata key"
+    parts = text.replace("$$", "$").split("$")
+    if len(parts) % 2 == 0:
+        return "math that does not close on the line"
+    for i, part in enumerate(parts):
+        if i % 2:
+            for cmd in re.finditer(r"\\([A-Za-z]+|.?)", part):
+                if cmd.group(1) not in MATH_COMMANDS:
+                    return f"the TeX command \\{cmd.group(1)}"
+            bad = {c for c in re.sub(r"\\([A-Za-z]+|.?)", " ", part) if not (c.isalpha() or c in MATH_MARKS)}
+        else:
+            if i == 0:
+                part = LIST_ITEM.sub(" ", HEADING.sub(" ", part))
+            part = CITE_BRACKET.sub(" ", part)
+            if "://" in part:
+                return "a web address"
+            bad = {c for c in part if not (c.isalpha() or c in PROSE_MARKS)}
+        if bad:
+            return "markup or a character outside plain prose (" + " ".join(sorted(repr(c) for c in bad)) + ")"
+    return None
 
 
 def chapter_edit(base: str, head: str, lines: list[str] | None) -> str | None:
@@ -165,13 +223,12 @@ def chapter_edit(base: str, head: str, lines: list[str] | None) -> str | None:
         return "chapter sources; no patch text to read"
     if qmd_frame(base) != qmd_frame(head):
         return "chapter sources; a code cell or the front matter changed"
-    # A citation key such as @solow1956 names an entry, which the bibliography
-    # gate checks; it is not a number in the text.
-    if any(re.search(r"\d", CITATION.sub("", line)) for line in lines):
-        return "chapter sources; a changed line holds a digit"
-    if any(ACTIVE.search(line) for line in lines):
-        return ("chapter sources; a changed line holds markup a phone cannot check (code, HTML, "
-                "a shortcode, a link target, attributes, a YAML marker or a table row)")
+    for line in lines:
+        problem = prose_problem(line)
+        if problem == "a digit":
+            return "chapter sources; a changed line holds a digit"
+        if problem:
+            return f"chapter sources; a changed line holds markup a phone cannot check: {problem}"
     return None
 
 

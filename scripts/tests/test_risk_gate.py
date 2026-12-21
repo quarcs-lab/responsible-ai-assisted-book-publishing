@@ -144,6 +144,67 @@ def test_plain_prose_with_math_emphasis_and_a_citation_stays_low():
                       reader({"src/ch01-intro.qmd": (SRC, head)})) == ("low", [])
 
 
+@pytest.mark.parametrize("line,why", [
+    ("It grows, $\\input{secrets}$.", "\\input"),
+    ("It grows, $\\color{red}{k}$.", "\\color"),
+    ("It grows, $\\newcommand{\\k}{y}$.", "\\newcommand"),
+    ("It grows, $\\def\\k{y}$.", "\\def"),
+    ("## Intro {#sec-intro}", "outside plain prose"),
+    ("As [@solow1956](page.html) argued.", "outside plain prose"),
+    ("title: Hacked", "metadata key"),
+    (":::", "block marker"),
+    ("It grows at rate $g.", "does not close"),
+    ("It grows \u202e quietly.", "outside plain prose"),
+    ("See https://example.org for more.", "web address"),
+    ("It grows&nbsp;fast.", "outside plain prose"),
+    ("It grows \\emph{fast}.", "outside plain prose"),
+])
+def test_anything_off_the_prose_allowlist_is_high(line, why):
+    assert why in R.prose_problem(line), line
+
+
+@pytest.mark.parametrize("line", [
+    "@fig-3 shows it.",                        # a cross-reference is not a citation
+    "As argued [see @solow1956, ch. 3].",      # a locator is a number in the text
+    "Write to a@b2020.org.",                   # an address is not a citation
+])
+def test_only_a_citation_key_may_hold_a_digit(line):
+    assert R.prose_problem(line) == "a digit", line
+
+
+@pytest.mark.parametrize("line", [
+    "",
+    "## The model",
+    "- Capital grows, and output follows.",
+    "**The question.** Why does capital stop growing?",
+    "As argued [see @solow1956; @swan1956], and @mankiw1992 agree.",
+    "@fig-growth shows it, with $\\alpha$ and $\\frac{s}{n + \\delta}$ and $k^{\\alpha}$.",
+    "¿Por qué crece? «Porque sí» — dijo Solow…",
+])
+def test_plain_prose_passes_the_allowlist(line):
+    assert R.prose_problem(line) is None, line
+
+
+def test_citation_keys_are_the_ones_the_references_gate_reads():
+    line = "As [see @solow1956; -@swan1956, p. 4] and @mankiw1992 say, @fig-growth shows it; a@b2020.org."
+    spec_q = importlib.util.spec_from_file_location("qmd", ROOT / "scripts/checks/qmd.py")
+    Q = importlib.util.module_from_spec(spec_q)
+    spec_q.loader.exec_module(Q)
+    stripped = R.qmd.CITE_KEY.sub(
+        lambda m: m.group(0) if R.qmd.CROSSREF.match(m.group(1)) else " CITE ", line)
+    assert sorted(set(Q.citation_keys(line))) == ["mankiw1992", "solow1956", "swan1956"]
+    assert all(k not in stripped for k in Q.citation_keys(line))
+    assert "@fig-growth" in stripped and "a@b2020.org" in stripped
+
+
+def test_a_fence_closes_only_on_its_own_kind_and_length():
+    base = "Prose.\n\n````{python}\nx = 1\n```\nprint(x)\n````\n\nMore prose.\n"
+    head = base.replace("print(x)", "print(y)")
+    assert R.qmd_frame(base) != R.qmd_frame(head)
+    tilde = "~~~{python}\nx = 1\n```\nprint(x)\n~~~\n"
+    assert len(R.qmd_frame(tilde)) == 1 and "print(x)" in R.qmd_frame(tilde)[0]
+
+
 def test_only_markdown_under_docs_is_low():
     assert cls(("docs/guide/new.md", [])) == "low"
     for path in ["docs/page.qmd", "docs/tool.js", "docs/style.css", "docs/filter.lua"]:
