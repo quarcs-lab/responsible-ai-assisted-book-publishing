@@ -1,0 +1,45 @@
+# Preface {.unnumbered}
+
+<!-- The home page of the site. code/06_assemble.py fills each {{< book KEY >}} token from book.yml,
+     so the title, the author and the licenses are typed once, there. A new book rewrites this page. -->
+
+This is the Sample Book of the responsible-ai-assisted-book-publishing template.
+It exists to show, on real material, every part of a book that the template can build.
+A new book replaces these chapters and pages, and keeps the machinery that builds them.
+
+## What a chapter holds
+
+Every chapter is a notebook that you can read on this website or run in Google Colab, with nothing to install.
+The notebook mixes the text with the Python code that draws each figure and prints each number in it.
+Run the code and change it, and you can see how a result depends on the data and on the assumptions behind it.
+
+Around each chapter sit companions that help a reader learn it:
+
+- a quiz, with a practice set and an exam set;
+- lecture slides;
+- interactive apps that let you move the parameters of a model;
+- a mind map, a podcast and a video lecture.
+
+## How the numbers are made
+
+No number in this book is typed by hand.
+Each number in the text is printed by a code cell from the data, so a sentence and its result can never disagree.
+When the data change, the notebook is run again and every number follows.
+
+## How the book is checked
+
+Before a change reaches this website, it passes a set of automatic checks and a human review.
+The checks refuse a number typed into the prose, a citation without an entry in the bibliography, and a notebook whose saved outputs no longer match its source.
+A named person reads each change and signs it, because a program can never be held accountable for what a book says.
+
+AI tools helped to write this book, and the page [How this book uses AI](disclosure.qmd) says how.
+It names the tools, what they did, and what the author checked by hand.
+The licenses of the text and of the code are on the [License](license.qmd) page.
+
+## Credit
+
+The sample chapters are adapted from an existing open book.
+They keep its structure and are rewritten until they pass every check of the template.
+Their figures, data and media are reused under this credit:
+
+- {{< book credit >}}
