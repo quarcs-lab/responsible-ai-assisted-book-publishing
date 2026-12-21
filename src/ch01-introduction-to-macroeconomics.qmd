@@ -1751,7 +1751,7 @@ inflation = inflation.rename(
 inflation.tail(3)
 ```
 
-The same inflation rates exist for about 200 economies.
+The same inflation rates exist for almost every economy of the world.
 `inflation_world.csv` is a long table: the four economies of the textbook (copied from `fig1-3.csv`), and every other country from the World Bank.
 The `source` column says where each number comes from.
 
@@ -1768,7 +1768,8 @@ For such gaps the file uses the World Bank's Global Inflation Database (`GID`), 
 Always look at where a number comes from.
 
 The chart below draws the chosen economies.
-The vertical axis runs from −5 to 25 percent, and it is widened in steps (to 50, 100, ... percent) when a chosen country had higher inflation.
+The vertical axis starts just below zero and covers the usual range of inflation in rich countries.
+`inflation_chart` widens it in steps when a chosen country had higher inflation.
 `add_hline` draws a horizontal line, here a dashed zero line: below it, prices fall (*deflation*).
 
 ```{python}
@@ -1875,12 +1876,29 @@ In Colab, the list above the chart chooses the countries; hold Ctrl or Cmd to pi
 
 **What to notice.**
 
-- Inflation peaked in the 1970s: Japan at 23 percent in 1974, the U.K. at 24 percent in 1975, the United States at 13.5 percent in 1980.
-- From the mid-1990s to 2019, inflation was low and stable everywhere, and Japan often had deflation.
-- In 2021–2022 inflation jumped in all four economies.
-  Hover over 2022 to compare them.
-- Add Germany: its inflation peaked at only 7.0 percent in 1973, about as high as in 2022 (6.9 percent).
-  Add Argentina: the axis jumps to 5,000 percent, because prices rose 3,080 percent in 1989 (*hyperinflation*); prices were almost stable from 1995 to 2001, and inflation was back above 100 percent in 2023–24.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 3
+rates = inflation.set_index("year")
+peak = {name: (rates[name].idxmax(), rates[name].max()) for name in ("Japan", "U.K.", "U.S.")}
+by_name = world_inflation.pivot(index="year", columns="country", values="inflation")
+de, ar = by_name["Germany"], by_name["Argentina"]
+assert all(1970 <= year < 1985 for year, _ in peak.values())      # every peak is in the 1970s or 1980
+assert ar.loc[1995:2001].abs().max() < 5 and ar.loc[2023:2024].min() > 100
+Markdown(
+    f"- Inflation peaked in the 1970s: Japan at {peak['Japan'][1]:.0f} percent in {peak['Japan'][0]}, "
+    f"the U.K. at {peak['U.K.'][1]:.0f} percent in {peak['U.K.'][0]}, "
+    f"the United States at {peak['U.S.'][1]:.1f} percent in {peak['U.S.'][0]}.\n"
+    "- From the mid-1990s to 2019, inflation was low and stable everywhere, and Japan often had deflation.\n"
+    "- In 2021–2022 inflation jumped in all four economies.\n"
+    "  Hover over 2022 to compare them.\n"
+    f"- Add Germany: its inflation peaked at only {de.max():.1f} percent in {de.idxmax()}, "
+    f"about as high as in 2022 ({de[2022]:.1f} percent).\n"
+    "  Add Argentina: the axis widens to thousands of percent, "
+    f"because prices rose {ar.max():,.0f} percent in {ar.idxmax()} (*hyperinflation*); "
+    "prices were almost stable from 1995 to 2001, and inflation was back above 100 percent in 2023–24."
+)
+```
 
 <!-- cell -->
 
@@ -1907,10 +1925,27 @@ inflation["era"] = pd.cut(
 )
 ```
 
-Average inflation in the 1970s ranged from about 7 percent (United States) to almost 13 percent (U.K.).
-From 1990 to 2019 it averaged about 2.5 percent in the United States, the U.K. and the euro area, and 0.5 percent in Japan.
-It then rose again after 2020.
-In our data, U.S. inflation in 2022 was 8.0 percent, higher than the 6.4 percent the textbook shows, probably because the full-year figure was not yet available when the book was written.
+```{python}
+#| kind: helper
+# @title What the eras say
+# U.S. inflation in 2022 as the textbook shows it, Jones (2024), quoted by the original chapter
+TEXTBOOK_2022 = 6.4
+eras = inflation.groupby("era", observed=True)[["U.S.", "U.K.", "Euro area", "Japan"]].mean()
+seventies, calm = eras.loc["1970s"], eras.loc["1990-2019"]
+west = calm[["U.S.", "U.K.", "Euro area"]]
+assert west.max() - west.min() < 0.2                       # the three averages are alike
+long_name = {"U.S.": "United States", "U.K.": "U.K.", "Euro area": "euro area", "Japan": "Japan"}
+Markdown(
+    f"Average inflation in the 1970s ranged from about {seventies.min():.0f} percent "
+    f"({long_name[seventies.idxmin()]}) to about {seventies.max():.0f} percent ({long_name[seventies.idxmax()]}).\n"
+    f"From 1990 to 2019 it averaged about {west.mean():.1f} percent in the United States, the U.K. and the "
+    f"euro area, and {calm['Japan']:.1f} percent in Japan.\n"
+    "It then rose again after 2020.\n"
+    f"In our data, U.S. inflation in 2022 was {rates.loc[2022, 'U.S.']:.1f} percent, higher than the "
+    f"{TEXTBOOK_2022} percent the textbook shows, probably because the full-year figure was not yet "
+    "available when the book was written."
+)
+```
 
 **Your turn.** In which year did inflation reach its highest value in each of the four economies?
 
@@ -1929,7 +1964,7 @@ In our data, U.S. inflation in 2022 was 8.0 percent, higher than the 6.4 percent
 
 **Goal.** Compare unemployment across three large economies, and test a claim about Europe.
 The **unemployment rate** is the share of the labor force (people who have a job or are looking for one) that is looking for work but does not have a job.
-"Europe" here is the euro area of 12 countries, from the European Commission's AMECO database; it starts in 1960.
+"Europe" here is the euro area of twelve countries, from the European Commission's AMECO database; it starts in 1960.
 
 ```{python}
 # Load Fig. 4's data and name the columns after the economies
@@ -1949,7 +1984,7 @@ pandas skips them when it computes averages.
 An average for Europe therefore covers only the years in which its series exists.
 
 Other countries publish unemployment rates too.
-`unemployment_world.csv` holds the three series of the textbook (copied from `fig1-4.csv`), the European Commission's AMECO series for 40 other mostly European and rich countries (from 1960), and ILO estimates from the World Bank for the other OECD and G20 members (from 1991).
+`unemployment_world.csv` holds the three series of the textbook (copied from `fig1-4.csv`), the European Commission's AMECO series for other countries, mostly European and rich (from 1960), and ILO estimates from the World Bank for the other OECD and G20 members (from 1991).
 All follow the same international (ILO) definition of unemployment.
 
 ```{python}
@@ -1960,7 +1995,7 @@ world_unemp.groupby("source").country.nunique()
 
 The textbook says that over the past two decades unemployment has been "nearly twice as high in Europe as in the United States" (Jones 2024).
 The function below draws the chosen economies, shades a period, and computes the average ratio of the European rate to the U.S. rate in that period.
-The vertical axis runs to 14 percent, and to 30 or 40 percent when a chosen country had higher unemployment.
+The vertical axis covers the three rates of the textbook, and it widens when a chosen country had higher unemployment.
 
 First the number in the title: `europe_us_ratio` divides Europe's rate by the U.S. rate in every year of the period, and averages the result.
 
@@ -2071,7 +2106,7 @@ country_menu(fig, others, countries)
 add_bolivia(fig, world_unemp, "unrate")
 ```
 
-**Sources.** Data: [U.S. Bureau of Labor Statistics, Unemployment Rate (`UNRATE`)](https://fred.stlouisfed.org/series/UNRATE), via FRED; Japan: [OECD, Infra-annual labour statistics, unemployment rate (`LRHUTTTTJPA156S`)](https://fred.stlouisfed.org/series/LRHUTTTTJPA156S), via FRED; Europe (the euro area of 12) and 40 other countries: [European Commission, AMECO database, unemployment rate (`ZUTN`)](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en); other OECD and G20 members: [International Labour Organization modelled estimates, Unemployment, total (`SL.UEM.TOTL.ZS`)](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS), via the World Bank's World Development Indicators.
+**Sources.** Data: [U.S. Bureau of Labor Statistics, Unemployment Rate (`UNRATE`)](https://fred.stlouisfed.org/series/UNRATE), via FRED; Japan: [OECD, Infra-annual labour statistics, unemployment rate (`LRHUTTTTJPA156S`)](https://fred.stlouisfed.org/series/LRHUTTTTJPA156S), via FRED; Europe (the euro area of twelve) and the other AMECO countries: [European Commission, AMECO database, unemployment rate (`ZUTN`)](https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en); other OECD and G20 members: [International Labour Organization modelled estimates, Unemployment, total (`SL.UEM.TOTL.ZS`)](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS), via the World Bank's World Development Indicators.
 Country groups: [World Bank country classifications](https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups).
 Prepared files: [`data/ch01/fig1-4.csv`]({{< book data_page_url >}}fig1-4.csv), [`data/ch01/unemployment_world.csv`]({{< book data_page_url >}}unemployment_world.csv) and [`data/ch01/countries.csv`]({{< book data_page_url >}}countries.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
 Bolivia (in the legend): [International Labour Organization modelled estimates, Unemployment, total (`SL.UEM.TOTL.ZS`)](https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS), via the World Bank, from 1991.
@@ -2085,13 +2120,32 @@ The list below the slider chooses the countries; hold Ctrl or Cmd to pick severa
 
 **What to notice.**
 
-- Over the last 20 years (2006–2025), European unemployment was on average about 1.6 times the U.S. rate: much higher, though a bit less than "nearly twice".
-- From 1960 to 1978 Europe's rate was *below* the U.S. rate every year, on average just over half of it.
-  Choose the period 1960–1979 to see it.
-- Japan's unemployment rate stayed low throughout, never above 5.4 percent.
-- "Europe" hides large differences.
-  Add Spain and Greece: both passed 26 percent in 2013, after the euro-area debt crisis.
-  Add Germany: its rate fell from 10.5 percent in 2005 to 3.8 percent in 2025, below the U.S. rate.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 4
+rate = unemp.set_index("year")
+ratio = rate["Europe"] / rate["United States"]
+recent = ratio.loc[2006:2025]
+early = rate.loc[1960:1978]
+assert (early["Europe"] < early["United States"]).all() and 0.5 < ratio.loc[1960:1978].mean() < 0.6
+by_name = world_unemp.pivot(index="year", columns="country", values="unrate")
+CRISIS = 26                                                   # the level the note names for 2013
+assert (by_name.loc[2013, ["Spain", "Greece"]] > CRISIS).all()
+de = by_name["Germany"]
+assert de[2025] < rate.loc[2025, "United States"]
+Markdown(
+    f"- Over the last {len(recent)} years ({recent.index.min()}–{recent.index.max()}), European unemployment "
+    f"was on average about {recent.mean():.1f} times the U.S. rate: much higher, "
+    'though a bit less than "nearly twice".\n'
+    "- From 1960 to 1978 Europe's rate was *below* the U.S. rate every year, on average just over half of it.\n"
+    "  Choose the period 1960–1979 to see it.\n"
+    f"- Japan's unemployment rate stayed low throughout, never above {rate['Japan'].max():.1f} percent.\n"
+    '- "Europe" hides large differences.\n'
+    f"  Add Spain and Greece: both passed {CRISIS} percent in 2013, after the euro-area debt crisis.\n"
+    f"  Add Germany: its rate fell from {de[2005]:.1f} percent in 2005 to {de[2025]:.1f} percent in 2025, "
+    "below the U.S. rate."
+)
+```
 
 <!-- cell -->
 
@@ -2113,9 +2167,19 @@ print(
 )
 ```
 
-Europe first overtook the United States in 1979.
-The two rates crossed back and forth in the early 1980s.
-From 1984 on, Europe was higher in every year except 2020, when the Covid-19 shock sent U.S. unemployment to 8.1 percent.
+```{python}
+#| kind: helper
+# @title What the crossing says
+higher = set(above.year)
+exceptions = [year for year in unemp.year if year >= 1984 and year not in higher]
+assert exceptions == [2020]
+Markdown(
+    f"Europe first overtook the United States in {min(higher)}.\n"
+    "The two rates crossed back and forth in the early 1980s.\n"
+    "From 1984 on, Europe was higher in every year except 2020, when the Covid-19 shock sent U.S. "
+    f"unemployment to {unemp.set_index('year').loc[2020, 'United States']:.1f} percent."
+)
+```
 
 **Your turn.** Japan's unemployment rate was higher than the U.S. rate in only a few years.
 Which ones?
