@@ -236,6 +236,13 @@ def test_a_block_pandoc_could_read_as_metadata_is_never_prose():
     assert "a metadata block" in edit(rule, "---\n\nMore", "---\nMore")
 
 
+def test_an_indented_rule_never_ends_a_metadata_block_early():
+    # Pandoc ignores the indented --- and reads author: as metadata; so must the gate
+    base = "Prose.\n\n---\ntitle: A\n  ---\nauthor: someone\n---\n\nMore prose.\n"
+    assert "a metadata block" in edit(base, "author: someone", "author: another")
+    assert edit(base, "More prose.", "More words.") is None
+
+
 def test_only_markdown_under_docs_is_low():
     assert cls(("docs/guide/new.md", [])) == "low"
     for path in ["docs/page.qmd", "docs/tool.js", "docs/style.css", "docs/filter.lua"]:

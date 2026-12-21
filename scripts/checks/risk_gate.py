@@ -174,8 +174,17 @@ def qmd_frame(text: str, strict: bool = True) -> list[str]:
     them. Under `strict`, fences follow CommonMark (at most three spaces of
     indent; closed only by the same character, at least as long); otherwise any
     indentation opens or closes one. A YAML block opens on a `---` line followed
-    by a line that is not blank and runs to the next `---` or `...` line."""
+    by a line that is not blank and runs to the next `---` or `...` line; under
+    `strict` only an unindented line delimits it, as in Pandoc, otherwise an
+    indented one does too."""
     fence = FENCE_STRICT if strict else FENCE_LOOSE
+
+    def delimiter(line: str, marks: str) -> bool:
+        # Pandoc: an unindented --- (or ... to close), trailing spaces allowed;
+        # the loose reading also takes an indented one.
+        body = line.rstrip(" \t") if strict else line.strip()
+        return body in {m * 3 for m in marks}
+
     lines = text.split("\n")
     frame: list[str] = []
     i = 0
@@ -188,8 +197,8 @@ def qmd_frame(text: str, strict: bool = True) -> list[str]:
                 if c and c.group(1)[0] == opener[0] and len(c.group(1)) >= len(opener) and not c.group(2).strip():
                     break
                 j += 1
-        elif line.strip() == "---" and (i == 0 or (i + 1 < len(lines) and lines[i + 1].strip())):
-            j = next((k for k in range(i + 1, len(lines)) if lines[k].strip() in ("---", "...")), len(lines) - 1)
+        elif delimiter(line, "-") and (i == 0 or (i + 1 < len(lines) and lines[i + 1].strip())):
+            j = next((k for k in range(i + 1, len(lines)) if delimiter(lines[k], "-.")), len(lines) - 1)
         else:
             i += 1
             continue
