@@ -1,0 +1,5 @@
+# For AI
+
+This page points an assistant at the files of {{< book title >}}.
+The map of the book is at {{< book hub_url >}}llms.txt.
+It is a fixture that the tests assemble into a hub.
