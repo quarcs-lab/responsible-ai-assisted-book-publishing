@@ -2,7 +2,8 @@
 
 A toy two-stage pipeline in a temporary folder exercises every reason to rerun
 and every reason to skip, so no test here can touch the committed outputs. The
-book stages declare their inputs and outputs from issue #5 on, and their tests
+book stages declare their inputs and outputs from step 4 of issue #1 on, and
+their tests
 hold those declarations to the stage code.
 """
 from __future__ import annotations

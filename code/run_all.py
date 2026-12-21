@@ -26,8 +26,8 @@ STAGES RUN AS SUBPROCESSES, NOT AS IMPORTS, so each starts from a fresh
 interpreter and no state leaks from one stage into the next.
 
 The book stages (data, notebooks, execution, validation, companions, assembly)
-are declared by issue #5 and the steps after it; until then STAGES is empty and
-the runner says so.
+are declared from step 4 of issue #1 on; until then STAGES is empty and the
+runner says so.
 """
 from __future__ import annotations
 
