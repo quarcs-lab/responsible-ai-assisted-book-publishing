@@ -74,7 +74,8 @@ In the code we simply write `A`, `s`, `d` and `n`.
 
 #### Assumptions
 
-Islandia makes a single good, and time runs in years, $t = 0, 1, 2, \dots$ The model rests on five rules.
+Islandia makes a single good.
+Time runs in years, $t = 0, 1, 2, \dots$, and the model rests on five rules.
 Each holds in every year.
 
 **1. Production.** Workers $L_t$ use tools, the capital $K_t$, to make output $Y_t$.
@@ -106,9 +107,11 @@ Investment and depreciation are **flows**: they happen during a year and change 
 Islandia starts with a given stock of tools, $\bar{K}_0$.
 
 **4. Labor.** The number of workers never changes: $L_t = \bar{L}$.
+Total output and output per person therefore move in step.
 (We relax this in the second block.)
 
-**5. Investment.** Islanders always invest the same share $\bar{s}$ of output, a number between 0 and 1, and eat the rest:
+**5. Investment.** Islanders always invest the same share $\bar{s}$ of output, a number between 0 and 1.
+They eat the rest:
 
 $$I_t = \bar{s}Y_t, \qquad\text{so that}\qquad C_t = (1-\bar{s})Y_t.$$
 
@@ -190,7 +193,8 @@ Equation (1) says how much each islander makes with the tools at hand.
 Equation (2) says how the tools per person change: investment adds $\bar{s}y_t$, depreciation removes $\bar{d}k_t$.
 :::
 
-Putting (1) into (2) leaves a single equation that carries capital per person from one year to the next:
+Putting (1) into (2) leaves a single equation.
+It carries capital per person from one year to the next:
 
 $$\Delta k_{t+1} = \bar{s}\bar{A}k_t^{1/3} - \bar{d}k_t.$$
 
@@ -236,6 +240,7 @@ Sooner or later the broken tools catch up with the new ones, and accumulation st
 
 The steady state also gives us four more results.
 Each one takes a single line of algebra, and each is used later in the notebook.
+The four steps that follow derive them one at a time.
 
 **Step 4: the capital-output ratio.** Divide both sides of the steady-state condition $\bar{s}y^* = \bar{d}k^*$ by $\bar{d}y^*$.
 Since $k/y = (K/L)/(Y/L) = K/Y$,
@@ -836,6 +841,7 @@ print(f"1% higher d: y* changes by {100 * change_d:+.3f}%")
 
 The answers are close to 0.5, 1.5 and −0.5 but not exact.
 An elasticity describes very small changes, and 1 percent is small but not zero.
+Check 2 thus confirms the elasticities of the Model overview.
 
 **Check 3: the speed of transition.** Equation (6) says that the growth rate of capital depends only on how far $k_t$ is from $k^*$.
 We compare it with the growth rate computed directly from equation (2).
@@ -871,6 +877,7 @@ print(f"n = 3%: y* = {y_n3:.3f}   ({100 * (y_n3 / y_n2 - 1):+.1f}%)")
 
 The Solow diagrams of the figures share four small tools: one draws a curve and writes its name on the plot, one draws an arrow along the capital axis, and two set up the axes.
 Run them and move on, or open the box to see how they work.
+They only draw: none of them computes a result of the model.
 
 <!-- cell -->
 
@@ -984,13 +991,13 @@ def k_axis(k_end):
 
 We start with the diagram that solves the model: investment and depreciation against capital per person.
 Where the two curves cross, the economy is in its steady state.
+Fig. 1 draws the diagram, and Fig. 2 adds output and consumption to it.
 
 <!-- cell -->
 
 ### Fig. 1: The Solow diagram
 
 **Goal.** See why the economy moves toward the steady state $k^*$ from any starting point $k_0$.
-
 The Solow diagram plots the two parts of equation (2) against capital per person $k$:
 
 - **investment** $\bar{s}y = \bar{s}\bar{A}k^{1/3}$, which is a curve because of diminishing returns;
@@ -1160,7 +1167,6 @@ Equation (3) shows that $k^*$ depends on $\bar{s}$ and $\bar{d}$ only through th
 ### Fig. 2: The Solow diagram with output
 
 **Goal.** Add the production function to the diagram and read off output, investment and consumption in the steady state.
-
 Every unit of output is either consumed or invested.
 So consumption per person is the gap between the output curve and the investment curve: $c = y - \bar{s}y = (1-\bar{s})\,y$.
 
@@ -1314,15 +1320,13 @@ The best value lies in between, and with an exponent of $1/3$ on capital you can
 
 The steady state makes a simple prediction about capital and investment across countries.
 Here we check it with the Penn World Table.
-
-**Explore the long record.** Open [GMD Snapshots](https://quarcs-lab.github.io/macro102-site/apps/gmd-snapshots.html#c=JPN,KOR,USA,IND&y=1950-2031&s=spending:1&p=spending), an app of the original book, to compare investment rates in Japan, South Korea, the United States and India since 1950, or any other country.
+To explore the long record, open [GMD Snapshots](https://quarcs-lab.github.io/macro102-site/apps/gmd-snapshots.html#c=JPN,KOR,USA,IND&y=1950-2031&s=spending:1&p=spending), an app of the original book, and compare investment rates in Japan, South Korea, the United States and India since 1950, or in any other country.
 
 <!-- cell -->
 
 ### Fig. 3: Explaining capital across countries
 
 **Goal.** Test a prediction of the Solow model with real data.
-
 In the steady state $\bar{s}y^* = \bar{d}k^*$, so the **capital-output ratio** is simply (equation 5)
 
 $$\frac{K^*}{Y^*} = \frac{k^*}{y^*} = \frac{\bar{s}}{\bar{d}}$$
@@ -1514,6 +1518,7 @@ print(f"Factor left for productivity:       {income_ratio / s_ratio ** 0.5:.0f}"
 
 The lesson is the same as in the textbook.
 Differences in investment rates explain only a small part of the income gap, and productivity explains most of it.
+This is the comparative statics of the Model overview at work: the elasticity of $y^*$ is three times larger for $\bar{A}$ than for $\bar{s}$.
 
 **Look at the investment data too.** Investment is a share of output, so a rate far above 100 percent is a warning sign.
 The next cell lists the largest investment rates in the table.
@@ -1534,6 +1539,8 @@ Before you average investment over *all* countries, though, drop such rows, for 
 ## Experiments: more investment, faster depreciation
 
 Now we change one parameter at a time and watch the economy move to a new steady state, first in the diagram and then year by year.
+Fig. 4 and Fig. 5 raise the investment rate, and Fig. 6 and Fig. 7 raise the depreciation rate.
+In each pair, the first figure draws the diagram and the second follows output year by year.
 
 <!-- cell -->
 
@@ -1541,7 +1548,6 @@ Now we change one parameter at a time and watch the economy move to a new steady
 
 **Goal.** Run the first experiment.
 The economy sits in its steady state, and then the investment rate rises permanently from $\bar{s}$ to $\bar{s}'$.
-
 The investment curve $\bar{s}y$ rotates upward, and the depreciation line does not move.
 At the old $k^*$, investment now exceeds depreciation, so capital accumulates until the new steady state $k^{**}$.
 
@@ -1667,7 +1673,6 @@ From equation (3), $k^{**}/k^* = (\bar{s}'/\bar{s})^{3/2}$, whatever the values 
 ### Fig. 5: Output after an increase in the investment rate
 
 **Goal.** Follow output per person **year by year** after the investment rate rises in 2030.
-
 The Solow model cannot be solved with a formula for every year, but a computer can simply apply equation (2) one year at a time.
 This is called a **simulation**.
 The function below starts the economy in its old steady state and changes the parameters in `change_year`.
@@ -1717,7 +1722,6 @@ def simulate(s_old=0.4, s_new=0.4, d_old=0.1, d_new=0.1, destroyed=0.0,
 
 The figure has two panels: (a) the Solow diagram with output, and (b) output per person over time.
 Panel (a) is small, so its curves carry short names: output $y$, the old investment curve $\bar{s}y$ (dashed), the new one $\bar{s}'y$, and depreciation $\bar{d}k$.
-
 On a **ratio scale** (a logarithmic axis), equal distances mean equal *percentage* changes.
 The slope of the line is then the growth rate.
 
@@ -1949,6 +1953,7 @@ Severe weather that wears out buildings and machines faster could cause this.
 
 This time the investment curve stays put and the depreciation line rotates upward.
 At the old $k^*$, depreciation exceeds investment, so capital falls until it reaches a lower steady state $k^{**}$.
+It is the mirror image of Fig. 4: capital falls toward the new steady state instead of rising.
 
 The function below draws the diagram.
 As in Fig. 4, it needs only the two steady states of equation (3), so all of its code is drawing code.
@@ -2298,15 +2303,13 @@ Compare the slope just after 2030 with the slope around 2070.
 
 The model says that an economy grows faster the farther it is below its steady state.
 These figures look for that pattern in real growth rates and investment rates.
-
-**Explore any country.** Open [PWT Snapshots](https://quarcs-lab.github.io/macro102-site/apps/pwt-snapshots.html#c=KOR,PHL&p=shares), an app of the original book, to compare investment in South Korea and the Philippines, or any other country.
+To explore any country, open [PWT Snapshots](https://quarcs-lab.github.io/macro102-site/apps/pwt-snapshots.html#c=KOR,PHL&p=shares), an app of the original book, and compare investment in South Korea and the Philippines, or in any other country.
 
 <!-- cell -->
 
 ### Fig. 8: Growth rates in the OECD
 
 **Goal.** Use the principle of transition dynamics to read real growth data.
-
 If rich countries share similar steady states, those that were poorer at the start should be further below their steady state, and so they should grow faster.
 We check this for the 24 OECD countries that the textbook uses, measuring growth from a starting year up to 2023.
 
@@ -2469,7 +2472,6 @@ Then apply $(\text{end}/\text{start})^{1/63} - 1$.
 ### Fig. 9: Growth rates around the world
 
 **Goal.** Ask whether poor countries *in general* grow faster than rich ones.
-
 We draw the same chart for every country with data, and color the OECD countries differently.
 Click an entry in the legend to hide or show that group.
 
@@ -2572,7 +2574,6 @@ Look for the highest points of the chart, then look up their investment rates in
 ### Fig. 10: Investment in South Korea and the Philippines
 
 **Goal.** See how a rising investment rate can lift the steady state of a country.
-
 In 1960, South Korea was even poorer than the Philippines.
 Since then Korea's GDP per person has grown much faster.
 The Solow model points to investment: if Korea's investment rate rose sharply, its steady state moved up, and transition dynamics produced fast growth.
@@ -2854,7 +2855,8 @@ Chart: inspired by Fig. 5.10 in Jones (2024), [*Macroeconomics*, 6th ed.](https:
 <!-- cell -->
 
 *On the website: choose a region in the menu above the chart, then click a country in the legend to add it.
-The vertical axis stays at 0–60 percent; drag on the chart to zoom out for the few countries above it.*
+The vertical axis stays at 0–60 percent.
+Drag on the chart to zoom out for the few countries above it.*
 
 **What to notice.**
 
@@ -2911,13 +2913,14 @@ The exact country names are in the `countries` list.
 ## Population growth
 
 Adding population growth gives a second reason why capital per person can fall, and it lowers the steady state.
+Fig. 11 draws the new Solow diagram.
+Its equations come from the second block of the Model overview, *Adding population growth*.
 
 <!-- cell -->
 
 ### Fig. 11: The Solow diagram with population growth
 
 **Goal.** Add population growth at rate $\bar{n}$ and see what changes.
-
 Every year new workers arrive, and they must be equipped with capital too.
 Part of investment is therefore used up just to keep capital *per person* constant.
 The capital accumulation equation becomes equation (8):
@@ -3049,13 +3052,13 @@ For the second part, $y^*$ is proportional to $(\bar{n}+\bar{d})^{-1/2}$, so you
 
 Finally, a shock that destroys capital but leaves every parameter unchanged.
 The model predicts a fast recovery back to the old steady state.
+Fig. 12 shows the shock in the Solow diagram, and Fig. 13 follows output year by year.
 
 <!-- cell -->
 
 ### Fig. 12: The Solow diagram after an earthquake
 
 **Goal.** See what happens when a disaster destroys part of the capital stock but leaves the population and the parameters unchanged.
-
 An earthquake does **not** shift any curve, because $\bar{s}$, $\bar{d}$ and $\bar{A}$ are all the same.
 The economy just jumps to the left along the $k$-axis.
 Below the steady state, investment exceeds depreciation, so capital grows back toward the *same* $k^*$.
@@ -3231,7 +3234,6 @@ Set it equal to $0.5\,y^*$ and solve for the share.
 
 **Goal.** Follow the recovery year by year.
 We reuse `simulate`, now with a `destroyed` share of capital in 2030.
-
 The recovery has two numbers: how much output falls in 2030, and the first year in which it is back within 1 percent of $y^*$.
 `earthquake_recovery` simulates the economy and computes both.
 
