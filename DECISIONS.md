@@ -166,6 +166,7 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Status:** Accepted
 - **Decision:** When only the prose of a chapter changed, stage 03 copies the saved outputs into the rebuilt notebook instead of executing it.
   The risk gate then marks the pair low when the code cells, the front matter and the outputs are unchanged and no changed line holds a digit.
+  A changed line must also be free of markup that runs, embeds, links or restyles something, such as inline code, HTML, a shortcode or a link target.
   Rule F, in stage 04 and the notebook gate, requires every cell of a committed notebook to be what its source builds to.
 - **Context / question:** The owner wants a prose fix to merge from a phone, and the plan placed that rule in step 5 (D-0006).
   A prose edit makes its notebook stale, and executing it again rewrites every chart, because Plotly draws random identifiers.
@@ -178,6 +179,8 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
     The gate parses both versions of the file instead.
   - Letting the risk gate trust the markdown of the notebook without rule F: a sentence typed into the notebook would pass every gate.
     It would then reach the site unreviewed, because its record still matches the source.
+  - Counting any line outside a code fence as prose: an inline `{python}` span executes, and HTML, a shortcode or a link target changes what a reader sees or loads.
+    A security review of the first version of the rule found these, so such a line is high.
   - Allowing years and figure numbers on a low line: a phone is the wrong place to check any number, so any digit on a changed line makes the edit high.
 - **Rationale:** The outputs of a code cell depend on its code and options, the data, the lock, the pipeline code and the token values, and never on the markdown around it.
   When all of those match, the saved outputs are the outputs, and executing again adds noise without evidence.
