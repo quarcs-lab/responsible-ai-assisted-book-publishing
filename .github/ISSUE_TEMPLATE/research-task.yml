@@ -1,4 +1,4 @@
-name: Research task / bug / validation
+name: Book task / bug / validation
 description: A titled, verifiable unit of work. This is the ONLY way feedback enters this repo.
 title: "[TASK] <concise, indexable title>"
 labels: ["needs-triage"]
@@ -14,19 +14,19 @@ body:
     attributes:
       label: Type
       options:
-        - Research task (new analysis / feature)
-        - Bug (a result or the code is wrong)
-        - Validation / robustness (verify or stress an existing result)
-        - Prose / writing (a section, a caption, a table note)
-        - Submission (the package, the cover letter, a journal requirement)
+        - Chapter task (a new chapter, section, figure or companion)
+        - Bug (a number, a figure, the text or the code is wrong)
+        - Validation (verify an existing chapter, figure or companion)
+        - Prose / writing (a section, a caption, a source note)
+        - Publishing (the site, the hub, a release of the book)
     validations:
       required: true
   - type: textarea
     id: context
     attributes:
       label: Context
-      description: What result or code does this concern? Link the commit / PR / manuscript section, and name the exhibit or the macro.
-      placeholder: "e.g. the main slope in tables/tab2.tex, reported in the prose as 0.42 from \\betaMain (commit e4f5g6h)"
+      description: What chapter, figure or code does this concern? Link the commit / PR / page, and name the section or the figure.
+      placeholder: "e.g. Fig. 3 of Chapter 5, the steady state plot, whose slider stops at the wrong value (commit e4f5g6h)"
     validations:
       required: true
   - type: textarea
@@ -42,14 +42,11 @@ body:
       label: Verifiability requirements (the trail to leave)
       description: How should the result be checkable? Name the script that emits it, the output file it writes, and what a human should re-run to confirm.
       placeholder: |
-        - Emit the estimate from code/03_analyze.py into tables/estimates.tex as a
-          macro, beside the macros of the table it belongs to
-        - Add the column to that table, keeping the columns in the order
-          code/config.py defines them
-        - Place the number in the prose with code/tools/inline_estimates.py, never
-          by typing it, so the `% src:` comment records where it came from
-        - `python code/run_all.py` must reproduce every output from data/raw/ with
-          no manual step, and `git status` must be clean afterwards
+        - Compute the value in a code cell of the chapter, and let that cell
+          print the sentence that carries it, never a number typed in prose
+        - Read the data through the chapter's data helper, from data/chNN/
+        - `python code/run_all.py` must rebuild and execute the notebook with
+          no manual step, and the freshness check must pass afterwards
         - `pytest` and `python scripts/checks/run_all.py` must both stay green
     validations:
       required: true
@@ -59,21 +56,11 @@ body:
       label: Acceptance criteria (Definition of Done)
       description: The checklist a human uses to close this issue.
       value: |
-        - [ ] Code emits the output; `python code/run_all.py` reproduces it and leaves `git status` clean
+        - [ ] `python code/run_all.py` rebuilds the notebook, and the freshness check passes
         - [ ] The merge gate is green: `pytest` AND `python scripts/checks/run_all.py`
-        - [ ] No number was typed by hand; every new value carries a `% src:` provenance comment
-        - [ ] DECISIONS.md updated if a methodological choice was made, with its rejected alternatives
+        - [ ] No number was typed by hand; every computed value is printed by a code cell
+        - [ ] DECISIONS.md updated if a choice with alternatives was made, with its rejected alternatives
         - [ ] LOG.md updated with a dated narrative entry
         - [ ] A PR is opened that `Closes` this issue; CI is green and a named human has read the diff
     validations:
       required: true
-  - type: checkboxes
-    id: out_of_band
-    attributes:
-      label: Out-of-band tiers this task should also run
-      description: Optional. These audit the pipeline and are not part of it, so they are run deliberately and their outcome is recorded in LOG.md.
-      options:
-        - label: "`scripts/audit/`: re-derive the estimates through code the pipeline does not share, and trace every macro"
-        - label: "`scripts/robustness/`: re-run the analysis under the alternative choices, beside a control arm"
-        - label: "`scripts/replication/run_replication.py`: re-estimate from data/clean/, as a referee would"
-        - label: "`scripts/submission/build_submission.py --check`: prove submission/ has not drifted"

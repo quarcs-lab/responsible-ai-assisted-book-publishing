@@ -33,6 +33,6 @@ body:
     attributes:
       label: Done when
       description: What you will look at to accept it. A file, a number in the PDF, a passing check.
-      placeholder: "e.g. tables/tab3_robust.tex has the new column, and pytest and the prose checks are green."
+      placeholder: "e.g. Chapter 5 has the new figure, its notebook is fresh, and pytest and the prose checks are green."
     validations:
       required: true
