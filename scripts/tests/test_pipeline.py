@@ -31,11 +31,12 @@ def book(tmp_path):
     return root
 
 
-def test_each_chapter_gets_a_build_and_an_execute_stage_then_one_validation(book):
+def test_each_chapter_gets_a_build_and_an_execute_stage_then_validation_and_assembly(book):
     declared = RA.stages(book)
     names = [s.name.replace(f"--root {book} ", "") for s in declared]
     assert names == ["02_notebooks.py ch01-alpha", "02_notebooks.py ch02-beta",
-                     "03_execute.py ch01-alpha", "03_execute.py ch02-beta", "04_validate.py --root " + str(book)]
+                     "03_execute.py ch01-alpha", "03_execute.py ch02-beta", "04_validate.py --root " + str(book),
+                     "06_assemble.py --root " + str(book)]
     alpha, beta = declared[2], declared[3]
     assert book / "data" / "ch01" in alpha.inputs and RA.LOCK in alpha.inputs
     assert not any("data/ch02" in str(p) for p in beta.inputs)   # no data folder, no input
@@ -44,7 +45,7 @@ def test_each_chapter_gets_a_build_and_an_execute_stage_then_one_validation(book
 
 def test_fresh_asks_only_the_execute_stages_to_execute_anew(book):
     declared = RA.stages(book, fresh=True)
-    assert [("--fresh" in s.args) for s in declared] == [False, False, True, True, False]
+    assert [("--fresh" in s.args) for s in declared] == [False, False, True, True, False, False]
 
 
 def test_the_real_book_runs_without_a_root_argument():
@@ -56,11 +57,13 @@ def run_all(root, *args):
                           capture_output=True, text=True, timeout=900)
 
 
-def test_an_empty_table_of_contents_declares_nothing(book):
+def test_an_empty_table_of_contents_assembles_the_site_alone(book):
     (book / "book.yml").write_text((book / "book.yml").read_text().replace(
         "      chapters: [ch01-alpha, ch02-beta]\n", "      chapters: []\n"))
     r = run_all(book)
-    assert r.returncode == 0 and "no stage is declared" in r.stdout
+    assert r.returncode == 0 and "1 stage(s) ran, 0 up to date" in r.stdout, r.stdout + r.stderr
+    assert (book / "build" / "site" / "index.qmd").is_file()
+    assert not (book / "build" / "site" / "notebooks").exists()
 
 
 def test_a_broken_book_yml_stops_the_run(book):
@@ -73,11 +76,13 @@ def test_a_broken_book_yml_stops_the_run(book):
 def test_a_second_run_does_nothing_and_an_edit_reruns_its_chapter_only(book):
     first = run_all(book)
     assert first.returncode == 0, first.stdout + first.stderr
-    assert "5 stage(s) ran, 0 up to date" in first.stdout
+    assert "6 stage(s) ran, 0 up to date" in first.stdout
     second = run_all(book)
-    assert "0 stage(s) ran, 5 up to date" in second.stdout
+    assert "0 stage(s) ran, 6 up to date" in second.stdout
     with (book / "src" / "ch02-beta.qmd").open("a") as fh:
         fh.write("\nOne more sentence.\n")
     third = run_all(book)
-    assert "3 stage(s) ran, 2 up to date" in third.stdout
+    assert "4 stage(s) ran, 2 up to date" in third.stdout
+    assert (book / "build" / "site" / "notebooks" / "ch02-beta.ipynb").read_bytes() == \
+        (book / "notebooks" / "ch02-beta.ipynb").read_bytes()
     assert "03_execute.py --root" in third.stdout and "ch01-alpha: up to date" in third.stdout

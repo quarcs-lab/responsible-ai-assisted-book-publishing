@@ -1,0 +1,24 @@
+# License {.unnumbered}
+
+<!-- code/06_assemble.py fills each book token (page_tokens) from the license section of book.yml,
+     so a license is named once, there. A new book may rewrite this page. -->
+
+## The text, the figures and the notebooks
+
+The text, the figures and the notebooks of {{< book title >}} are licensed under [{{< book license_content >}}]({{< book license_content_url >}}).
+You may reuse them under the terms of that license, which the link sets out in full.
+Read those terms before you reuse the material, because they say what credit to give and what use is allowed.
+
+## The code
+
+The code of this book is licensed under the {{< book license_code >}} license.
+That covers the Python code in the notebooks and the code that builds this website.
+Its full text is in the LICENSE file of the [site repository]({{< book site_repo_url >}}).
+
+## Credit
+
+Parts of this book reuse the work of others.
+Each reuse is credited here, under the license of the work it comes from.
+Keep this credit when you reuse those pages in turn:
+
+- {{< book credit >}}

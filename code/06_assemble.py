@@ -1,0 +1,259 @@
+"""Stage 06: assemble the public site in build/site/ from the private sources.
+
+    python code/06_assemble.py [--root DIR]
+
+The public site is a Quarto book that lives in its own repository (book.yml,
+public.site). This stage writes the whole of it, and nothing else does:
+
+    _quarto.yml                 rendered from book.yml: title, parts, chapters, appendices
+    _includes/                  the skeleton in site/_includes, the same in every book
+    _includes/book-data.html    window.BOOK for the layout script: title, cover, links
+    index.qmd, disclosure.qmd,  the pages in src/, with every {{< book KEY >}} filled
+      license.qmd
+    notebooks/<slug>.ipynb      the executed notebooks, as committed
+    data/<nn>/                  the chapter data, which Colab reads from this repository
+    images/                     site/images, if the book has one (the cover)
+    LICENSE, LICENSE-content.md the code license, and the content license from book.yml
+    README.md, .gitignore       for the public repository
+
+It writes only files it can rebuild, and the same inputs give the same bytes,
+so the publish tool (code/tools/publish.py) can tell a file this stage changed
+from a file someone edited by hand in the public repository. Quarto renders
+the tree (`quarto render build/site`); this stage never runs Quarto and never
+executes a notebook.
+
+A FILE THAT IS NOT IN THE NEW TREE IS REMOVED from build/site/, except Quarto's
+own _site/ and .quarto/ folders. So the stage writes into <root>/build/site and
+nowhere else: it takes no output folder, and it refuses a build/ or build/site
+that is a symbolic link, which could point at a public repository or anywhere
+else. Only the publish tool writes into a public repository.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import book as B  # noqa: E402
+import chapters as CH  # noqa: E402
+
+USAGE = "usage: 06_assemble.py [--root DIR]"
+PAGES = ("index", "disclosure", "license")
+QUARTO_OWN = {"_site", ".quarto"}
+COVERS = ("cover.webp", "cover.png", "cover.jpg")
+HEADER = "Written by code/06_assemble.py from book.yml and src/ of the private authoring repository. " \
+         "Do not edit it here: change the source and publish again."
+
+
+def page_tokens(book: B.Book) -> dict[str, str]:
+    """The tokens a page of the site may use; each is typed once, in book.yml."""
+    return {
+        "title": book.title,
+        "subtitle": book.subtitle,
+        "author": book.author,
+        "year": str(book.year),
+        "license_content": book.license_content,
+        "license_content_url": book.license_content_url,
+        "license_code": book.license_code,
+        "credit": book.credit.strip(),
+        "site_url": book.site.url,
+        "site_repo_url": f"https://github.com/{book.site.repo}",
+        "hub_url": book.hub.url,
+    }
+
+
+def skeleton(root: Path) -> Path:
+    """The site skeleton: the book's own site/, or the template's for a test book without one."""
+    return root / "site" if (root / "site" / "_includes").is_dir() else ROOT / "site"
+
+
+def cover(root: Path) -> str:
+    images = skeleton(root) / "images"
+    return next((f"images/{name}" for name in COVERS if (images / name).is_file()), "")
+
+
+def quarto_yml(root: Path, book: B.Book) -> str:
+    """_quarto.yml: the format block of the skeleton, and the book block from book.yml."""
+    def nb(slug: str) -> str:
+        return f"notebooks/{slug}.ipynb"
+
+    chapters: list = ["index.qmd"]
+    chapters += [{"part": p.title, "chapters": [nb(s) for s in p.chapters]} for p in book.parts]
+    if book.appendices:
+        # a part, not Quarto's appendices list, so no second "Appendix A" is added to a title
+        chapters.append({"part": "Appendices", "chapters": [nb(s) for s in book.appendices]})
+    chapters += ["disclosure.qmd", "license.qmd"]
+    resources = [d + "/" for d in ("data", "images")
+                 if (d == "data" and any(CH.data_dir(root, s).is_dir() for s in book.slugs()))
+                 or (d == "images" and (skeleton(root) / "images").is_dir())]
+    project = {"type": "book", "output-dir": "_site",
+               "render": [f"{p}.qmd" for p in PAGES] + [nb(s) for s in book.slugs()]}
+    if resources:
+        project["resources"] = resources
+    head = {
+        "title": book.title,
+        **({"subtitle": book.subtitle} if book.subtitle else {}),
+        "author": book.author,
+        "site-url": book.site.url,
+        "repo-url": f"https://github.com/{book.site.repo}",
+        "repo-branch": book.site.branch,
+        "repo-actions": ["source", "issue"],
+        "search": True,
+        "sidebar": {"style": "floating"},
+        "page-footer": {"center": f"© {book.year} {book.author}. Licensed under "
+                                  f"[{book.license_content}]({book.license_content_url})."},
+        "chapters": chapters,
+    }
+    data = {"project": project, "book": head, "lang": book.language,
+            "execute": {"enabled": False}}
+    fmt = yaml.safe_load((skeleton(root) / "_quarto-format.yml").read_text())
+    data.update(fmt)
+    text = yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000)
+    return f"# {HEADER}\n# Notebooks are executed in the private repository; Quarto never runs them.\n{text}"
+
+
+def book_data(root: Path, book: B.Book) -> str:
+    """window.BOOK for _includes/book-layout.html, safe inside a script element."""
+    data = {"title": book.title, "cover": cover(root), "links": []}
+    text = json.dumps(data, sort_keys=True, ensure_ascii=True)
+    text = text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return f"<!-- {HEADER} -->\n<script>window.BOOK = {text};</script>\n"
+
+
+def page(root: Path, book: B.Book, name: str) -> str:
+    path = root / "src" / f"{name}.qmd"
+    if not path.is_file():
+        raise SystemExit(f"06_assemble: src/{name}.qmd is missing; every site has the pages "
+                         f"{', '.join(p + '.qmd' for p in PAGES)}")
+    text, unknown = CH.fill(path.read_text(), page_tokens(book))
+    if unknown:
+        raise SystemExit(f"06_assemble: src/{name}.qmd uses unknown token(s) "
+                         f"{', '.join(sorted(set(unknown)))} (tokens: {', '.join(page_tokens(book))})")
+    return text
+
+
+def license_content(book: B.Book) -> str:
+    lines = [f"# License of the content of {book.title}", "",
+             f"The text, the figures and the notebooks of {book.title} are licensed under "
+             f"{book.license_content}.",
+             f"The terms are at {book.license_content_url}.",
+             f"The code is licensed under the {book.license_code} license, in LICENSE."]
+    if book.credit.strip():
+        lines += ["", book.credit.strip()]
+    return "\n".join(lines) + "\n"
+
+
+def readme(book: B.Book) -> str:
+    return "\n".join([
+        f"# {book.title}", "",
+        *([book.subtitle, ""] if book.subtitle else []),
+        f"Read the book at {book.site.url}.",
+        "Every chapter is a notebook with saved outputs, which opens in Google Colab from its page.",
+        "Report a mistake or ask a question in the issues of this repository.", "",
+        "## How this repository is made", "",
+        "This repository is published from a private authoring repository, where every chapter",
+        "is written, executed and checked before it reaches this one.",
+        "A fix made here by hand is welcome, and it is ported back to the sources before the",
+        "next publish: the publish tool stops when a file it wrote was changed here, and it",
+        "lists the file, so no fix is overwritten.",
+        "`.book-publish.json` records what the tool wrote; do not edit it.", "",
+        "## License", "",
+        f"The content is licensed under {book.license_content} ({book.license_content_url}),",
+        f"and the code under the {book.license_code} license.",
+        "See LICENSE-content.md and LICENSE.", "",
+    ])
+
+
+def tree(root: Path) -> dict[str, bytes]:
+    """Every file of the site, by path; the same inputs give the same bytes."""
+    book = B.load(root / "book.yml", root=root)
+    files: dict[str, bytes] = {}
+    base = skeleton(root)
+    for path in sorted((base / "_includes").rglob("*")):
+        if path.is_file():
+            files[f"_includes/{path.relative_to(base / '_includes').as_posix()}"] = path.read_bytes()
+    if (base / "images").is_dir():
+        for path in sorted((base / "images").rglob("*")):
+            if path.is_file() and not path.name.startswith("."):
+                files[f"images/{path.relative_to(base / 'images').as_posix()}"] = path.read_bytes()
+    files["_includes/book-data.html"] = book_data(root, book).encode()
+    files["_quarto.yml"] = quarto_yml(root, book).encode()
+    for name in PAGES:
+        files[f"{name}.qmd"] = page(root, book, name).encode()
+    for slug in book.slugs():
+        nb = CH.notebook(root, slug)
+        if not nb.is_file():
+            raise SystemExit(f"06_assemble: notebooks/{slug}.ipynb is missing; run code/run_all.py")
+        files[f"notebooks/{slug}.ipynb"] = nb.read_bytes()
+        for path in CH.data_files(root, slug):
+            files[path.relative_to(root).as_posix()] = path.read_bytes()
+    files["LICENSE"] = (ROOT / "LICENSE").read_bytes() if not (root / "LICENSE").is_file() \
+        else (root / "LICENSE").read_bytes()
+    files["LICENSE-content.md"] = license_content(book).encode()
+    files["README.md"] = readme(book).encode()
+    files[".gitignore"] = b"# Quarto's render output and cache; the site is published with quarto publish.\n" \
+                          b"_site/\n.quarto/\n"
+    return files
+
+
+def write(out: Path, files: dict[str, bytes]) -> tuple[int, int]:
+    """Make `out` hold exactly `files` (Quarto's own folders aside); (written, removed)."""
+    if (out / ".git").exists():
+        raise SystemExit(f"06_assemble: {out} is a git checkout; this stage writes only into "
+                         "build/, and only code/tools/publish.py writes into a public repository")
+    out.mkdir(parents=True, exist_ok=True)
+    removed = 0
+    for path in sorted(out.rglob("*"), reverse=True):
+        rel = path.relative_to(out)
+        if rel.parts[0] in QUARTO_OWN:
+            continue
+        if path.is_symlink() or path.is_file():
+            if rel.as_posix() not in files:
+                path.unlink()
+                removed += 1
+        elif path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+    written = 0
+    for rel, data in sorted(files.items()):
+        path = out / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_symlink():
+            path.unlink()
+        if not path.is_file() or path.read_bytes() != data:
+            path.write_bytes(data)
+            written += 1
+    return written, removed
+
+
+def target(root: Path) -> Path:
+    """<root>/build/site, the one folder this stage writes, refused when it is a link."""
+    build = root / "build"
+    for path in (build, build / "site"):
+        if path.is_symlink():
+            raise SystemExit(f"06_assemble: {path} is a symbolic link; build/ must be a plain folder "
+                             "of this book, because the stage deletes what it did not write there")
+    return build / "site"
+
+
+def main(argv: list[str]) -> int:
+    root, extra = CH.cli(argv, USAGE)
+    if extra:
+        sys.exit(USAGE)
+    out = target(root)
+    try:
+        files = tree(root)
+    except B.BookError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    written, removed = write(out, files)
+    print(f"06_assemble: {len(files)} file(s) in {out}, {written} written, {removed} removed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

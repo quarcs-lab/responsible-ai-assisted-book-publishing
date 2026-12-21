@@ -1,0 +1,38 @@
+# How this book uses AI {.unnumbered}
+
+<!-- The author writes this page by hand, and no tool may draft it: only the author knows what was
+     done. Replace every FILL marker below before the book is published:
+     scripts/checks/run_all.py --publish fails while one remains. -->
+
+This page says how artificial intelligence was used to write this book, and what the author did to check its work.
+A reader deserves to know which parts a machine drafted and which parts a person verified.
+The author writes this page by hand, because only the author knows what happened.
+
+## The tools
+
+The author used these AI tools while writing the book:
+
+- [FILL: the name and version of each tool, and the period in which it was used]
+
+## What the tools did
+
+The tools helped with these tasks:
+
+- [FILL: for example, drafting prose, writing and debugging code, drawing mind maps, translating the home page, voicing the podcasts]
+
+## What the author did
+
+The author is responsible for every word, figure and number in this book.
+The template adds checks that no tool can switch off.
+Every number is printed by code, every chapter passes the automatic gates, and every change is signed by a named person.
+On top of those checks, the author did the following:
+
+- [FILL: how you read, tested and corrected what the tools produced]
+
+## What was left to people
+
+Some work was kept away from the tools on purpose.
+Naming it tells a reader where the judgement of a person stands behind the text.
+The author kept these tasks:
+
+- [FILL: for example, the choice of topics, the review of every figure, the final reading of every chapter]

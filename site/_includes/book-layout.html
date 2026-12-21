@@ -1,0 +1,202 @@
+<!-- Book layout: the cover above the table of contents, link buttons under the search box, an
+     "On this page" panel on phones, and buttons that hide or show the two sidebars on desktops.
+     What differs from book to book (the title, the cover, the links) comes from window.BOOK, which
+     code/06_assemble.py writes into _includes/book-data.html from book.yml; this file is the same in
+     every book. Styles: _includes/styles.css ("Book layout"). Ported from the macro102 site. -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var BOOK = window.BOOK || {};
+  // Path from this page to the site root: book pages load site_libs/ relative to it; a page rendered
+  // on its own one folder down (apps/, notebooks/) uses "../".
+  function siteRoot() {
+    var s = document.querySelector('script[src*="site_libs/"], link[href*="site_libs/"]');
+    if (s) {
+      var u = s.getAttribute('src') || s.getAttribute('href');
+      return u.slice(0, u.indexOf('site_libs/'));
+    }
+    return /\/(apps|notebooks)\/[^\/]*$/.test(window.location.pathname) ? '../' : '';
+  }
+  function store(key, value) {
+    try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); }
+    catch (e) { return null; }
+  }
+  // A link: an icon and a label, built as elements (never as HTML text), so a label from book.yml
+  // can hold any character.
+  function iconLink(id, cls, href, icon, label) {
+    var a = document.createElement('a');
+    if (id) a.id = id;
+    a.className = cls;
+    a.href = /^https?:/.test(href) ? href : siteRoot() + href;
+    var i = document.createElement('i');
+    i.className = 'bi ' + icon;
+    i.setAttribute('aria-hidden', 'true');
+    var span = document.createElement('span');
+    span.textContent = label;
+    a.appendChild(i);
+    a.appendChild(span);
+    return a;
+  }
+
+  var toc = document.getElementById('TOC');
+
+  /* ── The cover above the table of contents (links to the Preface); none without book.yml's cover ── */
+  if (toc && BOOK.cover) {
+    var cover = document.createElement('a');
+    cover.id = 'toc-cover-image';
+    cover.href = siteRoot() + 'index.html';
+    cover.title = 'Preface';
+    var img = document.createElement('img');
+    img.src = siteRoot() + BOOK.cover;
+    img.alt = 'Cover of ' + (BOOK.title || 'the book');
+    img.onerror = function () { cover.remove(); };   // a site without the cover file shows no card
+    cover.appendChild(img);
+    toc.parentNode.insertBefore(cover, toc);
+  }
+
+  /* ── Link buttons under the search box of the sidebar, from window.BOOK.links: each is
+        {id, href, icon (a Bootstrap icon), label, short (the label on phones)} ── */
+  var LINKS = BOOK.links || [];
+  var search = document.querySelector('#quarto-sidebar .sidebar-search');
+  if (LINKS.length && search && !document.querySelector('.sidebar-snapshot-links')) {
+    // one box for all the buttons, so Quarto's rules for the sidebar's children style the box, not the buttons
+    var box = document.createElement('div');
+    box.className = 'sidebar-snapshot-links';
+    LINKS.forEach(function (s) {
+      box.appendChild(iconLink('sidebar-' + s.id, 'sidebar-snapshot', s.href, s.icon, s.label));
+    });
+    search.parentNode.parentNode.insertBefore(box, search.parentNode.nextSibling);
+  }
+
+  /* ── Pages without the book's sidebar (rendered on their own, such as apps/): a navigation bar above
+        the title with the book and the link buttons ── */
+  var mainEl = document.getElementById('quarto-document-content');
+  if (!document.getElementById('quarto-sidebar') && mainEl && !document.getElementById('page-snapnav')) {
+    var nav = document.createElement('nav');
+    nav.id = 'page-snapnav';
+    nav.setAttribute('aria-label', 'Book navigation');
+    [{id: 'book', href: 'index.html', icon: 'bi-book', label: 'The book'}].concat(LINKS).forEach(function (s) {
+      var a = iconLink(null, '', s.href, s.icon, s.label);
+      a.firstChild.nextSibling.className = 'snapnav-long';
+      if (s.short) {
+        // phones show the short label, so the links fit in fewer rows
+        var short = document.createElement('span');
+        short.className = 'snapnav-short';
+        short.setAttribute('aria-hidden', 'true');
+        short.textContent = s.short;
+        a.appendChild(short);
+        a.title = s.label;
+      }
+      if (window.location.pathname.slice(-s.href.length) === s.href) a.setAttribute('aria-current', 'page');
+      nav.appendChild(a);
+    });
+    mainEl.insertBefore(nav, mainEl.firstChild);
+  }
+
+  /* ── Phones: an "On this page" button in Quarto's secondary bar opens a slide-in panel ── */
+  var tocList = toc && toc.querySelector('ul');
+  if (tocList && tocList.children.length) {
+    var overlay = document.createElement('div');
+    overlay.className = 'mobile-toc-overlay';
+    var panel = document.createElement('div');
+    panel.className = 'mobile-toc-panel';
+    var header = document.createElement('div');
+    header.className = 'mobile-toc-header';
+    var title = document.createElement('p');
+    title.className = 'mobile-toc-title';
+    title.textContent = 'On this page';
+    var closeBtn = document.createElement('button');
+    closeBtn.className = 'mobile-toc-close';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.innerHTML = '×';
+    header.appendChild(title);
+    header.appendChild(closeBtn);
+    var content = document.createElement('div');
+    content.className = 'mobile-toc-content';
+    // Filled each time the panel opens, like the desktop table of contents: every section, and the
+    // subsections only of the section being read (the last one whose top is above a fifth of the screen)
+    var fillPanel = function () {
+      var copy = tocList.cloneNode(true);
+      copy.classList.remove('collapse'); copy.style.display = 'block';
+      var current = null;
+      copy.querySelectorAll('a.nav-link').forEach(function (a) {
+        a.classList.remove('active');
+        var target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+        if (target && target.getBoundingClientRect().top <= window.innerHeight / 5) current = a;
+      });
+      if (current) current.classList.add('active');
+      copy.querySelectorAll('ul').forEach(function (u) {
+        var open = current && u.parentNode.contains(current);
+        u.classList.remove('collapse'); u.style.display = open ? 'block' : 'none';
+      });
+      content.innerHTML = '';
+      content.appendChild(copy);
+      content.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closePanel); });
+    };
+    panel.appendChild(header);
+    panel.appendChild(content);
+    document.body.appendChild(overlay);
+    document.body.appendChild(panel);
+
+    var openPanel = function () {
+      fillPanel();
+      panel.classList.add('active'); overlay.classList.add('active'); document.body.style.overflow = 'hidden';
+    };
+    var closePanel = function () {
+      panel.classList.remove('active'); overlay.classList.remove('active'); document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', closePanel);
+    closeBtn.addEventListener('click', closePanel);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panel.classList.contains('active')) closePanel();
+    });
+
+    var bar = document.querySelector('.quarto-secondary-nav .container-fluid');
+    if (bar) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quarto-btn-toggle btn mobile-toc-nav-btn';
+      btn.setAttribute('aria-label', 'On this page');
+      btn.title = 'On this page';
+      btn.innerHTML = '<i class="bi bi-list-nested"></i>';
+      btn.addEventListener('click', openPanel);
+      var menu = bar.querySelector('.quarto-btn-toggle');
+      if (menu) menu.parentNode.insertBefore(btn, menu.nextSibling); else bar.appendChild(btn);
+    }
+  }
+
+  /* ── Phones: the link buttons in Quarto's top bar, after its buttons, with their short labels (on
+        desktops the sidebar buttons above stand in for them: the book has no top bar there) ── */
+  var topBar = document.querySelector('.quarto-secondary-nav .container-fluid');
+  if (LINKS.length && topBar && !topBar.querySelector('.topbar-snapshot')) {
+    var buttons = topBar.querySelectorAll('.quarto-btn-toggle');
+    var prev = buttons[buttons.length - 1];
+    LINKS.forEach(function (s) {
+      var top = iconLink('topbar-' + s.id, 'btn topbar-snapshot', s.href, s.icon, s.short || s.label);
+      top.title = s.label;
+      if (prev) prev.parentNode.insertBefore(top, prev.nextSibling); else topBar.appendChild(top);
+      prev = top;
+    });
+  }
+
+  /* ── Desktops: floating chevrons hide or show the book navigation and the table of contents ── */
+  if (window.innerWidth >= 992) {
+    [['left', 'quarto-sidebar', 'left-collapsed', 'Hide or show the book navigation', 'bi-chevron-left'],
+     ['right', 'quarto-margin-sidebar', 'toc-collapsed', 'Hide or show the table of contents', 'bi-chevron-right']]
+      .forEach(function (s) {
+        if (!document.getElementById(s[1])) return;
+        if (store(s[2]) === 'true') document.body.classList.add(s[2]);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sidebar-toggle sidebar-toggle-' + s[0];
+        b.setAttribute('aria-label', s[3]);
+        b.title = s[3];
+        b.innerHTML = '<i class="bi ' + s[4] + '"></i>';
+        b.addEventListener('click', function () {
+          document.body.classList.toggle(s[2]);
+          store(s[2], document.body.classList.contains(s[2]));
+        });
+        document.body.appendChild(b);
+      });
+  }
+});
+</script>

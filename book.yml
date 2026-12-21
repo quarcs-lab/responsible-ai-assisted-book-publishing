@@ -22,7 +22,8 @@ book:
 
 license:
   # The text, figures and notebooks of the book. The code of this repository
-  # is MIT (LICENSE); the book content is under this license (LICENSE-content).
+  # is MIT (LICENSE); the book content is under this license, which stage 06
+  # names in LICENSE-content.md and on the License page of the site.
   content: "CC BY-NC 4.0"
   content_url: "https://creativecommons.org/licenses/by-nc/4.0/"
   code: "MIT"

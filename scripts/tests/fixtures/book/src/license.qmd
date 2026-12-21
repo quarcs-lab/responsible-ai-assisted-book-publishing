@@ -1,0 +1,5 @@
+# License {.unnumbered}
+
+The content is licensed under [{{< book license_content >}}]({{< book license_content_url >}}).
+The code is licensed under the {{< book license_code >}} license.
+The site repository is {{< book site_repo_url >}}.
