@@ -222,3 +222,28 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
   The first real publish to the demo repositories has not happened yet.
   If `quarto publish gh-pages` writes into the checkout in a way the record mishandles, or the public repository needs a file the build also writes, this decision needs revisiting.
 - **Trail:** issue #15; `code/06_assemble.py`, `code/run_all.py` (`stages`), `site/`, `src/index.qmd`, `src/disclosure.qmd`, `src/license.qmd`, `code/tools/publish.py`, the `build` job of `.github/workflows/build-book.yml`; `scripts/tests/test_assemble.py`, `test_publish.py`, `test_pipeline.py`.
+
+## D-0009: The AI layer of the hub is read from the executed notebooks and served as plain files
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** `code/ai_layer.py` builds one Markdown file per chapter from its executed notebook, keeping the prose, the analysis code and the printed text, and dropping figures and support code.
+  It also writes `llms.txt`, `llms-full.txt` and `ai/book.json`, with absolute addresses taken from `book.yml`.
+  Stage 06 puts them in a Quarto website in `build/hub/`, which copies them as they are and renders only the home page and the For AI page.
+- **Context / question:** The plan gives the hub an AI layer of plain files and a For AI page, and no MCP server.
+  The files must tell an assistant what a reader sees, and the numbers of a chapter exist only in the outputs of its code (D-0006).
+- **Alternatives rejected:**
+  - Building the chapter files from `src/*.qmd`: the prose holds no number, so an assistant would read sentences with every result missing.
+  - Converting the rendered HTML pages to Markdown: the result would depend on the HTML of one Quarto version and on a converter, and would carry layout noise.
+  - An MCP server, as the macro102 hub has: it needs hosting and upkeep for every book, while plain files work with any assistant and any host.
+  - A knowledge-pack zip: a zip archive records times, so the same inputs would not give the same bytes, and `llms-full.txt` already serves a one-file upload.
+  - Letting Quarto render the Markdown files as pages: the hub would then serve HTML copies that differ from what the stage wrote.
+  - Dropping math from section anchors, as the macro102 builder did: Pandoc keeps the source of the math, so those anchors would miss the rendered headings.
+  - A stage of its own for the hub: it reads the same pages and notebooks as the site, and one stage keeps one place that writes public trees.
+- **Rationale:** An assistant that reads the executed chapter quotes the same numbers as the page, so the book and its AI copy cannot disagree.
+  Absolute addresses let the files work in a chat, a project upload or a tool, far from the website.
+  A render test finds every section anchor of `book.json` in the rendered pages, so a broken link fails CI instead of reaching a reader.
+- **Confidence:** Medium.
+  The llms.txt format is a proposal, and assistants support it unevenly.
+  If an assistant reads the files badly, or a Quarto upgrade changes how it writes heading ids, this decision needs revisiting.
+- **Trail:** issue #17; `code/ai_layer.py`, `code/06_assemble.py` (`hub_tree`), `hub/`, `src/hub.qmd`, `src/for-ai.qmd`, `code/tools/publish.py` (`hub`), the `build` job of `.github/workflows/build-book.yml`; `scripts/tests/test_ai_layer.py`, `test_assemble.py`, `test_publish.py`.

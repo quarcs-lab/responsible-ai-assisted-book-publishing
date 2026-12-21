@@ -1,0 +1,47 @@
+# For AI
+
+<!-- The For AI page of the hub. code/06_assemble.py fills each book token (page_tokens) from
+     book.yml, and code/ai_layer.py writes the files this page links to. -->
+
+This page is for readers who study {{< book title >}} with an AI assistant, and for the people who build those assistants.
+The hub publishes the whole book as plain text files that an assistant can read.
+Each file is built from the same executed notebooks as the website, so an assistant reads the same sentences and the same printed results that a reader sees.
+
+## The files
+
+Every file is public, needs no sign-in, and changes only when the book is published again:
+
+- [llms.txt]({{< book hub_url >}}llms.txt): a map of the book in the llms.txt format, with a short guide for assistants and a link to every chapter.
+- [llms-full.txt]({{< book hub_url >}}llms-full.txt): the whole book in one Markdown file, the preface and every chapter in order.
+- [book.json]({{< book hub_url >}}ai/book.json): a structured index of the parts, the chapters and their sections, each with its address on the website and in Google Colab.
+- One Markdown file per chapter, linked from llms.txt, for an assistant that reads one chapter at a time.
+
+## How to use them
+
+The right way in depends on the assistant you use:
+
+- In a chat assistant that can read the web, paste the address of llms.txt and ask it to read the book before it answers.
+- In a project of Claude, ChatGPT or Gemini, or in NotebookLM, upload llms-full.txt as a source.
+- In a tool of your own, read book.json for the structure and the Markdown files for the text.
+
+## What an assistant should do
+
+An assistant helps most when it uses the book as the frame of its answer.
+It should name the chapter and the section it draws on, with the link that llms.txt gives for each one.
+It should keep what the book says apart from what it adds from elsewhere, and say where each part comes from.
+
+The guide at the top of llms.txt says the same in a form an assistant reads first.
+It also asks the assistant to cite the book and to respect its license.
+A reader who sees an answer break these rules should trust that answer less.
+
+## What the files leave out
+
+The files hold text, so the figures and the interactive parts of the book are not in them.
+The code that draws a figure, the helper code and the widget code are left out, while the code of each analysis and its printed results stay.
+Every file says where the full chapter lives, so an assistant can send a reader to the figures.
+
+## License
+
+The files are part of the book and share its license, [{{< book license_content >}}]({{< book license_content_url >}}).
+An assistant may read them and quote them, with credit to {{< book author >}} and a link to the book.
+The [license page]({{< book site_url >}}license.html) of the website sets out the terms in full.

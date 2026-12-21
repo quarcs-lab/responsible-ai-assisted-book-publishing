@@ -1,12 +1,13 @@
-"""Copy the assembled site into its public repository, and never overwrite a fix made there.
+"""Copy the assembled site or hub into its public repository, and never overwrite a fix made there.
 
     python code/tools/publish.py site --check    say what a publish would do; write nothing
     python code/tools/publish.py site            do it
+    python code/tools/publish.py hub [--check]   the same for the hub
           [--root DIR]                           another book folder (the tests use the fixture book)
 
-Stage 06 builds the site in build/site/. This tool copies it into the local
-checkout of the public site repository (book.yml, public.site.checkout) and
-records the SHA-256 of every file it wrote in `.book-publish.json` there. The
+Stage 06 builds the site in build/site/ and the hub in build/hub/. This tool
+copies one of them into the local checkout of its public repository
+(book.yml, public.site.checkout or public.hub.checkout) and records the SHA-256 of every file it wrote in `.book-publish.json` there. The
 record is committed with the files, so the next publish, from any machine,
 knows which files are its own and what they held.
 
@@ -14,7 +15,7 @@ A FIX MADE IN THE PUBLIC REPOSITORY IS NEVER LOST. Readers report mistakes on
 the public repository, and a maintainer may fix one there by hand. Before it
 writes anything, this tool compares every file it wrote last time with the
 record. When one was changed or deleted by hand, it stops, writes nothing, and
-lists the files. Port each fix back to the sources (src/, site/, book.yml),
+lists the files. Port each fix back to the sources (src/, site/, hub/, book.yml),
 rebuild with code/run_all.py, and publish again: a file whose new build equals
 the hand-edited copy goes through, because the fix has been ported.
 
@@ -24,7 +25,7 @@ build would overwrite such a file with different bytes, the tool stops and
 names it. A file the record lists and the new build no longer has is removed,
 as long as nobody edited it.
 
-IT READS ONE FOLDER AND WRITES ONE. It copies <root>/build/site, never a folder
+IT READS ONE FOLDER AND WRITES ONE. It copies <root>/build/site or build/hub, never a folder
 named on the command line, into the checkout that book.yml names, which the
 loader requires to lie outside the book. Neither may be a symbolic link.
 
@@ -49,9 +50,9 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 import book as B  # noqa: E402
 
-USAGE = "usage: publish.py site [--check] [--root DIR]"
+USAGE = "usage: publish.py site|hub [--check] [--root DIR]"
 RECORD = ".book-publish.json"
-TARGETS = ("site",)
+TARGETS = ("site", "hub")
 QUARTO_OWN = {"_site", ".quarto"}
 
 
@@ -189,7 +190,7 @@ def report(target: str, p: dict, dst: Path, check: bool) -> int:
         if p["edited"]:
             print("  Fixed by hand in the public repository since the last publish:")
             print("\n".join(f"    {e}" for e in p["edited"]))
-            print("  Port each fix back to the sources (src/, site/, book.yml), rebuild with")
+            print("  Port each fix back to the sources (src/, site/, hub/, book.yml), rebuild with")
             print("  code/run_all.py, and publish again: a file whose build now matches goes through.")
         if p["foreign"]:
             print("  Not written by this tool, and the new build would overwrite them:")

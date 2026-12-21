@@ -1,0 +1,28 @@
+# The hub of {{< book title >}}
+
+<!-- The home page of the hub, the second public repository of the book. code/06_assemble.py fills
+     each book token (page_tokens) from book.yml. Later steps add a section for each companion. -->
+
+This is the hub of {{< book title >}}, by {{< book author >}}.
+The book itself lives on [its website]({{< book site_url >}}), where every chapter is a notebook you can read or run.
+The hub holds what you use beside the book, and it grows as the book gains companions.
+
+## What is here
+
+Each part of the hub has a page of its own:
+
+- [For AI](for-ai.qmd): the whole book as plain files that an AI assistant can read, and how to give them to one.
+
+## Report a mistake
+
+If you find a mistake in the book or in the hub, please report it in the [issues of the site repository]({{< book site_repo_url >}}/issues).
+Every report is read, and a fix is made in the sources of the book before it is published again.
+That way the website, the notebooks and the files of this hub always say the same thing.
+
+## License
+
+The content of the book and of this hub is licensed under [{{< book license_content >}}]({{< book license_content_url >}}), and the code under the {{< book license_code >}} license.
+The source of this hub is in its [repository]({{< book hub_repo_url >}}).
+Parts of the book reuse the work of others, under this credit:
+
+- {{< book credit >}}

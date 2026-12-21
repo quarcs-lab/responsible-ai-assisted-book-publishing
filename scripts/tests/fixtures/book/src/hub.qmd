@@ -1,0 +1,5 @@
+# The hub of {{< book title >}}
+
+This is the hub of {{< book title >}}, by {{< book author >}}.
+The book lives at {{< book site_url >}}, and the source of the hub at {{< book hub_repo_url >}}.
+It is a fixture that the tests assemble into a hub.

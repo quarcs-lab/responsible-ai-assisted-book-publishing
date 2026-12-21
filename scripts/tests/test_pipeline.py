@@ -57,12 +57,13 @@ def run_all(root, *args):
                           capture_output=True, text=True, timeout=900)
 
 
-def test_an_empty_table_of_contents_assembles_the_site_alone(book):
+def test_an_empty_table_of_contents_assembles_the_site_and_the_hub_alone(book):
     (book / "book.yml").write_text((book / "book.yml").read_text().replace(
         "      chapters: [ch01-alpha, ch02-beta]\n", "      chapters: []\n"))
     r = run_all(book)
     assert r.returncode == 0 and "1 stage(s) ran, 0 up to date" in r.stdout, r.stdout + r.stderr
     assert (book / "build" / "site" / "index.qmd").is_file()
+    assert (book / "build" / "hub" / "llms.txt").is_file() and (book / "build" / "hub" / "for-ai.qmd").is_file()
     assert not (book / "build" / "site" / "notebooks").exists()
 
 
