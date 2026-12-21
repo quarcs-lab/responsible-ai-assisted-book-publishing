@@ -48,3 +48,11 @@ Template:
   Each executed notebook records the hashes of what it was executed from, so a changed source, data file, package lock or pipeline script makes it stale, while an edited data README or book title does not.
   A two-chapter fixture book under `scripts/tests/fixtures/book/` exercises every rule, and a data stage was left for step 8 because the sample data needs no build.
   Verified: pytest reports 531 passed; on a copy of the fixture book the pipeline ran 5 stages, then none, then 3 after one chapter was edited, and its sentence "The value grew by 50% from 2020 to 2022." is printed by a code cell. The kernel tests skip in CI, where `.venv-nb/` is never built.
+- **The merge gate now reads chapters and notebooks (#11, D-0006).**
+  Six gates now run in `scripts/checks/run_all.py`.
+  They check the house style, refuse numbers typed into prose, match the bibliography with the citations, and hold the committed notebooks to the rules of stage 04.
+  For a book that follows a copyrighted textbook, two more require a source note under every figure and search for copied runs of text.
+  A shared reader, `scripts/checks/qmd.py`, tells prose from code, math, tables and badges, and tells a citation from a cross-reference.
+  The owner moved the rule that lets a prose-only chapter edit merge from a phone to its own issue, because it first needs the pipeline to reuse saved outputs.
+  Verified: pytest reports 617 passed, and the checks runner exits 0 with six SKIP lines, since this repository has no chapter yet.
+  Run on the Macro 102 sources, the gates report what steps 9 and 10 must rewrite, among them 218 typed numbers in Ch 5 and 345 in Ch 1.
