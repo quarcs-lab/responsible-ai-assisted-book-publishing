@@ -40,7 +40,9 @@ want=$(sha256sum requirements.txt 2>/dev/null | cut -d' ' -f1)
 fixtures() {
   # Every fixture generator writes planted_truth.json (scripts/tests/conftest.py
   # reads it), so its absence is the one test that fits any project (issue #46).
-  if [ ! -f scripts/tests/fixtures/generated/planted_truth.json ]; then
+  # A repository without a fixture generator has no fixture suite to skip.
+  if [ -f scripts/tests/fixtures/make_fixtures.py ] \
+     && [ ! -f scripts/tests/fixtures/generated/planted_truth.json ]; then
     "$PY" scripts/tests/fixtures/make_fixtures.py >>"$LOG" 2>&1 \
       || echo "[setup] Could not write the test fixtures; see $LOG."
   fi

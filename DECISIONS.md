@@ -53,3 +53,20 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
   If that happens, a shared core layer between the two templates deserves a second look.
 - **Trail:** this commit, the initial import, which holds every path that `.template/manifest.toml` names as core, core-marked or advise, plus `LICENSE`, `requirements.txt` and `data/STORE.lock`.
   The conversion plan follows in a tracking issue, filed once the GitHub repository exists.
+
+## D-0002: The article machinery and its out-of-band tiers are removed, not adapted or archived
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** The book template keeps none of the article machinery: the journal gates, the number macros and their gate, the submission package, the replication package, and the audit, robustness, replication and submission tiers are all removed.
+  Its verification rests on the pipeline, the merge gate and the human checklist, and the book gates arrive with the later steps of issue #1.
+- **Context / question:** The imported core carried tools that read `manuscript.tex`, `tables/estimates.tex` and `data/clean/`, plus four out-of-band tiers built to re-derive regression estimates.
+  A book of notebooks has no such estimates, so each piece had to be adapted to books, kept for reference, or removed.
+- **Alternatives rejected:**
+  - Adapting the tiers into book checks, such as an independent re-execution of every notebook as an audit: the owner chose freshness hashes as the reproducibility check, and a second execution path would need its own environment and upkeep for a guarantee the owner did not ask for.
+  - Keeping the article material in an `examples/article/` folder: code that no gate runs and no test imports decays without anyone noticing, and the full article stays available in research-102 and in the backup folder beside this one.
+- **Rationale:** Every file left in the template is either run by a gate or tested by one, so nothing in it can drift silently.
+  The removal also takes three checks out of the required set on `main` (`build`, `submission-check` and `reproduce`), and the book site render returns as a new `build` job once there is a site to render.
+- **Confidence:** Medium.
+  A book that carries heavy empirical results, where a wrong estimate in a notebook would matter as much as in a paper, may want an audit tier again, and that would be the evidence to revisit this choice.
+- **Trail:** issue #2 and its pull request; `code/run_all.py`, `scripts/checks/run_all.py`, `.github/workflows/build-book.yml`, `.github/rulesets/main.json`.

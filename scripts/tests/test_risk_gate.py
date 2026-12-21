@@ -30,9 +30,11 @@ def test_no_change_is_low():
 
 
 def test_code_data_outputs_and_settings_are_high():
-    for path in ["code/03_analyze.py", "data/clean/panel.csv", "tables/estimates.tex",
-                 "figures/fig1.pdf", "scripts/checks/style.py", ".github/workflows/x.yml",
-                 ".claude/settings.json", ".githooks/pre-commit", "submission/manuscript.tex"]:
+    for path in ["code/new_stage.py", "data/ch01/fig1.csv", "src/ch01-intro.qmd",
+                 "notebooks/ch01-intro.ipynb", "companions/quizzes/banks/ch01.yml",
+                 "site/_quarto.yml", "hub/index.qmd", "book.yml",
+                 "scripts/checks/style.py", ".github/workflows/x.yml",
+                 ".claude/settings.json", ".githooks/pre-commit"]:
         assert cls((path, [])) == "high", path
 
 
@@ -44,22 +46,13 @@ def test_unlisted_files_are_high():
 
 def test_readme_inside_a_high_folder_is_high():
     assert cls((".claude/commands/README.md", [])) == "high"
-    assert cls(("tables/README.md", [])) == "high"
+    assert cls(("notebooks/README.md", [])) == "high"
 
 
-def test_manuscript_prose_without_digits_is_low():
-    assert cls(("manuscript.tex", ["The estimate is large between countries.",
-                                   "and small within them."])) == "low"
-
-
-def test_manuscript_line_with_a_number_is_high():
-    assert cls(("manuscript.tex", ["an elasticity of 1.625 between countries"])) == "high"
-    # removing a number is a change to a number
-    assert cls(("appendix.tex", ["\\input{tables/tab2_levels.tex}"])) == "high"
-
-
-def test_manuscript_without_patch_text_is_high():
-    assert cls(("manuscript.tex", None)) == "high"
+def test_chapter_prose_is_high_until_the_chapter_gates_can_read_it():
+    # a chapter source mixes prose with code cells, and a diff hunk alone
+    # cannot tell which side of a fence a line is on
+    assert cls(("src/ch01-intro.qmd", ["The estimate is large between countries."])) == "high"
 
 
 def test_one_high_file_makes_the_whole_pr_high():
@@ -131,17 +124,6 @@ def test_reviewers_parse_and_compare_case_insensitively():
 
 
 # ------------------------------------------------- fourth-review additions ---
-def test_latex_command_beyond_prose_is_high():
-    for line in ["\\input{tables/extra}", "\\renewcommand{\\x}{y}", "\\def\\x{y}",
-                 "\\immediate\\write18{rm -rf x}", "see \\betaBetweenFullCommon here"]:
-        assert cls(("manuscript.tex", [line])) == "high", line
-
-
-def test_prose_commands_stay_low():
-    assert cls(("manuscript.tex", ["as \\citet{solow} argues, see \\ref{sec:data}",
-                                   "an \\emph{elasticity} \\footnote{Plain words.}"])) == "low"
-
-
 def test_workflow_that_names_the_gate_is_flagged():
     c, reasons = R.classify([(".github/workflows/fake.yml", ["  risk-gate:"])])
     assert c == "high" and "may come from this pull request" in reasons[0]
@@ -257,13 +239,6 @@ def test_an_unparseable_title_of_this_pr_fails_closed():
 def test_a_missing_head_ref_fails_closed():
     runs = [gate_run("synchronize", "2026-12-17T10:00:00Z"), LABELED]
     assert fresh(runs, head={**PR_HEAD, "repo": None})[0] is False
-
-
-def test_prose_problem_fails_closed_on_what_it_does_not_understand():
-    assert R.prose_problem("as \\citet{solow} argues, 50\\% of it \\\\ ends") is None
-    for line in ["^^5cinput{x}", "a\x00b", "zero\u200bwidth", "\\catcode`\\@=11",
-                 "a \\! b", "trailing \\"]:
-        assert R.prose_problem(line), line
 
 
 # ------------------------------------------------------------- the workflow ---

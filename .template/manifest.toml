@@ -23,9 +23,7 @@
 
 version = "3.0.2"
 
-template_only = [
-  "docs/template-review-2026-12.md",
-]
+template_only = []
 
 core_marked = [
   "CLAUDE.md",
@@ -59,19 +57,16 @@ core = [
   "scripts/template/**",
   # The tests of the core, none of which imports the project's code
   "scripts/tests/test_cloud_setup.py",
-  "scripts/tests/test_compare_outputs.py",
   "scripts/tests/test_datastore.py",
   "scripts/tests/test_github_settings.py",
   "scripts/tests/test_guard.py",
   "scripts/tests/test_labels.py",
   "scripts/tests/test_mac_lane.py",
   "scripts/tests/test_merge_helper.py",
-  "scripts/tests/test_number_gate.py",
   "scripts/tests/test_repo_hygiene.py",
   "scripts/tests/test_risk_gate.py",
   "scripts/tests/test_status_digest.py",
   "scripts/tests/test_template_upgrade.py",
-  "scripts/tests/test_upload_set.py",
 ]
 
 advise = [
@@ -80,14 +75,9 @@ advise = [
   "pytest.ini",
   "requirements.in",
   "code/run_all.py",
-  "code/figstyle.py",
-  "code/latexout.py",
   # The two index files list the documents and scripts of the project itself,
   # so every project edits them (issue #42).
   "docs/README.md",
   "scripts/README.md",
   "scripts/tests/test_cache.py",
-  "scripts/tests/test_math_pins.py",
-  "scripts/submission/build_submission.py",
-  "scripts/tests/test_submission_builder.py",
 ]

@@ -24,3 +24,10 @@ Template:
   The article files and the 158 earlier commits were moved, not deleted, to two folders beside this one.
   CI is expected to fail on this commit, because the imported gates and workflows still look for `manuscript.tex` and the Solow pipeline.
   The first pull request of the conversion removes that coupling.
+- **The core no longer expects an article (#2, D-0002).**
+  The imported core still looked for `manuscript.tex`, the number macros, the submission folder and the Solow pipeline, so its tests could not even load.
+  This step removed the article gates and tools with their tests, emptied the pipeline runner until the book stages exist, and pointed the prose gates at chapter sources under `src/`.
+  With no chapter yet, the style gate reports SKIP rather than a clean result, so a run over nothing cannot pass for a run that found nothing wrong.
+  The risk gate now names chapter sources, notebooks, companions and the site and hub skeletons as high risk, and a chapter edit stays high until the chapter gates can tell prose from code.
+  The workflow `build-manuscript` became `build-book` with two jobs, `reproduce` was removed, and the ruleset file requires only checks that still exist.
+  Verified: pytest reports 424 passed, the prose gates exit 0 with two SKIP lines, and `code/run_all.py --strict` exits 0 after saying that no stage is declared yet.

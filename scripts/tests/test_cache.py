@@ -2,13 +2,12 @@
 
 A toy two-stage pipeline in a temporary folder exercises every reason to rerun
 and every reason to skip, so no test here can touch the committed outputs. The
-last tests hold the real declarations in run_all.py to the stage code and to the
-committed files, because a stage that reads an undeclared file is the one way a
-cache like this can hand back a stale result.
+book stages declare their inputs and outputs from step 4 of issue #1 on, and
+their tests
+hold those declarations to the stage code.
 """
 from __future__ import annotations
 
-import ast
 import importlib.util
 import os
 import subprocess
@@ -182,75 +181,3 @@ def test_the_documented_blind_spot_same_size_and_mtime(toy):
     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
     assert toy.run() == []
     assert toy.run(force=True) == ["a", "b"]
-
-
-# --------------------------------------------------------------------------- #
-# the real declarations in run_all.py
-# --------------------------------------------------------------------------- #
-DIRS = {"DERIVED", "TABLES", "FIGURES", "CLEAN"}
-
-
-def is_raw(attr: str) -> bool:
-    """config names every raw input RAW_<SOMETHING>, a file or a folder of files."""
-    return attr.startswith("RAW_")
-
-
-def config_value(node: ast.AST, module: Path):
-    """C.NAME or a string literal, resolved without evaluating any code."""
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
-            and node.value.id == "C"):
-        return getattr(RA.C, node.attr)
-    raise AssertionError(f"{module.name}: cannot resolve {ast.unparse(node)}; "
-                         "build data paths as C.<DIR> / C.<NAME> or C.<DIR> / \"name\"")
-
-
-def config_paths(module: Path) -> set[Path]:
-    """Every path a module builds from config: C.RAW_<X>, or C.<DIR> / <name>."""
-    found, joined = set(), set()
-    tree = ast.parse(module.read_text())
-    for node in ast.walk(tree):
-        if (isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)
-                and isinstance(node.left, ast.Attribute)
-                and (node.left.attr in DIRS or is_raw(node.left.attr))):
-            found.add(config_value(node.left, module) / config_value(node.right, module))
-            joined.add(id(node.left))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Attribute) and is_raw(node.attr) and id(node) not in joined:
-            found.add(config_value(node, module))
-    return found
-
-
-@pytest.mark.parametrize("stage", RA.STAGES, ids=lambda s: s.name)
-def test_every_path_a_stage_builds_from_config_is_declared(stage):
-    declared = set(stage.inputs) | set(stage.outputs)
-    used = set().union(*(config_paths(m) for m in CACHE.local_modules(stage.script)))
-    assert used, f"{stage.name}: found no config path at all, so this test is blind"
-    assert used <= declared, f"{stage.name} uses undeclared paths: {sorted(map(str, used - declared))}"
-
-
-def test_every_committed_output_is_written_by_exactly_one_stage():
-    committed = subprocess.run(["git", "-C", str(REPO), "ls-files", "--", "tables", "figures",
-                                "data/clean"], capture_output=True, text=True, check=True)
-    # The suite imports config in fixture mode, so map each committed folder
-    # to the folder config points at, which is where the declarations point.
-    folder = {"tables": RA.C.TABLES, "figures": RA.C.FIGURES, "data/clean": RA.C.CLEAN}
-    files = set()
-    for p in committed.stdout.split():
-        if not p.endswith("README.md"):
-            top = "data/clean" if p.startswith("data/clean/") else p.split("/")[0]
-            files.add(folder[top] / p[len(top) + 1:])
-    writers = [p for s in RA.STAGES for p in s.outputs]
-    assert len(writers) == len(set(writers)), "two stages declare the same output"
-    assert files <= set(writers), f"not declared: {sorted(map(str, files - set(writers)))}"
-    shipped = {p for p in writers if any(d in p.parents for d in folder.values())}
-    assert shipped, "no stage declares a committed output, so this test is blind"
-    assert shipped <= files, f"declared but not committed: {sorted(map(str, shipped - files))}"
-
-
-def test_ci_and_the_mac_check_always_rebuild_everything():
-    workflow = (REPO / ".github" / "workflows" / "reproduce.yml").read_text()
-    runs = [line for line in workflow.splitlines() if "code/run_all.py" in line]
-    assert len(runs) == 2 and all("--force" in line for line in runs)
-    assert '"--force"' in (REPO / "scripts" / "checks" / "compare_outputs.py").read_text()

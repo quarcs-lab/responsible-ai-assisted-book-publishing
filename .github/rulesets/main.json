@@ -31,9 +31,6 @@
         "required_status_checks": [
           { "context": "tests", "integration_id": 15368 },
           { "context": "checks", "integration_id": 15368 },
-          { "context": "build", "integration_id": 15368 },
-          { "context": "submission-check", "integration_id": 15368 },
-          { "context": "reproduce", "integration_id": 15368 },
           { "context": "gitleaks", "integration_id": 15368 },
           { "context": "hygiene", "integration_id": 15368 },
           { "context": "zizmor", "integration_id": 15368 },
