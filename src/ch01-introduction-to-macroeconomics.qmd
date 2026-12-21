@@ -3688,6 +3688,7 @@ Where a problem uses the model, the arithmetic sits in the equations, next to th
 <!-- cell -->
 
 **Solution to Problem 1.**
+
 (a) The yearly factors multiply, as in Step 1 of the Model overview:
 
 $$\frac{P_{2023}}{P_{2020}} = \left(1 + \frac{\pi_{2021}}{100}\right)\left(1 + \frac{\pi_{2022}}{100}\right)\left(1 + \frac{\pi_{2023}}{100}\right).$$
@@ -3732,6 +3733,7 @@ Markdown("\n".join([
 <!-- cell -->
 
 **Solution to Problem 2.**
+
 (a) Equation (1), $e = p(1-u)$, gives $p = e/(1-u)$, with $u$ written as a decimal.
 (b) In logs, $\ln e = \ln p + \ln(1-u)$, so $\Delta\ln e = \Delta\ln p + \Delta\ln(1-u)$: a participation part plus an unemployment part.
 The cell below computes $p$, and then the two parts for each country.
@@ -3780,6 +3782,7 @@ The lesson for reading Figs. 2 and 4 is that the same fall of $e$ can mean very 
 <!-- cell -->
 
 **Solution to Problem 3.**
+
 (a) Catch-up happens when $y_{C,0}(1+g_C)^T = y_{U,0}(1+g_U)^T$.
 Divide both sides by $y_{C,0}(1+g_U)^T$:
 
@@ -3793,7 +3796,7 @@ where the last step uses $\ln(1+g) \approx g$.
 China has to close the log gap $\ln(y_{U,0}/y_{C,0})$, and it closes it at a speed equal to the *difference* of the growth rates.
 This is the "small differences add up" result of the Model overview, read backwards.
 
-(b) to (d): the cell below puts the data of the problem into the formula of (a), and then solves the same equation for $g_C$ with $T = 2050 - 2022 = 28$.
+For (b) to (d), the cell below puts the data of the problem into the formula of (a), and then solves the same equation for $g_C$ with $T = 2050 - 2022 = 28$.
 
 ```{python}
 ratio = usa[2022] / china[2022]                    # the data of the problem
@@ -3832,6 +3835,7 @@ Chapter 5 and [Chapter 6 of the original book](https://quarcs-lab.github.io/macr
 <!-- cell -->
 
 **Solution to Problem 4.**
+
 Merge the two files on the year, add the two U.S. columns, and sort.
 
 ```{python}
@@ -3877,6 +3881,7 @@ The index treats a point of inflation and a point of unemployment as equally pai
 <!-- cell -->
 
 **Solution to Problem 5.**
+
 Take the 1950 and 2022 values of each country, apply equation (4) with $T = 2022 - 1950 = 72$, and sort.
 
 ```{python}
@@ -3934,6 +3939,7 @@ Markdown("\n".join([
 <!-- cell -->
 
 **Solution to Problem 6.**
+
 The fitted line gives the predicted rate of each year, and the "miss" is the actual rate minus the prediction.
 
 ```{python}
@@ -3989,6 +3995,7 @@ Either way, a fitted line summarizes the average year, and the exceptions are wh
 <!-- cell -->
 
 **Solution to Problem 7.**
+
 (a) Without a floor, total pay is $w^* L^* = 10 \times 50 = 500$, so the target is $1.2 \times 500 = 600$.
 Above $w^* = 10$, employment is read off the demand curve, $L = 60 - \bar{w}_{\min}$, and unemployment is equation (8), $U = 3(\bar{w}_{\min} - 10)$.
 The cell below computes both, and total pay $\bar{w}_{\min} \times L$, at each floor.
@@ -4014,6 +4021,7 @@ The U.S. Congressional Budget Office's [2019 study of a $\$15$ federal minimum w
 <!-- cell -->
 
 **Solution to Problem 8.**
+
 (a) Without a subsidy, the firm hires $\bar{f} - w$ hours when an hour costs it $w$.
 With the subsidy, an hour costs only $w - s$, so it hires $\bar{f} - (w - s) = (\bar{f} + s) - w$ hours.
 At any wage, the firm wants $s$ more hours: the demand curve shifts right by $s$, exactly like a rise of $\bar{f}$ by $s$.
@@ -4049,6 +4057,7 @@ for a in (2.0, 4.0):
 <!-- cell -->
 
 **Solution to Problem 9.**
+
 (a) By equation (6), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ falls by $1/(1+\bar{a}) = 1/3$ of a dollar for each extra hour of $\bar{\ell}$.
 A cut of $1$ dollar therefore needs $\bar{\ell}$ to rise by $1 + \bar{a} = 3$ hours, to $33$: the slider shows $w^* = (60 - 33)/3 = 9$.
 An inflow of $7$ percent of the $50$ hours adds $0.07 \times 50 = 3.5$ hours at every wage, so $\bar{\ell}$ rises to $33.5$ and $w^* = (60 - 33.5)/3 = 8.83$: a cut of $10 - 8.83 = 1.17$ dollars, or $11.7$ percent.
