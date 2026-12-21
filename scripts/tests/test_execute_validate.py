@@ -109,6 +109,15 @@ def test_the_lock_and_the_tools_are_part_of_the_record(book, tmp_path):
     assert any("pipeline code" in r for r in reasons)
 
 
+def test_no_record_key_looks_like_a_credential(book):
+    """The record is committed in every notebook, and gitleaks scans every commit.
+    Its generic-api-key rule reads a key named like a credential, holding a long
+    hex value, as a leak, which failed CI when the record had a "tokens" key."""
+    record = F.record(book, CH.load(book), "ch01-alpha")
+    keywords = ("access", "auth", "api", "credential", "creds", "key", "passw", "secret", "token")
+    assert not [k for k in record if any(w in k.lower() for w in keywords)]
+
+
 def test_a_notebook_without_a_record_is_stale(book):
     assert "no freshness record" in F.stale(book, CH.load(book), "ch01-alpha", {"metadata": {}})[0]
 
