@@ -101,6 +101,39 @@ def test_the_pages_have_every_token_filled(book):
 def test_the_real_pages_use_only_known_tokens():
     files = A.tree(REPO)
     assert all(b"{{<" not in files[f"{p}.qmd"] for p in A.PAGES)
+    hub = A.hub_tree(REPO)
+    assert all(b"{{<" not in hub[f"{p}.qmd"] for p in A.HUB_PAGES.values())
+
+
+def test_the_hub_carries_its_pages_the_ai_layer_and_the_licenses(book):
+    files = A.hub_tree(book)
+    assert {"index.qmd", "for-ai.qmd", "llms.txt", "llms-full.txt", "ai/book.json", "ai/md/preface.md",
+            "ai/md/disclosure.md", "ai/md/ch01-alpha.md", "ai/md/ch02-beta.md", "robots.txt", "LICENSE",
+            "LICENSE-content.md", "README.md", ".gitignore", "_quarto.yml"} <= set(files)
+    assert {f"_includes/{n}" for n in A.SHARED} <= set(files)
+    assert files["_includes/theme-dark.scss"] == (REPO / "site" / "_includes" / "theme-dark.scss").read_bytes()
+    assert not any(k.startswith(("notebooks/", "data/", "src/")) for k in files)
+    assert files["index.qmd"].startswith(b"---\ntitle: The hub of Fixture Book\n---\n")
+    assert b"https://github.com/example-org/fixture-hub" in files["index.qmd"]
+    assert b"https://example-org.github.io/fixture-hub/llms.txt" in files["robots.txt"]
+
+
+def test_the_hub_renders_two_pages_and_serves_the_ai_files_as_they_are(book):
+    q = yaml.safe_load(A.hub_tree(book)["_quarto.yml"])
+    assert q["project"]["type"] == "website"
+    assert q["project"]["render"] == ["index.qmd", "for-ai.qmd"]
+    assert {"llms.txt", "llms-full.txt", "robots.txt", "ai/**"} == set(q["project"]["resources"])
+    assert q["website"]["site-url"] == "https://example-org.github.io/fixture-hub/"
+    assert q["website"]["navbar"]["right"] == [{"href": "https://example-org.github.io/fixture-site/",
+                                                "text": "Read the book"}]
+    assert "include-in-header" not in q["format"]["html"]   # no chart, so no plotly.js
+
+
+def test_the_site_links_to_the_for_ai_page_of_the_hub(book):
+    html = A.tree(book)["_includes/book-data.html"].decode()
+    data = json.loads(re.search(r"window.BOOK = (\{.*\});", html).group(1))
+    assert data["links"] == [{"id": "for-ai", "href": "https://example-org.github.io/fixture-hub/for-ai.html",
+                              "icon": "bi-robot", "label": "For AI", "short": "AI"}]
 
 
 def test_the_site_carries_the_notebooks_the_data_and_the_licenses(book):
@@ -116,6 +149,8 @@ def test_the_site_carries_the_notebooks_the_data_and_the_licenses(book):
 
 @pytest.mark.parametrize("change,message", [
     (lambda b: (b / "src" / "disclosure.qmd").unlink(), "src/disclosure.qmd is missing"),
+    (lambda b: (b / "src" / "for-ai.qmd").unlink(), "src/for-ai.qmd is missing"),
+    (lambda b: (b / "src" / "hub.qmd").write_text("Text before the title.\n# Hub\n"), "must start with its"),
     (lambda b: (b / "notebooks" / "ch02-beta.ipynb").unlink(), "notebooks/ch02-beta.ipynb is missing"),
     (lambda b: (b / "src" / "index.qmd").write_text("# Preface\n\n{{< book colour >}}\n"), "unknown token(s) colour"),
 ])
@@ -128,10 +163,10 @@ def test_a_missing_or_broken_input_stops_the_stage(book, change, message):
 def test_the_same_inputs_give_the_same_bytes(book):
     first = assemble(book)
     assert first.returncode == 0, first.stderr
-    before = {p: p.read_bytes() for p in (book / "build" / "site").rglob("*") if p.is_file()}
+    before = {p: p.read_bytes() for p in (book / "build").rglob("*") if p.is_file()}
     second = assemble(book)
-    assert "0 written, 0 removed" in second.stdout
-    assert before == {p: p.read_bytes() for p in (book / "build" / "site").rglob("*") if p.is_file()}
+    assert second.stdout.count("0 written, 0 removed") == 2
+    assert before == {p: p.read_bytes() for p in (book / "build").rglob("*") if p.is_file()}
 
 
 def test_a_file_that_left_the_tree_is_removed_but_quarto_output_stays(book):
@@ -153,6 +188,11 @@ def test_it_writes_only_into_build_site_of_its_book(book, tmp_path):
     assert r.returncode != 0 and "usage" in r.stdout + r.stderr
     (book / "build").symlink_to(elsewhere, target_is_directory=True)
     r = assemble(book)                                    # nor reached through a link
+    assert r.returncode != 0 and "is a symbolic link" in r.stdout + r.stderr
+    (book / "build").unlink()
+    (book / "build").mkdir()
+    (book / "build" / "hub").symlink_to(elsewhere, target_is_directory=True)
+    r = assemble(book)                                    # the hub folder neither
     assert r.returncode != 0 and "is a symbolic link" in r.stdout + r.stderr
     assert sorted(p.name for p in elsewhere.iterdir()) == ["CNAME"]
 
@@ -192,3 +232,19 @@ def test_quarto_renders_the_assembled_site_with_its_saved_outputs(book):
     assert "saved output of ch01-alpha" in page
     assert "Fixture Book" in (out / "index.html").read_text()
     assert (out / "license.html").is_file() and (out / "disclosure.html").is_file()
+
+
+def test_quarto_renders_the_hub_and_copies_the_ai_files_unchanged(book):
+    if shutil.which("quarto") is None:
+        if os.environ.get("BOOK_REQUIRE_QUARTO"):
+            pytest.fail("BOOK_REQUIRE_QUARTO is set and Quarto is not installed")
+        pytest.skip("Quarto is not installed here")
+    assert assemble(book).returncode == 0
+    hub = book / "build" / "hub"
+    r = subprocess.run(["quarto", "render", str(hub)], capture_output=True, text=True, timeout=600)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    out = hub / "_site"
+    for name in ("llms.txt", "llms-full.txt", "robots.txt", "ai/book.json", "ai/md/ch01-alpha.md"):
+        assert (out / name).read_bytes() == (hub / name).read_bytes(), name
+    assert "<title>For AI" in (out / "for-ai.html").read_text()
+    assert not (out / "ai" / "md" / "ch01-alpha.html").exists()   # served, never rendered

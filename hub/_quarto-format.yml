@@ -1,0 +1,24 @@
+# The format block of the hub's _quarto.yml, the same in every book. code/06_assemble.py
+# reads it and writes it after the website block it renders from book.yml.
+# The hub has the look of the site: stage 06 copies the two themes, the code
+# colors and the stylesheet from site/_includes, so a book sets its colors once.
+# The hub holds no chart, so none of the Plotly support of the site is loaded.
+format:
+  html:
+    theme:
+      dark: [cosmo, _includes/theme-dark.scss]
+      light: [cosmo, _includes/theme-light.scss]
+    highlight-style:
+      dark: _includes/highlight-dark.theme
+      light: arrow
+    css: _includes/styles.css
+    mainfont: Inter
+    monofont: JetBrains Mono
+    fontsize: 1.05em
+    linestretch: 1.6
+    toc: true
+    toc-depth: 2
+    anchor-sections: true
+    link-external-icon: true
+    link-external-newwindow: true
+    code-copy: true

@@ -21,3 +21,7 @@ Edit `book.yml` to change it, never the generated copy in `build/`.
 The includes are ported from the macro102 site and stripped of what only that book needed.
 Two of its parts arrive in later steps of issue #1: the podcast player (step 14) and the translated home pages (step 15).
 The country highlight of the macro102 charts and its Google Translate widget are not ported.
+
+The hub of the book (`hub/`) has the look of the site.
+Stage 06 copies four of these files into it: the two themes, the code colors and `styles.css`.
+A color set here therefore reaches both public repositories, and it is set once.

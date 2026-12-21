@@ -33,7 +33,8 @@ THE STAGES COME FROM book.yml. For every chapter of its table of contents:
     03_execute.py <slug>     -> notebooks/<slug>.ipynb, executed, with a freshness record
 
 and once for the book, 04_validate.py, the hard gates on every notebook, then
-06_assemble.py, which writes the public site into build/site/. Each
+06_assemble.py, which writes the public site into build/site/ and the hub,
+with its AI layer, into build/hub/. Each
 chapter is its own stage, so editing one chapter rebuilds and re-executes that
 chapter only, and when only its prose changed, stage 03 keeps the saved outputs
 instead of executing it (issue #13). Before a notebook is executed, the Colab-pinned environment is
@@ -84,14 +85,15 @@ def stages(root: pathlib.Path = ROOT, fresh: bool = False) -> list[Stage]:
                for slug in slugs]
     validate = [Stage(HERE / "04_validate.py", args=extra,
                       inputs=(root / "notebooks", root / "src", root / "book.yml", LOCK))]
-    # The site is assembled even for a book with no chapter yet: its pages stand alone.
+    # The site and the hub are assembled even for a book with no chapter yet: their pages stand alone.
     # Sources are declared when they exist; notebooks/ whenever there is a chapter, because
     # stage 03 writes it before this stage runs (filtered here, a first run would key without it).
     site = root / "site" if (root / "site").is_dir() else ROOT / "site"
-    sources = [root / "book.yml", root / "src", site, root / "LICENSE"] + [CH.data_dir(root, s) for s in slugs]
+    hub = root / "hub" if (root / "hub").is_dir() else ROOT / "hub"
+    sources = [root / "book.yml", root / "src", site, hub, root / "LICENSE"] + [CH.data_dir(root, s) for s in slugs]
     assemble = [Stage(HERE / "06_assemble.py", args=extra,
                       inputs=tuple(p for p in sources if p.exists()) + ((root / "notebooks",) if slugs else ()),
-                      outputs=(root / "build" / "site",))]
+                      outputs=(root / "build" / "site", root / "build" / "hub"))]
     return (build + execute + validate if slugs else []) + assemble
 
 
