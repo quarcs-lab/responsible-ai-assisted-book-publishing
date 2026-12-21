@@ -2359,8 +2359,8 @@ x_line = np.array([300, 400000])                   # the two ends of the line
 complete = growth.dropna(subset=["gdp_pc_start", "growth"])
 # starting year -> the line's two y values
 world_line = {}
-for year, data in complete.groupby("start_year"):
-    slope, intercept = np.polyfit(np.log10(data.gdp_pc_start), data.growth, 1)
+for year, group in complete.groupby("start_year"):
+    slope, intercept = np.polyfit(np.log10(group.gdp_pc_start), group.growth, 1)
     world_line[str(year)] = intercept + slope * np.log10(x_line)
 ```
 
