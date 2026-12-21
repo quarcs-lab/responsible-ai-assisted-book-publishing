@@ -100,3 +100,8 @@ Template:
   The entry is now named `values`, a test keeps every name of the record clear of the words the scanner looks for, and the chapter was executed again.
   The one finding already in history is listed in `.gitleaksignore` by its exact fingerprint, so the scanner still reads everything else.
   Verified: pytest reports 800 passed and the checks runner exits 0; the gitleaks job of the pull request is the check of the ignore line.
+- **The style gate counted a full stop after "step" as an abbreviation, and now it does not (#24).**
+  The gate hides the full stop of abbreviations such as "p." (page) before it counts sentences, but it also matched the end of longer words, so "in step." and "that group." ended no sentence.
+  A paragraph of three such sentences was reported as two, and a line holding two sentences could pass.
+  The sample Chapter 5 found it, and an abbreviation now matches only as a whole word, with a test of both kinds.
+  Verified: the new test failed before the fix and passes after it, pytest reports 801 passed, and the gate gives the same totals as before on every page of the book and every guide.
