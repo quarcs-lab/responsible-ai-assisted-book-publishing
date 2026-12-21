@@ -2222,10 +2222,10 @@ deficits = deficits.rename(
 deficits.tail(3)
 ```
 
-`deficits_world.csv` has the same two deficits for about 200 countries.
+`deficits_world.csv` has the same two deficits for almost every country.
 Its U.S. rows are those of the textbook (the **federal** budget).
 For the other countries the budget deficit is that of the **general government** (federal, state and local governments together), from the IMF, and the trade deficit comes from the World Bank; IMF budget data start around 1980–2000.
-For the United States, the general-government deficit averaged about 1.2 points of GDP more than the federal one in 2001–2025, partly because states and cities borrow too.
+For the United States, the general-government deficit runs above the federal one, partly because states and cities borrow too; the data notes give the average gap.
 Keep this difference in mind when you compare countries.
 
 ```{python}
@@ -2327,13 +2327,33 @@ Choosing a country redraws the chart at once.
 
 **What to notice.**
 
-- The budget deficit jumps in recessions (1975, the early 1980s, 2009–2010) and above all in 2020, when it reached almost 14 percent of GDP.
-- The trade deficit was near zero, usually a small surplus, until the mid-1970s.
-  It peaked in 2006 at 5.7 percent of GDP.
-- In 2025 the budget deficit was still about 5.8 percent of GDP and the trade deficit about 3 percent.
-- Choose Germany: it runs trade *surpluses* (negative deficits), 7.4 percent of GDP in 2015.
-  Its budget deficit of 9.4 percent in 1995 is an accounting event, not a spending spree: that year the government took over the debts of the agency that had privatized East German firms.
-  Choose Greece: a budget deficit of 15.4 percent of GDP in 2009 started its debt crisis.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 5
+us_def = deficits.set_index("year")
+budget, trade = us_def["Budget deficit"], us_def["Trade deficit"]
+early = trade.loc[1960:1975]
+assert budget.idxmax() == 2020 and early.abs().max() < 1.5 and (early < 0).mean() > 0.5
+budgets = world_deficits.pivot(index="year", columns="country", values="budget_deficit")
+trades = world_deficits.pivot(index="year", columns="country", values="trade_deficit")
+de_trade = trades["Germany"]
+assert budgets["Germany"].idxmax() == 1995 and budgets["Greece"].idxmax() == 2009
+Markdown(
+    "- The budget deficit jumps in recessions (1975, the early 1980s, 2009–2010) and above all in 2020, "
+    f"when it reached {budget[2020]:.1f} percent of GDP.\n"
+    "- The trade deficit was near zero, usually a small surplus, until the mid-1970s.\n"
+    f"  It peaked in {trade.idxmax()} at {trade.max():.1f} percent of GDP.\n"
+    f"- In 2025 the budget deficit was still about {budget[2025]:.1f} percent of GDP "
+    f"and the trade deficit about {trade[2025]:.0f} percent.\n"
+    "- Choose Germany: it runs trade *surpluses* (negative deficits), "
+    f"{-de_trade.min():.1f} percent of GDP in {de_trade.idxmin()}.\n"
+    f"  Its budget deficit of {budgets.loc[1995, 'Germany']:.1f} percent in 1995 is an accounting event, "
+    "not a spending spree: that year the government took over the debts of the agency that had privatized "
+    "East German firms.\n"
+    f"  Choose Greece: a budget deficit of {budgets.loc[2009, 'Greece']:.1f} percent of GDP in 2009 "
+    "started its debt crisis."
+)
+```
 
 <!-- cell -->
 
@@ -2354,7 +2374,7 @@ for column in ["Budget deficit", "Trade deficit"]:
     )
 ```
 
-**Your turn.** In how many years since 1960 were *both* deficits above 3 percent of GDP?
+**Your turn.** In how many years since 1960 were *both* deficits above $3$ percent of GDP?
 Which years?
 
 <details><summary>Hint</summary>
@@ -2564,14 +2584,24 @@ slider_figure(
 
 **What to notice.**
 
-- With the inputs of the textbook, the outcomes are $w^* = 10$ and $L^* = 50$, and nobody who wants to work at that wage is left out.
-- A minimum wage of 5 or 10 changes nothing, because it is not above the market wage.
-  A minimum wage of 12 raises the wage to 12, cuts employment to 48, and leaves 6 hours of unemployment.
-- You never set the wage or employment directly: they are *endogenous*.
-  You only change inputs, and the model works out the outcomes.
-  That is what the textbook means by running an **experiment** with a model.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 6
+w_star, L_star = equilibrium()
+LOW, AT, FLOOR = 5, 10, 12                     # three minimum wages of the slider
+Markdown(
+    f"- With the inputs of the textbook, the outcomes are $w^* = {w_star:.0f}$ and $L^* = {L_star:.0f}$, "
+    "and nobody who wants to work at that wage is left out.\n"
+    f"- A minimum wage of {LOW} or {AT} changes nothing, because it is not above the market wage.\n"
+    f"  A minimum wage of {FLOOR} raises the wage to {FLOOR}, cuts employment to {labor_demand(FLOOR):.0f}, "
+    f"and leaves {labor_supply(FLOOR) - labor_demand(FLOOR):.0f} hours of unemployment.\n"
+    "- You never set the wage or employment directly: they are *endogenous*.\n"
+    "  You only change inputs, and the model works out the outcomes.\n"
+    "  That is what the textbook means by running an **experiment** with a model."
+)
+```
 
-**Your turn.** Set the minimum wage to 15.
+**Your turn.** Set the minimum wage to $15$.
 How much unemployment does the model predict?
 Then check the number with `labor_supply` and `labor_demand` in the cell below.
 
@@ -2588,7 +2618,7 @@ Unemployment is `labor_supply(15) - labor_demand(15)`, with the default values o
 
 ## The long run and the short run
 
-One chart organizes the whole textbook: the steady rise of U.S. income per person over 150 years, and the swings around that trend.
+One chart organizes the whole textbook: the steady rise of U.S. income per person since 1870, and the swings around that trend.
 The steady rise is what the long run studies, and the swings are what the short run studies.
 Fig. 7 draws the chart and measures both parts.
 
@@ -2608,7 +2638,7 @@ usgdp = pd.read_csv(data("fig1-7.csv"))
 usgdp.head()
 ```
 
-The average annual growth rate $g$ between 1870 and 2025 is the constant rate that turns the 1870 value into the 2025 value in 155 years: $y_{2025} = y_{1870}(1+g)^{155}$ (equation 3), so $g = (y_{2025}/y_{1870})^{1/155} - 1$ (equation 4).
+The average annual growth rate $g$ between 1870 and 2025 is the constant rate that turns the 1870 value into the 2025 value in $T = 2025 - 1870 = 155$ years: $y_{2025} = y_{1870}(1+g)^{155}$ (equation 3), so $g = (y_{2025}/y_{1870})^{1/155} - 1$ (equation 4).
 
 ```{python}
 # Average annual growth, equation (4). `usgdp.set_index("year").gdppc_actual`
@@ -2760,13 +2790,26 @@ Choosing a country redraws the chart at once.
 
 **What to notice.**
 
-- **The long run.** Income per person rose enormously, and on a ratio scale the line is close to straight: growth of almost 2 percent a year, sustained for over 150 years.
-- **The short run.** Actual GDP (solid) moves around potential output (dashed).
-  The Great Depression of the 1930s and the World War II boom of the 1940s are the only deviations you can see easily.
-- **The future.** The line raises an obvious question: will growth continue at the same rate?
-- Choose Japan: 2.1 percent a year from 1870 to 2022, faster than the United States.
-  Choose Argentina: only 1.4 percent, so its income fell from about half of the U.S. level in 1870 to less than a third in
-  2022. Small differences in growth rates add up to large differences in income.
+```{python}
+#| kind: helper
+# @title What to notice in Fig. 7
+japan, argentina = long_run_growth("Japan")[-1], long_run_growth("Argentina")[-1]
+by_country = world.pivot(index="year", columns="country", values="gdppc")
+share = by_country["Argentina"] / by_country["United States"]
+assert 0.45 < share[1870] < 0.55 and share[2022] < 1 / 3 and japan > long_run_growth("United States")[-1]
+Markdown(
+    "- **The long run.** Income per person rose enormously, and on a ratio scale the line is close to "
+    f"straight: growth of {100 * g:.1f} percent a year, sustained for {y.index.max() - y.index.min()} years.\n"
+    "- **The short run.** Actual GDP (solid) moves around potential output (dashed).\n"
+    "  The Great Depression of the 1930s and the World War II boom of the 1940s are the only deviations "
+    "you can see easily.\n"
+    "- **The future.** The line raises an obvious question: will growth continue at the same rate?\n"
+    f"- Choose Japan: {100 * japan:.1f} percent a year from 1870 to 2022, faster than the United States.\n"
+    f"  Choose Argentina: only {100 * argentina:.1f} percent, so its income fell from about half of the U.S. "
+    "level in 1870 to less than a third in 2022.\n"
+    "  Small differences in growth rates add up to large differences in income."
+)
+```
 
 <!-- cell -->
 
@@ -2780,15 +2823,34 @@ print(f"Rise from 1922 to 2022: a factor of {y[2022] / y[1922]:.1f}")
 print(f"Average growth, 1870-2025: {100 * g:.2f}% a year")
 ```
 
-The textbook reports \$4,200 in 1870 and \$76,000 in 2022, "more than a factor of 15".
-Our 2022 value is close (\$77,942).
-Our 1870 value is about 10 percent higher, because we use newer historical estimates (the Maddison Project) for the years before 1929.
-The rise is a factor of almost 17, and average growth is 1.9 percent a year, which the textbook rounds to 2 percent.
+```{python}
+#| kind: helper
+# @title The long run against the textbook
+# What the textbook reports, Jones (2024), as the original chapter quotes it
+BOOK_1870, BOOK_2022, BOOK_FACTOR, BOOK_RATE = 4_200, 76_000, 15, 2
+Markdown(
+    f"The textbook reports \\${BOOK_1870:,} in 1870 and \\${BOOK_2022:,} in 2022, "
+    f'"more than a factor of {BOOK_FACTOR}".\n'
+    f"Our 2022 value is close (\\${y[2022]:,}).\n"
+    f"Our 1870 value is about {100 * (y[1870] / BOOK_1870 - 1):.0f} percent higher, because we use newer "
+    "historical estimates (the Maddison Project) for the years before 1929.\n"
+    f"The rise is a factor of {y[2022] / y[1870]:.1f}, and average growth is {100 * g:.1f} percent a year, "
+    f"which the textbook rounds to {BOOK_RATE} percent."
+)
+```
 
 This series also lets us revisit the claim of Fig. 1.
-Here, U.S. income in 2022 is about 8.1 times its 1922 level: more than the 5.8 of the Maddison data, but still short of "more than 10 times".
-The two sources disagree because estimating income a century ago is hard, and they measure prices differently.
-When sources disagree, report the range.
+```{python}
+#| kind: helper
+# @title The claim of Fig. 1 again
+Markdown(
+    f"Here, U.S. income in 2022 is about {y[2022] / y[1922]:.1f} times its 1922 level: more than the "
+    f'{us[2022] / us[1922]:.1f} of the Maddison data, but still short of "more than {CENTURY} times".\n'
+    "The two sources disagree because estimating income a century ago is hard, and they measure prices "
+    "differently.\n"
+    "When sources disagree, report the range."
+)
+```
 
 <!-- cell -->
 
@@ -2928,20 +2990,35 @@ fig.update_layout(
 
 **Sources.** Data: U.S. Bureau of Economic Analysis via FRED: [real GDP (`GDPCA`)](https://fred.stlouisfed.org/series/GDPCA) and [population (`B230RC0A052NBEA`)](https://fred.stlouisfed.org/series/B230RC0A052NBEA); [Congressional Budget Office, Real Potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED, from 1949 (before 1949 a smooth statistical trend); before 1929: [Maddison Project Database 2023, GDP per capita (`gdppc`), Groningen Growth and Development Centre](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) (Bolt and van Zanden 2024, [DOI](https://doi.org/10.34894/INZBF2)).
 Prepared files: [`data/ch01/fig1-7.csv`]({{< book data_page_url >}}fig1-7.csv) (see the [data notes]({{< book data_page_url >}}README.md)).
-Bolivia (in the legend): the output gap estimated by the original book, from a Hodrick-Prescott trend (λ = 100) of [World Bank real GDP (`NY.GDP.MKTP.KN`)](https://data.worldbank.org/indicator/NY.GDP.MKTP.KN) extended with the [IMF World Economic Outlook](https://www.imf.org/en/Publications/WEO) projections (see the [Bolivia data notes of the original book](https://github.com/quarcs-lab/macro102-site/blob/a67bb8232689308d63d492901128810b3495f85c/data/bolivia/README.md)); file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
+Bolivia (in the legend): the output gap estimated by the original book, from a Hodrick-Prescott trend ($\lambda = 100$) of [World Bank real GDP (`NY.GDP.MKTP.KN`)](https://data.worldbank.org/indicator/NY.GDP.MKTP.KN) extended with the [IMF World Economic Outlook](https://www.imf.org/en/Publications/WEO) projections (see the [Bolivia data notes of the original book](https://github.com/quarcs-lab/macro102-site/blob/a67bb8232689308d63d492901128810b3495f85c/data/bolivia/README.md)); file [`data/ch01/bolivia.csv`]({{< book data_page_url >}}bolivia.csv).
 Chart: inspired by Fig. 1.7 in Jones (2024), [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612)
 
 <!-- cell -->
 
 **What to notice.**
 
-- The Great Depression is by far the deepest gap: 17 percent below potential in 1933.
-  The World War II boom put output 23 percent *above* potential in 1944.
-- Since 1949 (the CBO years), no gap has been larger than about 6 percent.
-  The largest is 1982 (6.2 percent below potential).
-- The textbook says output in 2009 was about 6 percent below potential, a loss of about \$4,000 per person.
-  With the data as revised today, the 2009 gap is 4.7 percent, or about \$3,100 per person and \$12,300 for a family of four.
-  Statistical agencies revise their estimates of the past as new information arrives.
+```{python}
+#| kind: helper
+# @title What to notice in the output gap
+# The gap of 2009 as the textbook reports it, Jones (2024), quoted by the original chapter
+BOOK_GAP, BOOK_LOSS = 6, 4_000
+gaps = usgdp.set_index("year").gap
+cbo = gaps.loc[1949:]
+worst = cbo.abs().idxmax()
+row, dollars = gap_in_year(2009)
+assert gaps.idxmin() == 1933 and gaps.idxmax() == 1944
+Markdown(
+    f"- The Great Depression is by far the deepest gap: {-gaps[1933]:.0f} percent below potential in 1933.\n"
+    f"  The World War II boom put output {gaps[1944]:.0f} percent *above* potential in 1944.\n"
+    f"- Since 1949 (the CBO years), no gap has been larger than about {cbo.abs().max():.0f} percent.\n"
+    f"  The largest is {worst} ({-cbo[worst]:.1f} percent below potential).\n"
+    f"- The textbook says output in 2009 was about {BOOK_GAP} percent below potential, "
+    f"a loss of about \\${BOOK_LOSS:,} per person.\n"
+    f"  With the data as revised today, the 2009 gap is {-row.gap:.1f} percent, or about "
+    f"\\${round(-dollars, -2):,.0f} per person and \\${round(-4 * dollars, -2):,.0f} for a family of four.\n"
+    "  Statistical agencies revise their estimates of the past as new information arrives."
+)
+```
 
 <!-- cell -->
 
@@ -2964,9 +3041,20 @@ print(
 )
 ```
 
-Ten times the income of today is about \$780,000 per person, close to the \$750,000 of the textbook.
-At the historical growth rate of 1.9 percent, income would rise by a factor of about 6.4 in a century; a tenfold rise needs about 2.3 percent a year (equation 4 with a factor of 10).
-Small differences in growth rates add up over long periods.
+```{python}
+#| kind: helper
+# @title What a tenfold rise means
+# The level the textbook names for a tenfold rise, Jones (2024), quoted by the original chapter
+BOOK_TENFOLD = 750_000
+Markdown(
+    f"Ten times the income of today is about \\${round(10 * y[2022], -4):,.0f} per person, "
+    f"close to the \\${BOOK_TENFOLD:,} of the textbook.\n"
+    f"At the historical growth rate of {100 * g:.1f} percent, income would rise by a factor of about "
+    f"{(1 + g) ** 100:.1f} in a century.\n"
+    f"A tenfold rise needs about {100 * (10 ** (1 / 100) - 1):.1f} percent a year (equation 4 with a factor of ten).\n"
+    "Small differences in growth rates add up over long periods."
+)
+```
 
 **Your turn.** Find the year after 1949 in which actual output was furthest *above* potential.
 
@@ -3190,7 +3278,8 @@ slider_figure(
 #### Key numbers: three experiments
 
 Equations (6) and (7), $w^* = (\bar{f} - \bar{\ell})/(1+\bar{a})$ and $L^* = \bar{f} - w^*$, show how much each parameter moves the outcomes.
-With $\bar{a} = 2$, raising $\bar{f}$ by 3 raises $w^*$ by $3/3 = 1$; raising $\bar{\ell}$ by 3 lowers $w^*$ by 1.
+With $\bar{a} = 2$, raising $\bar{f}$ by $3$ raises $w^*$ by $3/(1 + \bar{a}) = 1$.
+Raising $\bar{\ell}$ by $3$ lowers $w^*$ by the same $1$.
 
 ```{python}
 # Three experiments: the textbook's inputs, then l-bar or f-bar 3 higher. The loop
@@ -3231,7 +3320,8 @@ Try it with the sliders too.
   A demand shift moves both in the same direction, a supply shift moves them in opposite directions, and a binding minimum wage creates the unemployment of equation (8).
 - Growth compounds, equation (3).
   The average growth rate is equation (4), and the rule of 70, equation (5), turns a growth rate into a doubling time.
-  U.S. GDP per person has grown at almost 2 percent a year since 1870 (**the long run**), doubling about every 37 years, with output gaps, equation (2), that are small except in the Great Depression and World War II (**the short run**).
+  U.S. GDP per person has grown at a nearly constant rate since 1870 (**the long run**), and Fig. 7 measures that rate and the doubling time it implies.
+  Its output gaps, equation (2), are small except in the Great Depression and World War II (**the short run**).
 - The employment-population ratio is the participation rate times the employed share of the labor force, equation (1).
   Checking claims against the data matters: some textbook numbers hold exactly, others change with newer data.
 - The next chapter shows how GDP, the measure behind most of these figures, is defined and measured.
