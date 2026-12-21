@@ -32,7 +32,15 @@ def sources(nb, kind=None):
 def test_cells_split_at_fences_and_cell_markers():
     nb = build("# T\n\nintro\n\n<!-- cell -->\n\nmore\n\n```{python}\nx = 1\n```\n\nafter\n")
     assert [c.cell_type for c in nb.cells] == ["markdown", "markdown", "code", "markdown"]
-    assert [c.id for c in nb.cells] == ["m000", "m001", "c002", "m003"]
+    assert [c.id for c in nb.cells] == ["m000", "m001", "c000", "m002"]
+
+
+def test_a_new_paragraph_does_not_renumber_the_code_cells():
+    before = build("# T\n\nintro\n\n```{python}\nx = 1\n```\n\n```{python}\ny = 2\n```\n")
+    after = build("# T\n\nintro\n\n<!-- cell -->\n\nA new paragraph.\n\n```{python}\nx = 1\n```\n\n"
+                  "Between.\n\n```{python}\ny = 2\n```\n")
+    ids = [[c.id for c in nb.cells if c.cell_type == "code"] for nb in (before, after)]
+    assert ids[0] == ids[1] == ["c000", "c001"]
 
 
 def test_cell_options_move_to_metadata():
@@ -155,7 +163,7 @@ def test_stage_02_builds_every_chapter_of_the_fixture(book):
     assert alpha.cells[0].source.startswith("# 1. Alpha")
     assert 'DATA_URL = "https://raw.githubusercontent.com/example-org/fixture-site/main/data/ch01/"' \
         in alpha.cells[3].source
-    assert beta.metadata["colab"]["collapsed_sections"] == ["m005"]
+    assert beta.metadata["colab"]["collapsed_sections"] == ["m002"]
     assert not (book / "notebooks").exists()          # stage 02 never writes the committed notebooks
 
 

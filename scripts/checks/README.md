@@ -115,6 +115,7 @@ It applies the rules of stage 04 (`code/04_validate.py`) to the committed notebo
 | C | No output prints a home folder, such as `/Users/<name>` or `/home/<name>`. |
 | D | The freshness record matches the source, the token values, the data, the notebook lock and the pipeline code. |
 | E | No notebook in `notebooks/` is missing from the table of contents. |
+| F | Every cell is what the source builds to, outputs aside. |
 
 Rule C looks for any home folder, because CI runs on a machine other than the one that executed the notebook.
 A stale notebook is fixed by running `python code/run_all.py` where the notebook kernel exists and committing what it changes, never by editing a notebook or its record.
@@ -134,5 +135,6 @@ A quotation in quotation marks or in a block quote is not compared, because quot
 
 These two read no prose.
 `risk_gate.py` classifies a pull request as low or high risk, and holds a high one until the owner adds the `desk-reviewed` label.
+A chapter edit counts as low only when it changes prose alone: no code cell, no front matter, no digit, and a notebook whose code cells and outputs are untouched.
 `repo_hygiene.py` refuses huge files, key files, nested repositories and unannounced raw data.
 Both run in their own workflows, and their docstrings state every rule.

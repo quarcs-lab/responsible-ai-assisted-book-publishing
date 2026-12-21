@@ -11,6 +11,8 @@ the rules of stage 04 (code/04_validate.py), which need no kernel:
   D  its freshness record matches the source, the token values, the data, the
      notebook lock and the pipeline code as they are now
   E  no notebook in notebooks/ is missing from the table of contents
+  F  every cell is what the source builds to, outputs aside, so a sentence or
+     a line of code edited in the notebook, rather than in src/, is refused
 
 Rule C differs from stage 04, which looks for the home folder of the machine
 it runs on. CI runs on another machine, so this gate looks for any home folder.

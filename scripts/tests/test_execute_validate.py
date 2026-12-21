@@ -41,16 +41,19 @@ def book(tmp_path):
 
 
 def executed(root: Path, slug: str, outputs=None, counts=None):
-    """Write notebooks/<slug>.ipynb as stage 03 would, without a kernel."""
-    nb = nbformat.v4.new_notebook()
-    cells = [nbformat.v4.new_markdown_cell("# x"), nbformat.v4.new_code_cell("a = 1"),
-             nbformat.v4.new_code_cell("a")]
-    for cell, n in zip([c for c in cells if c.cell_type == "code"], counts or [1, 2]):
+    """Write notebooks/<slug>.ipynb as stage 03 would, without a kernel: the
+    notebook its source builds to, every code cell numbered in order unless
+    `counts` sets the first ones, and `outputs` on the last code cell."""
+    book = CH.load(root)
+    nb = CH.build(root, book, slug)
+    code = [c for c in nb.cells if c.cell_type == "code"]
+    numbers = list(counts or []) + list(range(len(counts or []) + 1, len(code) + 1))
+    for cell, n in zip(code, numbers):
         cell.execution_count = n
-    cells[2].outputs = outputs if outputs is not None else [
-        nbformat.v4.new_output("execute_result", data={"text/plain": "1"}, execution_count=2)]
-    nb.cells = cells
-    nb.metadata["book"] = {"slug": slug, "freshness": F.record(root, CH.load(root), slug)}
+    code[-1].outputs = outputs if outputs is not None else [
+        nbformat.v4.new_output("execute_result", data={"text/plain": "1"},
+                               execution_count=code[-1].execution_count)]
+    nb.metadata["book"] = {"slug": slug, "freshness": F.record(root, book, slug)}
     path = CH.notebook(root, slug)
     path.parent.mkdir(parents=True, exist_ok=True)
     nbformat.write(nb, path)
@@ -137,6 +140,24 @@ def test_each_execution_failure_is_named(book, kwargs, code):
     assert any(p.startswith(code) for p in problems), problems
 
 
+def test_a_hand_edited_notebook_is_named(book):
+    both(book)
+    path = CH.notebook(book, "ch01-alpha")
+    nb = nbformat.read(path, as_version=4)
+    nb.cells[0].source += "\n\nA sentence typed into the notebook."
+    nbformat.write(nb, path)
+    assert V.validate(book, home="") == ["F ch01-alpha: cell 1 (m000) is not what its source builds"]
+
+
+def test_a_notebook_with_a_cell_more_or_less_is_named(book):
+    both(book)
+    path = CH.notebook(book, "ch02-beta")
+    nb = nbformat.read(path, as_version=4)
+    nb.cells.append(nbformat.v4.new_markdown_cell("An extra cell."))
+    nbformat.write(nb, path)
+    assert any(p.startswith("F ch02-beta: it holds") for p in V.validate(book, home=""))
+
+
 def test_an_orphaned_notebook_and_a_broken_one_are_named(book):
     both(book)
     shutil.copy(CH.notebook(book, "ch02-beta"), book / "notebooks" / "ch03-gone.ipynb")
@@ -149,6 +170,69 @@ def test_an_orphaned_notebook_and_a_broken_one_are_named(book):
 def test_validate_exits_1_and_lists_every_failure(book):
     r = subprocess.run([sys.executable, str(VALIDATE), "--root", str(book)], capture_output=True, text=True)
     assert r.returncode == 1 and r.stdout.count("FAIL A") == 2
+
+
+# -------------------------------------- reusing outputs, without a kernel ---
+def stage(name, number):
+    spec = importlib.util.spec_from_file_location(f"stage{number}_under_test", REPO / "code" / name)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+S02 = stage("02_notebooks.py", "02")
+S03 = stage("03_execute.py", "03")
+NO_KERNEL = ["the test says so"]
+
+
+def outputs(path):
+    nb = nbformat.read(path, as_version=4)
+    return [(c.id, c.outputs, c.execution_count) for c in nb.cells if c.cell_type == "code"], nb
+
+
+def edit_and_rerun(book, text, fresh=False, slug="ch01-alpha", capsys=None):
+    """Append `text` to the source, rebuild it (stage 02), and run stage 03 with no kernel."""
+    with open(CH.source(book, slug), "a") as fh:
+        fh.write(text)
+    S02.build_one(book, CH.load(book), slug)
+    return S03.execute_one(book, CH.load(book), slug, fresh, NO_KERNEL)
+
+
+def test_a_prose_edit_keeps_the_outputs_without_a_kernel(book):
+    both(book)
+    before, old = outputs(CH.notebook(book, "ch01-alpha"))
+    assert edit_and_rerun(book, "\nA new sentence. It is prose. It runs nothing.\n")
+    after, nb = outputs(CH.notebook(book, "ch01-alpha"))
+    assert after == before
+    assert nb.metadata["book"]["executed_from"] == old.metadata["book"]["freshness"]["source"]
+    assert nb.metadata["book"]["freshness"]["source"] != old.metadata["book"]["freshness"]["source"]
+    assert "A new sentence." in nb.cells[-1].source
+    assert V.validate(book, home="") == []
+
+
+def test_reused_outputs_are_reused_again_unchanged(book):
+    both(book)
+    edit_and_rerun(book, "\nA first edit. It is prose. It runs nothing.\n")
+    first = nbformat.read(CH.notebook(book, "ch01-alpha"), as_version=4).metadata["book"]["executed_from"]
+    edit_and_rerun(book, "\nA second edit. It is prose. It runs nothing.\n")
+    assert nbformat.read(CH.notebook(book, "ch01-alpha"), as_version=4).metadata["book"]["executed_from"] == first
+
+
+@pytest.mark.parametrize("change", ["code", "data", "fresh", "error"])
+def test_outputs_are_not_reused_when_they_could_differ(book, capsys, change):
+    both(book)
+    if change == "error":
+        executed(book, "ch01-alpha", outputs=[
+            nbformat.v4.new_output("error", ename="KeyError", evalue="x", traceback=[])])
+    if change == "data":
+        with open(book / "data" / "ch01" / "values.csv", "a") as fh:
+            fh.write("2023,9\n")
+    text = "\n```{python}\nprint(2)\n```\n" if change == "code" else "\nProse only. It runs nothing. Still.\n"
+    before = CH.notebook(book, "ch01-alpha").read_bytes()
+    assert not edit_and_rerun(book, text, fresh=change == "fresh")
+    assert "cannot execute, the notebook environment is not ready" in capsys.readouterr().err
+    assert CH.notebook(book, "ch01-alpha").read_bytes() == before
 
 
 # ------------------------------------------------- execution, with a kernel ---

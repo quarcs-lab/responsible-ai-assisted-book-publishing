@@ -42,6 +42,11 @@ def test_each_chapter_gets_a_build_and_an_execute_stage_then_one_validation(book
     assert alpha.outputs == (book / "notebooks" / "ch01-alpha.ipynb",)
 
 
+def test_fresh_asks_only_the_execute_stages_to_execute_anew(book):
+    declared = RA.stages(book, fresh=True)
+    assert [("--fresh" in s.args) for s in declared] == [False, False, True, True, False]
+
+
 def test_the_real_book_runs_without_a_root_argument():
     assert all("--root" not in s.args for s in RA.stages(REPO))
 

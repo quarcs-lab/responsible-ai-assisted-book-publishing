@@ -159,3 +159,36 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
   If the rewrite of the sample chapters in steps 9 and 10 needs awkward phrasing to pass the numbers gate, the allowlist is too narrow.
   If a reviewer finds a typed result inside math, that hole needs its own gate.
 - **Trail:** issue #11; `scripts/checks/qmd.py`, `style.py`, `prose_numbers.py`, `references.py`, `notebooks.py`, `source_notes.py`, `text_overlap.py`, `run_all.py`; `scripts/tests/test_prose_gates.py`, `test_prose_numbers.py`, `test_chapter_gates.py`, `test_checks_runner.py`.
+
+## D-0007: A prose-only chapter edit keeps its saved outputs and counts as low risk
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** When only the prose of a chapter changed, stage 03 copies the saved outputs into the rebuilt notebook instead of executing it.
+  The risk gate then marks the pair low when the code cells, every block Pandoc could read as metadata and the outputs are unchanged.
+  No changed line may hold a digit.
+  Every changed line must pass an allowlist of plain prose: letters, punctuation, emphasis, citations, cross-references, and math built from a fixed list of TeX commands.
+  Rule F, in stage 04 and the notebook gate, requires every cell of a committed notebook to be what its source builds to.
+- **Context / question:** The owner wants a prose fix to merge from a phone, and the plan placed that rule in step 5 (D-0006).
+  A prose edit makes its notebook stale, and executing it again rewrites every chart, because Plotly draws random identifiers.
+  The pull request then always shows changed outputs, so no rule could see that only prose moved.
+- **Alternatives rejected:**
+  - Always executing again and keeping every chapter edit high: each typo fix would need a desk review, which defeats the low class for the most common edit of a book.
+  - Replacing the random Plotly identifiers with stable ones after execution: that fixes one library, while times, float formatting or an upstream change can move other outputs.
+    Copying the outputs is exact for every library.
+  - Classifying the notebook from its diff text: the lines of a notebook diff are JSON fragments, and a hunk cannot show whether a line sits in an output.
+    The gate parses both versions of the file instead.
+  - Letting the risk gate trust the markdown of the notebook without rule F: a sentence typed into the notebook would pass every gate.
+    It would then reach the site unreviewed, because its record still matches the source.
+  - Counting any line outside a code fence as prose: an inline `{python}` span executes, and HTML, a shortcode or a link target changes what a reader sees or loads.
+    A security review of the first version of the rule found these, so such a line is high.
+  - Listing the known kinds of active markup and refusing those: a second review found MathJax commands, heading attributes and YAML keys that the list missed.
+    An allowlist sends whatever nobody thought of to a desk review, at the cost of some harmless lines, such as a block quote.
+  - Allowing years and figure numbers on a low line: a phone is the wrong place to check any number, so any digit on a changed line makes the edit high.
+- **Rationale:** The outputs of a code cell depend on its code and options, the data, the lock, the pipeline code and the token values, and never on the markdown around it.
+  When all of those match, the saved outputs are the outputs, and executing again adds noise without evidence.
+  The record keeps `executed_from`, the source the outputs came from, so the reuse stays visible.
+- **Confidence:** Medium.
+  A chapter whose code reads its own markdown, or a cell whose output depends on the time or the network, would break the premise of reuse.
+  `--fresh` executes every chapter, and a reviewer who suspects either case should use it.
+- **Trail:** issue #13; `code/03_execute.py` (`reuse`), `code/notebook.py` (`cell_key`, `differences`), `code/chapters.py` (`build`), `code/04_validate.py` (rule F), `scripts/checks/risk_gate.py` (`prose_only`); `scripts/tests/test_execute_validate.py`, `test_risk_gate.py`.
