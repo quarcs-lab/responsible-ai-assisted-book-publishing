@@ -165,7 +165,8 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Date:** 2026-12-21
 - **Status:** Accepted
 - **Decision:** When only the prose of a chapter changed, stage 03 copies the saved outputs into the rebuilt notebook instead of executing it.
-  The risk gate then marks the pair low when the code cells, every block Pandoc could read as metadata and the outputs are unchanged, and no changed line holds a digit.
+  The risk gate then marks the pair low when the code cells, every block Pandoc could read as metadata and the outputs are unchanged.
+  No changed line may hold a digit.
   Every changed line must pass an allowlist of plain prose: letters, punctuation, emphasis, citations, cross-references, and math built from a fixed list of TeX commands.
   Rule F, in stage 04 and the notebook gate, requires every cell of a committed notebook to be what its source builds to.
 - **Context / question:** The owner wants a prose fix to merge from a phone, and the plan placed that rule in step 5 (D-0006).
