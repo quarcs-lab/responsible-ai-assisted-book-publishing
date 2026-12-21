@@ -3,6 +3,8 @@
     python code/run_all.py              graceful: skip what cannot run, exit 0
     python code/run_all.py --strict     any skipped stage is a failure
     python code/run_all.py --force      rerun every stage, cached or not
+    python code/run_all.py --fresh      --force, and execute every notebook again even
+                                        where stage 03 could keep its saved outputs
 
 A STAGE WHOSE INPUTS HAVE NOT CHANGED IS NOT RERUN. Each stage that stages() declares
 declares the files it reads and the files it writes, and `code/cache.py` keys it
@@ -32,7 +34,8 @@ THE STAGES COME FROM book.yml. For every chapter of its table of contents:
 
 and once for the book, 04_validate.py, the hard gates on every notebook. Each
 chapter is its own stage, so editing one chapter rebuilds and re-executes that
-chapter only. Before a notebook is executed, the Colab-pinned environment is
+chapter only, and when only its prose changed, stage 03 keeps the saved outputs
+instead of executing it (issue #13). Before a notebook is executed, the Colab-pinned environment is
 built if it is missing or stale (code/tools/nbenv.py build). An empty table of
 contents declares no stage, and the runner says so.
 
@@ -62,7 +65,7 @@ def manifest(root: pathlib.Path) -> pathlib.Path:
     return root / "data" / "derived" / "_cache" / "manifest.json"
 
 
-def stages(root: pathlib.Path = ROOT) -> list[Stage]:
+def stages(root: pathlib.Path = ROOT, fresh: bool = False) -> list[Stage]:
     """What each stage reads and writes. The code a stage imports from code/
     and the environment are added by cache.py, so only data and sources
     belong here."""
@@ -72,7 +75,7 @@ def stages(root: pathlib.Path = ROOT) -> list[Stage]:
                    inputs=(CH.source(root, slug), root / "book.yml"),
                    outputs=(CH.built(root, slug),))
              for slug in slugs]
-    execute = [Stage(HERE / "03_execute.py", args=(*extra, slug),
+    execute = [Stage(HERE / "03_execute.py", args=(*extra, *(("--fresh",) if fresh else ()), slug),
                      inputs=(CH.built(root, slug), LOCK)
                      + ((CH.data_dir(root, slug),) if CH.data_dir(root, slug).is_dir() else ()),
                      outputs=(CH.notebook(root, slug),))
@@ -136,13 +139,16 @@ def main(argv: list[str] | None = None) -> int:
                     help="treat a skipped stage as a failure (CI mode)")
     ap.add_argument("--force", action="store_true",
                     help="rerun every stage even when its inputs are unchanged")
+    ap.add_argument("--fresh", action="store_true",
+                    help="--force, and execute every notebook even when only its prose changed")
     ap.add_argument("--root", type=pathlib.Path, default=ROOT,
                     help="the book folder (default: this repository)")
     args = ap.parse_args(argv)
+    args.force = args.force or args.fresh
     root = args.root.resolve()
 
     try:
-        declared = stages(root)
+        declared = stages(root, args.fresh)
     except BookError as exc:
         print(exc, file=sys.stderr)
         return 1

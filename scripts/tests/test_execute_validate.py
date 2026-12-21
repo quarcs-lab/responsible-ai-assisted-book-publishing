@@ -172,6 +172,69 @@ def test_validate_exits_1_and_lists_every_failure(book):
     assert r.returncode == 1 and r.stdout.count("FAIL A") == 2
 
 
+# -------------------------------------- reusing outputs, without a kernel ---
+def stage(name, number):
+    spec = importlib.util.spec_from_file_location(f"stage{number}_under_test", REPO / "code" / name)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+S02 = stage("02_notebooks.py", "02")
+S03 = stage("03_execute.py", "03")
+NO_KERNEL = ["the test says so"]
+
+
+def outputs(path):
+    nb = nbformat.read(path, as_version=4)
+    return [(c.id, c.outputs, c.execution_count) for c in nb.cells if c.cell_type == "code"], nb
+
+
+def edit_and_rerun(book, text, fresh=False, slug="ch01-alpha", capsys=None):
+    """Append `text` to the source, rebuild it (stage 02), and run stage 03 with no kernel."""
+    with open(CH.source(book, slug), "a") as fh:
+        fh.write(text)
+    S02.build_one(book, CH.load(book), slug)
+    return S03.execute_one(book, CH.load(book), slug, fresh, NO_KERNEL)
+
+
+def test_a_prose_edit_keeps_the_outputs_without_a_kernel(book):
+    both(book)
+    before, old = outputs(CH.notebook(book, "ch01-alpha"))
+    assert edit_and_rerun(book, "\nA new sentence. It is prose. It runs nothing.\n")
+    after, nb = outputs(CH.notebook(book, "ch01-alpha"))
+    assert after == before
+    assert nb.metadata["book"]["executed_from"] == old.metadata["book"]["freshness"]["source"]
+    assert nb.metadata["book"]["freshness"]["source"] != old.metadata["book"]["freshness"]["source"]
+    assert "A new sentence." in nb.cells[-1].source
+    assert V.validate(book, home="") == []
+
+
+def test_reused_outputs_are_reused_again_unchanged(book):
+    both(book)
+    edit_and_rerun(book, "\nA first edit. It is prose. It runs nothing.\n")
+    first = nbformat.read(CH.notebook(book, "ch01-alpha"), as_version=4).metadata["book"]["executed_from"]
+    edit_and_rerun(book, "\nA second edit. It is prose. It runs nothing.\n")
+    assert nbformat.read(CH.notebook(book, "ch01-alpha"), as_version=4).metadata["book"]["executed_from"] == first
+
+
+@pytest.mark.parametrize("change", ["code", "data", "fresh", "error"])
+def test_outputs_are_not_reused_when_they_could_differ(book, capsys, change):
+    both(book)
+    if change == "error":
+        executed(book, "ch01-alpha", outputs=[
+            nbformat.v4.new_output("error", ename="KeyError", evalue="x", traceback=[])])
+    if change == "data":
+        with open(book / "data" / "ch01" / "values.csv", "a") as fh:
+            fh.write("2023,9\n")
+    text = "\n```{python}\nprint(2)\n```\n" if change == "code" else "\nProse only. It runs nothing. Still.\n"
+    before = CH.notebook(book, "ch01-alpha").read_bytes()
+    assert not edit_and_rerun(book, text, fresh=change == "fresh")
+    assert "cannot execute, the notebook environment is not ready" in capsys.readouterr().err
+    assert CH.notebook(book, "ch01-alpha").read_bytes() == before
+
+
 # ------------------------------------------------- execution, with a kernel ---
 def run(stage, root, *args):
     return subprocess.run([sys.executable, str(REPO / "code" / stage), "--root", str(root), *args],
