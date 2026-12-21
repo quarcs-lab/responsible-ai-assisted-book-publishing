@@ -4,9 +4,10 @@
 
 Reads src/<slug>.qmd, fills its tokens from book.yml (code/chapters.py), and
 writes data/derived/notebooks/<slug>.ipynb, which stage 03 executes. The built
-notebook is git-ignored: only the executed one is committed, so a rebuild
-that changes nothing leaves the repository untouched. The format of a source
-is described in code/notebook.py.
+notebook records the hashes of its source and tokens, and stage 03 refuses one
+that no longer matches them. It is git-ignored: only the executed notebook is
+committed, so a rebuild that changes nothing leaves the repository untouched.
+The format of a source is described in code/notebook.py.
 
 With no SLUG it builds every chapter of book.yml. --root points it at another
 book folder, which is how the tests run it on the fixture book.
@@ -18,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chapters as CH  # noqa: E402
+import freshness as F  # noqa: E402
 import nbformat  # noqa: E402
 import notebook as NB  # noqa: E402
 
@@ -30,6 +32,8 @@ def build_one(root: Path, book, slug: str) -> Path:
         raise NB.BuildError(f"unknown token(s): {', '.join(sorted(set(unknown)))} "
                             f"(tokens: {', '.join(CH.tokens(book, slug))})")
     nb = NB.build(text, CH.label(slug), slug)
+    # Stage 03 refuses a built notebook whose record no longer matches.
+    nb.metadata["book"]["built_from"] = F.built_from(root, book, slug)
     out = CH.built(root, slug)
     out.parent.mkdir(parents=True, exist_ok=True)
     nbformat.write(nb, out)
