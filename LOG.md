@@ -83,3 +83,15 @@ Template:
   Each folder keeps the macro102 notes on sources, columns and known quirks as its README, with a note on where the files came from.
   A new gate refuses a chapter data folder without notes, or a file its notes do not name.
   Verified: `cmp` found all nineteen files identical to the source; pytest reports 795 passed; the checks runner exits 0.
+
+## 2026-12-22
+
+- **Chapter 1 is the first sample chapter of the book (#21, D-0011, D-0012).**
+  It is Chapter 1 of the original book, copied word for word and then made a chapter of the Sample Book, with a note under the title that names its source and license.
+  A style pass brought it to the house rules, and a numbers pass took every typed number out of its prose.
+  Each number from the data is now printed by a code cell, which also checks the claims around it, and the values a worked example assumes sit in its equations.
+  That check caught one claim of the original that the data cannot fully support, about the depth of the last two recessions, and the text now says how far the data reach.
+  The solutions of the practice problems moved into a collapsed box at the end of the chapter, where their code runs on the data instead of standing beside typed results.
+  Verified: the gates report 0 hard style violations and 0 typed numbers, pytest reports 799 passed, and the checks runner exits 0 with the notebook gate reading a real chapter.
+  The pipeline executed the chapter and validated it as clean and fresh, a second run found every stage up to date, and Quarto rendered the site with no warning.
+  Two things still need an eye: the quotes from the textbook were carried from the original chapter and not checked against the book, and a few sentences read differently because a number now comes from code.
