@@ -247,3 +247,27 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
   The llms.txt format is a proposal, and assistants support it unevenly.
   If an assistant reads the files badly, or a Quarto upgrade changes how it writes heading ids, this decision needs revisiting.
 - **Trail:** issue #17; `code/ai_layer.py`, `code/06_assemble.py` (`hub_tree`), `hub/`, `src/hub.qmd`, `src/for-ai.qmd`, `code/tools/publish.py` (`hub`), the `build` job of `.github/workflows/build-book.yml`; `scripts/tests/test_ai_layer.py`, `test_assemble.py`, `test_publish.py`.
+
+## D-0010: The sample data are prepared files copied from the macro102 site, with their notes beside them
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** `data/ch01/` and `data/ch05/` hold, byte for byte, the files the two sample chapters read, copied from `quarcs-lab/macro102-site` at commit `a67bb82`.
+  Each folder keeps the macro102 data notes as its README, with a provenance note, and a gate requires the notes to name every file.
+  No pipeline stage builds or downloads data.
+- **Context / question:** Steps 9 and 10 execute the two sample chapters, so their data must exist first.
+  Step 4 left the data stage for this step, and the plan put the notes in `data/raw/README.md`, a folder this repository no longer has.
+- **Alternatives rejected:**
+  - A data stage that downloads every series from its original source: the build would depend on the network and would change whenever a source revised its numbers.
+  - Copying the `build_data.py` scripts: they read raw caches that exist only in the macro102 repositories, so they could not run here.
+  - Copying every file of the two macro102 folders: Chapter 5 never reads three of them, and a template should carry only what its sample uses.
+  - The data store for these files: they take under two megabytes, far below the size where a release asset pays off.
+  - One index in `data/raw/README.md`, as planned: notes beside the files travel with them into the site, where a Colab user finds them.
+  - Rewriting the macro102 notes in new words: they record sources, validations and quirks that a rewrite could get wrong, so they are kept word for word.
+- **Rationale:** A copy pinned to one commit can be checked with `cmp` and gives the same bytes on every machine.
+  The notes travel with the data into the site, so a reader in Colab sees where each number comes from.
+  The gate keeps a new file from arriving without its notes.
+- **Confidence:** High.
+  A book whose data must stay current, such as one that tracks the latest releases, would need a data stage.
+  It would record that choice in a decision of its own.
+- **Trail:** issue #19; `data/ch01/`, `data/ch05/`, `data/README.md`, `scripts/checks/data_notes.py`, `scripts/tests/test_data_notes.py`.
