@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# Responsible AI-Assisted Research: .gitignore
+#
+# Principle (see CLAUDE.md): raw data is immutable truth and IS tracked here
+# (pwt110.dta is small + public). Everything a machine can REBUILD is ignored,
+# so the repository only ever contains inputs, code, and code-emitted outputs.
+# For your own project, keep large or private raw data OUT of git and document
+# how to download it instead (see data/raw/README.md).
+#
+# THE DIAGNOSTIC FOR EVERY QUESTION BELOW. A file that should be tracked but is
+# invisible to `git add` was matched by some line in some ignore file, and
+# guessing which line is a waste of an afternoon. Ask git instead:
+#
+#     git check-ignore -v <path>
+#
+# It prints the ignore file, the line number and the pattern that matched, and
+# prints nothing at all when no pattern matched. Read the pattern, not the exit
+# code: under -v a line beginning with `!` means the path was RE-INCLUDED, and
+# git still exits 0 because a pattern matched. Drop the -v when you want the
+# exit code to answer the question, since plain `git check-ignore <path>` exits
+# 0 only when the path really is ignored. Run one of the two on any path you
+# expect to ship, most of all after editing this file.
+# ---------------------------------------------------------------------------
+
+# --- Rebuildable data ------------------------------------------------------
+# Everything under data/derived/ is written by code/ and is git-ignored,
+# including the _fixture_run/ and _robustness_design/ scratch trees. The
+# negation keeps the README, so the directory still exists on a fresh clone.
+data/derived/*
+!data/derived/README.md
+
+# data/clean/ is deliberately NOT ignored. It is the committed replication
+# package, and a referee has to be able to run it without the raw input.
+
+# --- Generated trees that live outside data/derived/ ------------------------
+# Synthetic Penn World Table written by scripts/tests/fixtures/make_fixtures.py.
+scripts/tests/fixtures/generated/
+
+# The replication sandbox. scripts/replication/run_replication.py rebuilds every
+# exhibit into a _run/ directory beside itself, which is scripts/replication/_run/
+# for the working copy and submission/replication/_run/ for the shipped copy.
+# The pattern is unanchored so that both are covered.
+_run/
+
+# --- Secrets and credentials: NEVER commit these ---------------------------
+.env
+*.key
+*.pem
+credentials.*
+
+# --- LaTeX build artifacts -------------------------------------------------
+# The paper is compiled by CI, by Overleaf and by the submission builder, so no
+# build output at the repository root is tracked.
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.spl
+*.synctex.gz
+*.run.xml
+*-blx.bib
+manuscript.pdf
+appendix.pdf
+
+# THE UNANCHORED-PATTERN TRAP, and why the two lines below exist.
+# A pattern with no slash in it matches at EVERY depth, so `manuscript.pdf`
+# above silently swallows submission/manuscript.pdf as well as the root build.
+# That file is a deliverable: scripts/submission/build_submission.py compiles it
+# into submission/ and lists it in submission/MANIFEST.sha256. The bug is
+# invisible until a submission ships without its PDF, and
+# `git check-ignore -v submission/manuscript.pdf` is what makes it visible in a
+# second. Re-include both deliverables explicitly. A negation only works while
+# no parent directory is itself ignored, which is why submission/ has no rule.
+!submission/manuscript.pdf
+!submission/appendix.pdf
+
+# --- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# --- OS and editor cruft ---------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

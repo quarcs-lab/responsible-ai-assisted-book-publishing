@@ -1,0 +1,70 @@
+name: risk-gate
+# The run title records the event. The check reads it, with the commit GitHub
+# records for each run (head_sha, which no workflow can change), to tie the
+# desk-reviewed label to one commit (scripts/checks/risk_gate.py).
+run-name: "risk-gate #${{ github.event.pull_request.number }} ${{ github.event.action }}"
+
+# Marks which pull requests may merge from a phone (issue #6, decision D-0019).
+#
+# LOW (documentation, LOG.md, DECISIONS.md, README.md, manuscript prose that
+# adds or removes no digit) passes at once. HIGH (code, data, outputs, scripts,
+# workflows, agent settings, dependencies, any manuscript line with a number,
+# and any path not on the low list) stays red until the owner reads it at a
+# desk and adds the `desk-reviewed` label. The verdict and the reasons are in
+# the job summary, which GitHub mobile shows under the check.
+#
+# WHY pull_request_target, WHICH THIS REPOSITORY OTHERWISE AVOIDS. Under
+# `pull_request`, GitHub runs the workflow file and the scripts from the pull
+# request itself, so a pull request could edit this gate to pass itself. Under
+# `pull_request_target`, both come from the base branch, which only a reviewed
+# merge can change. That trigger is dangerous when a workflow checks out the
+# pull request and RUNS it with a privileged token. This one does neither: it
+# checks out the base branch only, reads the pull request as data through the
+# API, holds read-only permissions, and uses no secret. Untrusted text (titles,
+# bodies, branch names) never reaches a shell; only numbers and a SHA do, and
+# through environment variables.
+#
+# The check fails closed: a missing reviewer list, an unreadable fact, or a
+# label older than the latest commit or base change all mean red. A push after
+# the label is read from this workflow's own run titles (run-name above), never
+# from workflows the pull request could edit.
+#
+# HONEST LIMIT. On GitHub Team a pull request that edits a workflow can create
+# a check with any name, this one included. Such a pull request is always
+# high risk, and its summary says so when the edit names this check. Requiring
+# a workflow that no pull request can edit needs GitHub Enterprise Cloud.
+
+on:
+  pull_request_target:  # zizmor: ignore[dangerous-triggers] base-branch code only; the PR is read as data through the API (see above)
+    # edited: a change of base branch changes the diff, so it is classified again
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled, ready_for_review]
+
+permissions: {}
+
+jobs:
+  risk-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read        # the base branch, for the classifier itself
+      pull-requests: read   # the file list, the patches, the labels
+      issues: read          # who added the label, and when
+      actions: read         # this workflow's own runs: was anything pushed after the label
+    steps:
+      - name: Check out the BASE branch (never the pull request)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # On pull_request_target, github.sha is the last commit on the default
+          # branch, the commit this workflow file itself came from. Not
+          # pull_request.base.sha: GitHub keeps that at the base the pull request
+          # was opened on, so an older pull request ran an older gate, or none (#28).
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Classify the change and check the desk-reviewed label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DESK_REVIEWERS: ${{ vars.DESK_REVIEWERS }}
+        run: python3 scripts/checks/risk_gate.py gate --repo "$REPO" --pr "$PR_NUMBER"

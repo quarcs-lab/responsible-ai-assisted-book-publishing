@@ -1,0 +1,381 @@
+r"""Classify a pull request as low or high risk, and hold a high one until the
+owner has read it at a desk (issue #6, decision D-0019).
+
+    python3 scripts/checks/risk_gate.py classify [--base origin/main] [--head HEAD]
+        Preview, from local git: which class would this branch get, and why.
+
+    python3 scripts/checks/risk_gate.py gate --repo OWNER/NAME --pr N
+        The CI check. Reads the pull request through the GitHub API only and
+        exits 1 when the class is high and no valid `desk-reviewed` label is on
+        it. Needs GH_TOKEN; reads HEAD_SHA and DESK_REVIEWERS from the
+        environment and writes its verdict to GITHUB_STEP_SUMMARY if set.
+
+THE CLASSES. Low means a change a reader can judge on a phone: documentation,
+LOG.md, DECISIONS.md, README.md, and prose edits to manuscript.tex or
+appendix.tex that add or remove no digit and use no LaTeX command beyond the
+prose set (\cite, \emph, \ref and the like), with no character the check does
+not understand (TeX ^^ codes, control characters). Everything else is high: code, data,
+generated tables and figures, scripts, workflows, agent settings and hooks,
+CLAUDE.md, dependency files, the bibliography, any manuscript line that carries
+a number, and any path this list does not name. Unknown means high, because a
+new kind of file should be read before it is trusted.
+
+THE LABEL. A high pull request passes only when all of these hold:
+  1. the `desk-reviewed` label is on it now;
+  2. the last person to add that label is listed in DESK_REVIEWERS (a repository
+     variable), so a bot or an agent token cannot release it;
+  3. the label was given to the current head and nothing moved since. The
+     check reads this workflow's own runs, whose commit GitHub records
+     (head_sha) and no workflow can change: the run the label started, and
+     every later run, must show the current head, the last push before the
+     label must too, and no push or base change may follow the label. A push
+     back to an older commit still counts as a push.
+If DESK_REVIEWERS is empty, or a fact cannot be read, the check fails closed.
+
+THE HONEST LIMIT. With a single owner the label is a deliberate speed bump and
+not a lock: an agent working with the owner's own credentials could add it.
+The guard refuses that from a shell, and rule 2 refuses it from any bot.
+A second limit: on GitHub Team a pull request that edits a workflow can add a
+check with any name, this one included, and only Enterprise Cloud can require a
+workflow that a pull request cannot edit. Such a pull request is always high,
+and the reasons say so when the edit names this check.
+
+Standard library only, so the runner's own python3 runs it with nothing
+installed. The workflow runs the copy of this file on the base branch, never
+the copy in the pull request, so a pull request cannot rewrite its own gate.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+from datetime import datetime
+from urllib.parse import quote
+
+LABEL = "desk-reviewed"
+LOW_FILES = {"LOG.md", "DECISIONS.md", "README.md"}
+LOW_PREFIXES = ("docs/",)
+PROSE_TEX = {"manuscript.tex", "appendix.tex"}
+HIGH_REASONS = [
+    ("code/", "pipeline code"),
+    ("data/", "data"),
+    ("tables/", "generated tables"),
+    ("figures/", "generated figures"),
+    ("scripts/", "scripts and checks"),
+    ("submission/", "the submission package"),
+    (".github/", "workflows and repository settings"),
+    (".claude/", "agent settings, hooks and skills"),
+    (".githooks/", "git hooks"),
+    (".template/", "the template manifest"),
+]
+
+
+# --------------------------------------------------------------------------- #
+# The rules: pure functions, tested in scripts/tests/test_risk_gate.py
+# --------------------------------------------------------------------------- #
+def changed_lines(patch: str | None) -> list[str] | None:
+    """Added and removed lines of a unified diff, or None if there is no patch
+    text (GitHub omits it for binary files and very large diffs)."""
+    if patch is None:
+        return None
+    out, in_hunk = [], False
+    for line in patch.splitlines():
+        if line.startswith("@@"):
+            in_hunk = True
+            continue
+        if in_hunk and line[:1] in ("+", "-"):
+            out.append(line[1:])
+    return out
+
+
+# LaTeX commands that only shape prose. Any other command on a changed
+# manuscript line (\input, \def, \renewcommand, \write, a number macro, ...)
+# changes what the document computes, includes, or runs, so it is high risk.
+PROSE_COMMANDS = {
+    "cite", "citet", "citep", "citealt", "citealp", "citeauthor", "citeyear",
+    "ref", "eqref", "autoref", "cref", "Cref", "label", "url", "href",
+    "emph", "textit", "textbf", "textsc", "textrm", "texttt", "textsf", "underline",
+    "footnote", "section", "subsection", "subsubsection", "paragraph", "item",
+    "ldots", "dots", "enquote", "noindent", "textendash", "textemdash", "LaTeX", "TeX",
+}
+
+
+def classify_file(path: str, lines: list[str] | None) -> str | None:
+    """None for a low-risk change, else the reason it is high risk."""
+    for prefix, why in HIGH_REASONS:
+        if path.startswith(prefix):
+            if path.startswith(".github/workflows/") and lines \
+                    and any("risk-gate" in line for line in lines):
+                why += ("; it names the risk-gate check, so a check of that name on "
+                        "this pull request may come from this pull request")
+            return why
+    if path in LOW_FILES or path.startswith(LOW_PREFIXES):
+        return None
+    if path in PROSE_TEX:
+        if lines is None:
+            return "a manuscript diff too large to read"
+        if any(re.search(r"\d", line) for line in lines):
+            return "a manuscript line that carries a number"
+        for line in lines:
+            why = prose_problem(line)
+            if why:
+                return f"a manuscript line with {why}"
+        return None
+    return "not on the low-risk list"
+
+
+# Control symbols a prose line may use: \% \& \_ \# \$ \{ \} \, \- \  and \\.
+PROSE_ESCAPES = set("%&_#${},- \\")
+
+
+def prose_problem(line: str) -> str | None:
+    """Why a manuscript line is more than prose, or None. Everything not
+    understood fails closed: TeX character codes (^^), control or invisible
+    characters, a command outside PROSE_COMMANDS, an unknown control symbol."""
+    if "^^" in line:
+        return "a TeX character code (^^)"
+    if any(unicodedata.category(ch) in ("Cc", "Cf") and ch != "\t" for ch in line):
+        return "a control or invisible character"
+    for m in re.finditer(r"\\([A-Za-z@]+|.?)", line):
+        tok = m.group(1)
+        if tok[:1].isalpha() or tok[:1] == "@":
+            if tok not in PROSE_COMMANDS:
+                return f"a LaTeX command beyond prose (\\{tok})"
+        elif tok not in PROSE_ESCAPES:
+            return f"a LaTeX control symbol beyond prose (\\{tok or 'end of line'})"
+    return None
+
+
+GATE_PATH = ".github/workflows/risk-gate.yml"
+PUSH_ACTIONS = ("opened", "synchronize", "reopened")
+
+
+RUN_TITLE = re.compile(r"risk-gate #(\d+) ([a-z_]+)")
+
+
+def label_freshness(label_at: str, gate_runs: list[dict], base_changes: list[str],
+                    pr: int, head: dict) -> tuple[bool, str]:
+    """Whether the label was given to the current head, and nothing moved since.
+
+    `gate_runs` are runs of this workflow, each {"event", "path", "title", "at",
+    "sha", "ref", "repo"}; `head` is {"sha", "ref", "repo"} of the pull request.
+    The commit of a run is read from fields GitHub sets and no workflow can
+    change: head_sha, head_branch and head_repository, which for
+    pull_request_target name the head of the pull request. A run counts only
+    if its event is pull_request_target, its path is this workflow and its
+    head ref is this pull request's; its title, the run-name "risk-gate #<pr>
+    <action>", supplies the number and the action. A forged run can therefore
+    add a record, but every record states a true head, and an extra record
+    can only fail the check. Five conditions:
+      1. at least one run at or after the label (the run the label started)
+         recorded the head at that moment;
+      2. every run at or after the label recorded the current head;
+      3. no push run (opened, synchronize, reopened) at or after the label;
+      4. the latest push run before the label recorded the current head, with
+         no tie;
+      5. no change of base branch at or after the label.
+    A title of this pull request that does not parse fails closed.
+    """
+    label_t = parse_time(label_at)
+    mine = []
+    for r in gate_runs:
+        if (r.get("event") != "pull_request_target" or r.get("path") != GATE_PATH
+                or r.get("ref") != head["ref"] or r.get("repo") != head["repo"]
+                or not head["ref"] or not head["repo"]):
+            continue
+        title = r.get("title") or ""
+        m = RUN_TITLE.fullmatch(title)
+        if not m:
+            if title.startswith(f"risk-gate #{pr} "):
+                return False, f"A run title of this workflow does not parse: {title!r}."
+            continue
+        if int(m.group(1)) == pr:
+            mine.append((parse_time(r["at"]), m.group(2), r.get("sha")))
+    stale = (f"Commits or a base change arrived after the `{LABEL}` label was added. "
+             f"Read them, then remove the label and add it again.")
+    after = [x for x in mine if x[0] >= label_t]
+    if any(parse_time(b) >= label_t for b in base_changes):
+        return False, stale
+    if any(action in PUSH_ACTIONS or sha != head["sha"] for _, action, sha in after):
+        return False, stale
+    if not after:
+        return False, ("No run of this workflow recorded the head when the label was "
+                       "added. Remove the label and add it again.")
+    pushes = sorted((t, sha) for t, action, sha in mine if t < label_t and action in PUSH_ACTIONS)
+    latest = {sha for t, sha in pushes if pushes and t == pushes[-1][0]}
+    if latest != {head["sha"]}:
+        return False, ("The last recorded push before the label is not the current head, "
+                       "so the label cannot be tied to this commit. Close and reopen the "
+                       "pull request (that records the head), then add the label again.")
+    return True, "the label was given to the current head, and nothing moved since"
+
+
+def classify(changes: list[tuple[str, list[str] | None]]) -> tuple[str, list[str]]:
+    """('low' | 'high', reasons). `changes` holds (path, changed lines)."""
+    reasons = []
+    for path, lines in changes:
+        why = classify_file(path, lines)
+        if why:
+            reasons.append(f"`{path}`: {why}")
+    return ("high" if reasons else "low"), reasons
+
+
+def parse_time(s: str) -> datetime:
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def reviewers_from(raw: str | None) -> set[str]:
+    return {r.strip().lstrip("@").lower() for r in re.split(r"[,\s]+", raw or "") if r.strip()}
+
+
+def label_verdict(labels_now: list[str], label_events: list[dict], reviewers: set[str],
+                  changed_since) -> tuple[bool, str]:
+    """Whether a high-risk pull request may pass, and why.
+
+    `label_events` are the `labeled` events for LABEL, each {"actor", "at"};
+    `changed_since(label_at)` returns (fresh, why) from label_freshness, or None
+    when the run history cannot be read.
+    """
+    if LABEL not in labels_now:
+        return False, (f"High risk: read it at a desk (the diff and the PDF artifact), "
+                       f"then add the `{LABEL}` label.")
+    if not reviewers:
+        return False, ("The repository variable DESK_REVIEWERS is empty, so no label "
+                       "can count. Set it to the owner's GitHub login (issue #16).")
+    if not label_events:
+        return False, f"The `{LABEL}` label is on, but no event records who added it."
+    last = max(label_events, key=lambda e: parse_time(e["at"]))
+    if last["actor"].lower() not in reviewers:
+        return False, (f"The `{LABEL}` label was added by `{last['actor']}`, who is not "
+                       f"in DESK_REVIEWERS. Remove it; a reviewer adds it by hand.")
+    fresh = changed_since(last["at"])
+    if fresh is None:
+        return False, "Cannot read this workflow's run history, so the label cannot count."
+    ok, why = fresh
+    if not ok:
+        return False, why
+    return True, f"Desk-reviewed by `{last['actor']}`: {why}."
+
+
+# --------------------------------------------------------------------------- #
+# Reading the facts: local git for a preview, the GitHub API for the check
+# --------------------------------------------------------------------------- #
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+
+def local_changes(base: str, head: str) -> list[tuple[str, list[str] | None]]:
+    rng = f"{base}...{head}"
+    paths = [p for p in git("diff", "--no-renames", "--name-only", "-z", rng).split("\0") if p]
+    out = []
+    for p in paths:
+        wanted = p in PROSE_TEX or p.startswith(".github/workflows/")
+        lines = changed_lines(git("diff", "--no-renames", "-U0", rng, "--", p)) if wanted else []
+        out.append((p, lines))
+    return out
+
+
+def gh_api(path: str, jq: str, paginate: bool = False) -> list[str]:
+    cmd = ["gh", "api", "-H", "Accept: application/vnd.github+json", path, "--jq", jq]
+    if paginate:
+        cmd.insert(2, "--paginate")
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"gh api {path}: {res.stderr.strip()}")
+    return [line for line in res.stdout.splitlines() if line.strip()]
+
+
+def api_facts(repo: str, pr: int, head_sha: str) -> dict:
+    meta = json.loads(gh_api(f"repos/{repo}/pulls/{pr}",
+                             "{head: .head.sha, n: .changed_files, labels: [.labels[].name], created: .created_at,"
+                             " head_ref: .head.ref, head_repo: .head.repo.full_name}")[0])
+    files = [json.loads(line) for line in gh_api(
+        f"repos/{repo}/pulls/{pr}/files?per_page=100",
+        ".[] | {filename, previous_filename, patch}", paginate=True)]
+    changes = []
+    for f in files:
+        lines = changed_lines(f.get("patch"))
+        changes.append((f["filename"], lines))
+        if f.get("previous_filename"):
+            changes.append((f["previous_filename"], lines))
+    events = [json.loads(line) for line in gh_api(
+        f"repos/{repo}/issues/{pr}/events?per_page=100",
+        f'.[] | select(.event == "labeled" and .label.name == "{LABEL}") '
+        '| {actor: .actor.login, at: .created_at}', paginate=True)]
+    base_changes = gh_api(f"repos/{repo}/issues/{pr}/events?per_page=100",
+                          '.[] | select(.event == "base_ref_changed") | .created_at',
+                          paginate=True)
+
+    def changed_since(label_at: str):
+        """Runs of this workflow since the pull request was opened, read through
+        the API; None if they cannot be read, so the gate fails closed."""
+        try:
+            runs = [json.loads(line) for line in gh_api(
+                f"repos/{repo}/actions/workflows/risk-gate.yml/runs"
+                f"?event=pull_request_target&per_page=100&created={quote('>=' + meta['created'])}",
+                ".workflow_runs[] | {event, path, title: .display_title, at: .created_at,"
+                " sha: .head_sha, ref: .head_branch, repo: .head_repository.full_name}",
+                paginate=True)]
+        except RuntimeError:
+            return None
+        head = {"sha": head_sha, "ref": meta["head_ref"], "repo": meta["head_repo"]}
+        return label_freshness(label_at, runs, base_changes, pr, head)
+
+    return {"meta": meta, "changes": changes, "nfiles": len(files), "events": events,
+            "changed_since": changed_since}
+
+
+def report(lines: list[str]) -> None:
+    text = "\n".join(lines) + "\n"
+    print(text)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write(text)
+
+
+def arg(argv: list[str], name: str, default: str | None = None) -> str | None:
+    return argv[argv.index(name) + 1] if name in argv and argv.index(name) + 1 < len(argv) else default
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] not in ("classify", "gate"):
+        print(__doc__)
+        return 2
+    if argv[0] == "classify":
+        cls, reasons = classify(local_changes(arg(argv, "--base", "origin/main"),
+                                              arg(argv, "--head", "HEAD")))
+        report([f"risk class: {cls.upper()}"] + [f"- {r}" for r in reasons])
+        return 0
+
+    repo, pr, head_sha = arg(argv, "--repo"), int(arg(argv, "--pr", "0")), os.environ.get("HEAD_SHA", "")
+    try:
+        facts = api_facts(repo, pr, head_sha)
+    except Exception as exc:  # noqa: BLE001
+        report(["## risk-gate: FAILED CLOSED", "", f"Could not read the pull request: {exc}"])
+        return 1
+    meta = facts["meta"]
+    if meta["head"] != head_sha:
+        report(["## risk-gate: stale run", "",
+                "The pull request has moved on to a newer commit; that commit has its own run."])
+        return 1
+    if facts["nfiles"] < meta["n"]:   # the files API stops at 3000; unseen means high
+        facts["changes"].append(("(files beyond the API limit)", None))
+    cls, reasons = classify(facts["changes"])
+    shown = reasons[:25] + ([f"... and {len(reasons) - 25} more"] if len(reasons) > 25 else [])
+    if cls == "low":
+        report(["## risk-gate: LOW risk, may merge from a phone once CI is green", "",
+                f"{meta['n']} file(s), all documentation, logs, or prose without numbers."])
+        return 0
+    ok, why = label_verdict(meta["labels"], facts["events"],
+                            reviewers_from(os.environ.get("DESK_REVIEWERS")), facts["changed_since"])
+    report([f"## risk-gate: HIGH risk, {'released' if ok else 'held for a desk review'}", "",
+            why, "", "Why it is high:"] + [f"- {r}" for r in shown])
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

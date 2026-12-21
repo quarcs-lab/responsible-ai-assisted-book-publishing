@@ -1,0 +1,92 @@
+name: reproduce
+
+# Linux is the reference environment (issue #11). The committed outputs, that is
+# tables/, figures/ and data/clean/, must be exactly what this job produces
+# from data/raw/ on a pinned Ubuntu runner with the pinned Python and the
+# hash-locked packages. A Mac checks the same outputs with a tolerance instead
+# (scripts/checks/compare_outputs.py), because its numerical libraries differ.
+#
+# The pipeline runs TWICE, and both runs must match the commit byte for byte:
+# the first shows the outputs reproduce, the second that they are stable.
+# Both pass --force, so the stage cache (code/cache.py) can never skip a stage
+# here: the second run must really run, or it would prove nothing (issue #12).
+#
+# NO PATH FILTERS, for the reason build-manuscript.yml gives: a required check
+# that a path filter skips stays "expected" forever. The pipeline takes seconds.
+#
+# When the outputs differ, the job fails, prints a tolerance report, and keeps
+# what Linux produced as the artifact `reproduce-outputs`. Nothing here writes
+# to the repository: a person decides what to commit.
+#
+# The gate is `git status`, not `git diff`: a diff compares tracked files only,
+# so an output that a run writes and no commit holds, such as the first figure
+# of a new project, would pass and never reach the artifact (issue #48).
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  schedule:
+    - cron: '41 6 * * 1'   # Mondays 06:41 UTC: a moved runner image shows up within a week
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    # A named image, not ubuntu-latest: the reference must not move silently.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Install pinned dependencies
+        run: pip install --require-hashes -r requirements.txt
+
+      - name: Record the reference environment
+        run: |
+          uname -srm
+          # Runners differ in CPU, which is why run_all.py pins the math (D-0025).
+          grep -m1 "model name" /proc/cpuinfo
+          grep -qw avx512f /proc/cpuinfo && echo "cpu: avx512f present" || echo "cpu: no avx512f"
+          python -c "import platform, numpy, pandas, matplotlib, fontTools; print(platform.python_version(), 'numpy', numpy.__version__, 'pandas', pandas.__version__, 'matplotlib', matplotlib.__version__, 'fontTools', fontTools.version)"
+          python -c "import numpy; numpy.show_config()" | grep -iA3 "blas" | head -12
+
+      - name: Fetch the data store's files, each checked against data/STORE.lock
+        # A pipeline input kept out of git (D-0027) must be on the runner before
+        # the rebuild; a lock that lists no files makes this a no-op (issue #44).
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python code/tools/datastore.py pull
+
+      - name: Rebuild every output from data/raw (first run)
+        run: python code/run_all.py --strict --force
+      - name: The committed outputs are what Linux produces
+        run: |
+          git status --porcelain -- tables figures data/clean
+          # A report only: it says how far a difference goes. The gate is the byte check.
+          python scripts/checks/compare_outputs.py --tree . || true
+          git diff --stat -- tables figures data/clean
+          test -z "$(git status --porcelain -- tables figures data/clean)"
+
+      - name: Rebuild again (second run)
+        run: python code/run_all.py --strict --force
+      - name: The second run changes nothing
+        run: |
+          git diff --stat -- tables figures data/clean
+          test -z "$(git status --porcelain -- tables figures data/clean)"
+
+      - name: Keep what Linux produced
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproduce-outputs
+          path: |
+            tables/
+            figures/
+            data/clean/
+          retention-days: 14

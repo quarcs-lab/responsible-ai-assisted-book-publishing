@@ -1,0 +1,26 @@
+# Dependabot keeps the SHA pins of GitHub Actions current (issue #4, D-0018).
+#
+# Every action in .github/workflows/ is pinned to a full commit SHA. A pin that
+# never moves is safe from a moved tag and also misses security fixes, so
+# Dependabot opens one grouped pull request a week with the new SHAs, which the
+# merge gate and a human then review like any other change.
+#
+# Python packages are deliberately NOT listed here. A new numpy or fonttools can
+# move the last digit of an estimate or the bytes of a figure, so a version
+# change in a research pipeline is a methodological event with its own issue,
+# not a weekly chore. Vulnerabilities in those packages are still reported, by
+# the pip-audit job in .github/workflows/supply-chain.yml and by Dependabot
+# alerts in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+    labels: ["dependencies"]

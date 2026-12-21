@@ -1,0 +1,55 @@
+# Analysis stack for the worked example (Solow convergence on PWT 11.0).
+# THIS FILE IS THE HUMAN-WRITTEN LIST OF DIRECT DEPENDENCIES. Edit this one.
+#
+# requirements.txt is GENERATED from it and is the file every install reads.
+# It pins every package, the transitive ones included, to one version and
+# records a SHA-256 hash for each downloadable file, so an install refuses a
+# package that was swapped on the index after we pinned it. Regenerate it after
+# any change here, and commit both files together:
+#
+#   uv pip compile requirements.in --universal --generate-hashes \
+#       --python-version 3.14 -o requirements.txt
+#
+# Install (what the SessionStart hook and CI run):
+#   uv pip install --require-hashes -r requirements.txt
+#   (or: .venv/bin/pip install --require-hashes -r requirements.txt)
+#
+# PYTHON VERSION. .python-version is the single statement of the interpreter
+# (3.14), and CI reads it rather than naming a version of its own. Every number
+# and figure in this repository was produced on CPython 3.14. The floor of the
+# stack is 3.12 (numpy and scipy), but nothing below 3.14 is tested. D-0018.
+#
+# DEPENDENCIES ARE BUMPED DELIBERATELY, NEVER AUTOMATICALLY. A new numpy or
+# fonttools can move the last digit of an estimate or the bytes of a figure, so
+# a version change is a methodological event with its own issue. Dependabot is
+# configured for GitHub Actions only; vulnerabilities in these packages are
+# reported by pip-audit in CI and by Dependabot alerts. D-0018.
+#
+# WHY THE STACK IS SMALL. The four estimators are written out in numpy, in
+# code/panel.py, as four transformations feeding one regression routine, so a
+# reader can see the algebra instead of trusting a library. That is why there is
+# no pyfixest here, and therefore no numba, and therefore no compiled toolchain
+# to fight on an unusual machine. A student can install this anywhere.
+#
+# WHAT EACH PIN IS FOR.
+#   pandas       reads the Stata .dta natively and carries the panel
+#   numpy        every estimator, and the closed-form two-way demeaning
+#   scipy        the t distribution behind each p-value (code/panel.py)
+#   matplotlib   the three figures, drawn through code/figstyle.py
+#   pyarrow      the parquet engine pandas uses for data/derived/ and data/clean/
+#   pytest       the test suite in scripts/tests/
+#
+# statsmodels is the exception, and it is here for a reason worth stating. The
+# pipeline does not import it anywhere. scripts/audit/rederive_03.py refits all
+# 80 published estimates with statsmodels and explicit dummy variables, as an
+# INDEPENDENT implementation of the same specifications, and agrees with the
+# shipped numpy code to 3e-14. An audit that reuses the code under audit proves
+# nothing, so the second implementation earns its dependency.
+
+pandas==3.0.3
+numpy==2.5.1
+scipy==1.18.0
+statsmodels==0.14.6
+matplotlib==3.11.0
+pyarrow==24.0.0
+pytest==9.1.1

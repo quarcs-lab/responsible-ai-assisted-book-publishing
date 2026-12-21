@@ -1,0 +1,93 @@
+# Which files of the template a project shares, and which it owns (issue #15, D-0028).
+#
+# scripts/template/upgrade.py reads this file from the template version it
+# upgrades to, never from the project. A path takes the first kind whose list
+# matches it, in the order template_only, core_marked, core, advise; a path that
+# no list matches belongs to the project, and the tool never writes it.
+# Patterns are relative paths; `**` matches any number of folders.
+#
+#   template_only  exists only in the template repository and never reaches a project.
+#   core_marked    the template owns the block between the lines that carry
+#                  TEMPLATE-CORE:BEGIN and TEMPLATE-CORE:END; the project owns the rest.
+#   core           the template owns the whole file. The tool replaces it when the
+#                  project's copy equals some earlier version of the template, and
+#                  reports a conflict, writing nothing, when the project changed it.
+#   advise         the project owns the file, but the template keeps a version
+#                  worth comparing by hand; `upgrade.py check` lists it when the two
+#                  differ, and the tool never writes it.
+#
+# The line between core and project: core is machinery that knows nothing about
+# the research question (the gates, hooks, workflows, lanes, data store, guides
+# and their tests); the project is everything that knows the data, the model or
+# the paper. scripts/tests/test_template_upgrade.py holds this file to the tree.
+
+version = "3.0.2"
+
+template_only = [
+  "docs/template-review-2026-12.md",
+]
+
+core_marked = [
+  "CLAUDE.md",
+  "docs/style_guide_carlos.md",
+]
+
+core = [
+  ".template/manifest.toml",
+  "AGENTS.md",
+  # Agent settings, hooks, commands and skills
+  ".claude/**",
+  ".githooks/**",
+  # GitHub: forms, template, rules, labels, workflows
+  ".github/**",
+  # The data store and the stage cache
+  "code/cache.py",
+  "code/tools/**",
+  # Guides, writing guides and report archetypes
+  "docs/guide/**",
+  "docs/templates/**",
+  "docs/reference-verification.md",
+  "docs/submission-playbook.md",
+  "docs/verification-debt.md",
+  "docs/writing-checklist.md",
+  # The gates, the owner's tools, the lanes, the digest and this tool
+  "scripts/checks/**",
+  "scripts/admin/**",
+  "scripts/cloud/**",
+  "scripts/mac/**",
+  "scripts/status/**",
+  "scripts/template/**",
+  # The tests of the core, none of which imports the project's code
+  "scripts/tests/test_cloud_setup.py",
+  "scripts/tests/test_compare_outputs.py",
+  "scripts/tests/test_datastore.py",
+  "scripts/tests/test_github_settings.py",
+  "scripts/tests/test_guard.py",
+  "scripts/tests/test_labels.py",
+  "scripts/tests/test_mac_lane.py",
+  "scripts/tests/test_merge_helper.py",
+  "scripts/tests/test_number_gate.py",
+  "scripts/tests/test_repo_hygiene.py",
+  "scripts/tests/test_risk_gate.py",
+  "scripts/tests/test_status_digest.py",
+  "scripts/tests/test_template_upgrade.py",
+  "scripts/tests/test_upload_set.py",
+]
+
+advise = [
+  ".gitignore",
+  ".python-version",
+  "pytest.ini",
+  "requirements.in",
+  "code/run_all.py",
+  "code/figstyle.py",
+  "code/latexout.py",
+  # The two index files list the documents and scripts of the project itself,
+  # so every project edits them (issue #42).
+  "docs/README.md",
+  "scripts/README.md",
+  "scripts/tests/test_cache.py",
+  "scripts/tests/test_math_pins.py",
+  "scripts/submission/build_submission.py",
+  "scripts/tests/test_submission_builder.py",
+]

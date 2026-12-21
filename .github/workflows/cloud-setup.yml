@@ -1,0 +1,71 @@
+name: cloud-setup
+
+# Lane 2 (issue #8). A Claude Code cloud session is a fresh Ubuntu VM, and so is
+# this runner. The job proves, on every change to the files below, that:
+#   1. scripts/cloud/setup.sh installs the pinned Python, and a second run
+#      changes nothing (the cloud snapshot depends on it being quick and idempotent);
+#   2. the SessionStart hook builds .venv/ on exactly that Python, with no
+#      version warning, and a second run is silent;
+#   3. the tests pass in the environment the hook built.
+# One difference from the cloud image: the image ships uv, a runner does not,
+# so setup-uv installs it first.
+
+on:
+  pull_request:
+    paths:
+      - scripts/cloud/**
+      - .claude/hooks/session-start.sh
+      - .python-version
+      - requirements.txt
+      - .github/workflows/cloud-setup.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash   # -eo pipefail, so a failure inside `| tee` still fails the step
+
+jobs:
+  cloud-setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      - name: Setup script, twice (the second run must change nothing)
+        run: |
+          start=$(date +%s)
+          bash scripts/cloud/setup.sh | tee setup-1.log
+          echo "First run took $(( $(date +%s) - start )) s (the cloud caches a setup that finishes within about five minutes)."
+          grep -q "Installed Python\|already present" setup-1.log
+          bash scripts/cloud/setup.sh | tee setup-2.log
+          grep -q "already present" setup-2.log
+
+      - name: SessionStart hook, twice (the second run must be silent)
+        env:
+          CLAUDE_PROJECT_DIR: ${{ github.workspace }}
+        run: |
+          bash .claude/hooks/session-start.sh | tee hook-1.log
+          grep -q "\.venv ready" hook-1.log
+          if grep -q "Warning" hook-1.log; then exit 1; fi
+          bash .claude/hooks/session-start.sh > hook-2.log
+          # The one line the hook prints on every start while a file of
+          # data/STORE.lock is absent is a reminder, not a rebuild, and this
+          # runner never pulls the store; any other line still fails (issue #58).
+          if grep -v '^\[setup\] data store: ' hook-2.log > hook-2-rest.log; then cat hook-2.log; exit 1; fi
+
+      - name: The pinned Python, and the tests in that environment
+        run: |
+          pinned=$(tr -d '[:space:]' < .python-version)
+          actual=$(.venv/bin/python -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])')
+          echo "pinned $pinned, .venv runs $actual"
+          case "$actual" in "$pinned" | "$pinned".*) ;; *) exit 1 ;; esac
+          .venv/bin/python -m pytest   # -q comes from pytest.ini; a second -q would hide the summary line

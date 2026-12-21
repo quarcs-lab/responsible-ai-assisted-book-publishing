@@ -1,0 +1,33 @@
+# The full label set of this repository (issue #6). GitHub does not read this
+# file: scripts/admin/github_settings.sh (issue #16) creates each label with
+# `gh label create --force`, after the owner approves the command. A project
+# built from the template keeps this set and may add to it.
+#
+# Format, kept simple on purpose so a test can read it without a YAML library:
+# one `- name:` line per label, then `color:` (six hex digits, quoted) and
+# `description:` (quoted, at most 100 characters, GitHub's limit).
+
+- name: desk-reviewed
+  color: "0e8a16"
+  description: "Owner read this high-risk PR at a desk; set by hand only, releases risk-gate"
+- name: needs-triage
+  color: "fbca04"
+  description: "New issue the owner has not read yet"
+- name: phone-task
+  color: "1d76db"
+  description: "Task written from a phone with the short form; the agent expands the plan"
+- name: dependencies
+  color: "0366d6"
+  description: "Dependency or action update (Dependabot)"
+- name: status
+  color: "c5def5"
+  description: "The pinned status-board issue that collects the daily digest"
+- name: template-upgrade
+  color: "bfd4f2"
+  description: "Pull request that applies a new template version to a project"
+- name: help wanted
+  color: "008672"
+  description: "Extra attention is needed"
+- name: question
+  color: "d876e3"
+  description: "Further information is requested"

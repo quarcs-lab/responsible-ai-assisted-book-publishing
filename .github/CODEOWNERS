@@ -1,0 +1,20 @@
+# Who answers for the files that decide how safe this repository is (issue #5).
+#
+# A pull request that touches a path below asks its owner for a review. With a
+# single owner GitHub cannot REQUIRE that review, because the author of a pull
+# request cannot approve it, so this file names the responsible person rather
+# than holding the merge. The risk-gate check (issue #6) is what holds a
+# high-risk merge until the owner has read it at a desk. A lab with a second
+# maintainer can make code-owner review required in the ruleset (issue #16).
+#
+# A project built from this template replaces @cmg777 with its own owners.
+/.github/                 @cmg777
+/.claude/                 @cmg777
+/.githooks/               @cmg777
+/CLAUDE.md                @cmg777
+/AGENTS.md                @cmg777
+/requirements.in          @cmg777
+/requirements.txt         @cmg777
+/scripts/checks/          @cmg777
+/.template/               @cmg777
+/scripts/template/        @cmg777

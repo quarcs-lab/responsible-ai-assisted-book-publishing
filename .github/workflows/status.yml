@@ -1,0 +1,43 @@
+name: status
+
+# A daily digest of open pull requests, posted as one comment on a pinned issue
+# (issue #10). GitHub emails each comment to everyone subscribed to that issue,
+# so the state of the repository reaches a phone, and the Claude app that reads
+# your mail, without opening GitHub. Each row shows the risk class that
+# risk-gate reported and the checks that failed or are still running.
+#
+# OPT-IN. Nothing runs until the repository variable STATUS_ISSUE holds the
+# number of an issue (for example a pinned "Status board"). Subscribe to that
+# issue to get the email. Unset the variable to stop it.
+#
+# It reads pull requests and checks, and its only write is that one comment.
+# Pull request titles are made inert before they are posted (no mention, link
+# or markup); see scripts/status/digest.py.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # 06:00 UTC every day
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  digest:
+    if: vars.STATUS_ISSUE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Post the digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STATUS_ISSUE: ${{ vars.STATUS_ISSUE }}
+        run: python3 scripts/status/digest.py --repo "$REPO" --post "$STATUS_ISSUE"

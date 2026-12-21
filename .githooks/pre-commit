@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Versioned git pre-commit hook (issue #5). It refuses a commit that would add a
+# file over 50 MB, a file whose name says it holds a credential, an undeclared
+# nested repository, or new raw data that was not added on purpose. The rules
+# live in scripts/checks/repo_hygiene.py, which CI also runs on every file.
+#
+# Git runs this for every commit, whoever makes it: a person at the desk, an
+# agent in a cloud session, or an agent on a GitHub runner. The SessionStart
+# hook points git at this folder (core.hooksPath=.githooks); by hand, run
+#     git config core.hooksPath .githooks
+# once per clone. Adding raw data on purpose:
+#     ALLOW_RAW_DATA=1 git commit ...
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec python3 scripts/checks/repo_hygiene.py --staged

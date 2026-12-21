@@ -1,0 +1,64 @@
+name: supply-chain
+
+# Two checks on what this repository runs but did not write (issue #4, D-0018).
+#
+# zizmor reads every workflow in .github/workflows/ and fails on the mistakes
+# that turn a CI job into an attack surface: an action pinned to a movable tag,
+# a checkout that leaves the token on disk, a template expression that pastes
+# untrusted text into a shell, an over-broad token permission. It runs on every
+# pull request, so a workflow cannot be weakened in the same change that uses
+# the weakness.
+#
+# pip-audit compares every package in the hash-locked requirements.txt with
+# the public vulnerability databases. It also runs weekly, because a package
+# that was clean when it was pinned can be found vulnerable later without any
+# change to this repository.
+#
+# The two tools are run through uvx at pinned versions, so the auditor is as
+# fixed as the thing it audits. Nothing here writes to the repository.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.17'
+          enable-cache: false
+      - name: Lint every workflow
+        # GH_TOKEN enables the online audits: that each pinned SHA really belongs
+        # to the action it claims, and that no pinned version has a known flaw.
+        # The token is the read-only job token and is not persisted anywhere.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uvx zizmor@1.33.1 --format plain .github/workflows/
+
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.17'
+          enable-cache: false
+      - name: Audit the locked dependencies
+        # --disable-pip reads the fully pinned, hashed lock as it is, without
+        # resolving or installing anything.
+        run: uvx pip-audit@2.10.1 -r requirements.txt --require-hashes --disable-pip --progress-spinner off

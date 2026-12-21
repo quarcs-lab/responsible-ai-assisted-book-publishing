@@ -1,0 +1,38 @@
+name: Task from a phone
+description: Three short fields. Then add a comment that starts with @claude, and the agent replies with a full plan before it changes anything.
+title: "[PHONE] "
+labels: ["phone-task", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **How this works.** After you submit, add a comment that starts with `@claude`.
+        The agent replies with a plan: what it will do, how the result will be
+        checked, and which files it will touch. It changes nothing until you
+        reply `@claude go`. It then opens a pull request; you merge.
+        Only accounts listed in `AGENT_TRIGGER_USERS` can start it, and only on
+        an issue that one of them opened (issue #7).
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: The task in a sentence or two. Name the file, table, figure, or section if you know it.
+      placeholder: "e.g. Add the 1989-2019 block to the robustness table, as a second column."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The reason, in a line. It decides what the agent treats as success.
+      placeholder: "e.g. A referee asked whether the result holds in the second half of the sample."
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: What you will look at to accept it. A file, a number in the PDF, a passing check.
+      placeholder: "e.g. tables/tab3_robust.tex has the new column, and pytest and the prose checks are green."
+    validations:
+      required: true
