@@ -18,6 +18,7 @@ The merge gate (`scripts/checks/quizzes.py`) validates every bank, runs every fa
 The page carries the whole bank, the exam key included, because the engine checks the answers in the browser without a server.
 A reader who decodes the page can therefore read the key, so the quiz is for self-assessment and not for grading.
 What stays private is the bank file itself and its fact-check (D-0015).
+In this template, which is a public repository, the two sample banks are public too, and so are the pages they came from.
 
 ## Credit
 
