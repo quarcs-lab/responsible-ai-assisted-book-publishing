@@ -33,8 +33,8 @@ format:
 
 ## In 1960 South Korea was poorer than the Philippines; then it grew more than twice as fast
 
-[6.0% vs 2.5%]{.bignum}
-[Average growth of GDP per person a year, 1960–2023. In 1960: South Korea \$1,408 and the Philippines \$2,183 per person (2021 dollars)]{.bignum-label}
+[6.0% vs 2.5%]{.bignum} <!-- num: figure fig9 -->
+[Average growth of GDP per person a year, 1960–2023. In 1960: South Korea \$1,408 and the Philippines \$2,183 per person (2021 dollars)]{.bignum-label} <!-- num: figure fig9 -->
 
 . . .
 
@@ -118,7 +118,7 @@ The three tools come next: the Solow diagram (Fig. 1), the steady-state solution
 ::: {.notes}
 Collect guesses before showing the figure. Most students expect capital to rise; fewer have a view on whether it stops.
 
-You can help with a quick calculation: at k₀ = 2.7, output is 2.7^(1/3) ≈ 1.39, so investment is 0.4 × 1.39 ≈ 0.56, and depreciation is 0.1 × 2.7 = 0.27. Investment is larger, so capital rises. The question is what happens as k grows.
+If the class is stuck, compare the two sides at k₀ = 2.7: investment is 0.4 × 2.7^(1/3) and depreciation is 0.1 × 2.7. A calculator shows that investment is larger, so capital rises; the chapter finds that it rises toward k* = 8. The question is what happens as k grows.
 :::
 
 ## Capital grows until investment just replaces what wears out {.live-figure}
@@ -330,7 +330,7 @@ Ask a quick check: which curve moves if the government taxes investment so that 
 
 ## Experiment: the investment rate rises for good
 
-[In 2030 the investment rate rises permanently from 0.4 to 0.6. Sketch output per person from 2015 to 2115 on a ratio scale. When is growth fastest? What is the growth rate in 2100?]{.predict}
+[In 2030 the investment rate rises permanently from 0.4 to 0.6. Sketch output per person from 2015 to 2115 on a ratio scale. When is growth fastest? What is the growth rate in 2110?]{.predict}
 
 ::: {.notes}
 Ask students to draw the path on paper before the reveal. Common sketches: a straight line going up forever (growth forever), a step up in 2030 (an immediate jump), or a smooth S-curve. Ask them to label when growth is fastest.
@@ -351,7 +351,7 @@ How to read it: panel (a) is the Solow diagram with output; the old investment c
 Do live:
 
 1. At s̄′ = 0.6: y* = 2.00 → y** = 2.45, and growth in 2031 is +1.6 percent.
-2. On the ratio scale, point at the slope: steepest right after 2030, flattening toward zero. By 2100 the line is almost flat.
+2. On the ratio scale, point at the slope: steepest right after 2030, flattening toward zero. By 2110 the line is almost flat.
 3. Move s̄′ to 0.8: y** = 2.83 and growth in 2031 of +3.2 percent, but the path still flattens.
 4. Move s̄′ to 0.3: output falls toward 1.73, with growth of −0.8 percent in 2031. That is the textbook's exercise on a tax that discourages investment.
 :::
@@ -574,7 +574,7 @@ The numbers are the slider titles of Fig. 12.
 
 The same property that stops growth in the Solow model also cushions disasters: when capital is scarce, each remaining machine is worth more.
 
-Ask: which share of capital must be destroyed to halve output? ((1 − share)^(1/3) = 1/2, so the share is 1 − 1/8 = 87.5 percent.)
+Ask: which share of capital must be destroyed to halve output? ((1 − share)^(1/3) = 1/2, so the share is 1 − 1/8 = 7/8 of the capital stock.)
 
 The model's earthquake hurts no one. Real disasters kill people and destroy human capital and institutions too; the policy slide at the end of the act comes back to this.
 :::
@@ -616,7 +616,7 @@ Do live:
 [A bigger shock leaves the economy farther below its steady state, so it starts its recovery with faster growth.]{.takeaway .fragment}
 
 ::: {.notes}
-The numbers are the slider titles of Fig. 13. From a 10 percent loss, recovery to within 1 percent takes 18 years; from a 50 percent loss, 43 years; from a 90 percent loss, 54 years. Nine times the destruction adds only three times the recovery time.
+The numbers are the slider titles of Fig. 13. From a 10 percent loss, output is back within 1 percent of y* in 2048; from a 50 percent loss, in 2073; from a 90 percent loss, in 2084. Nine times the destruction makes the recovery only three times as long.
 
 This is the principle of transition dynamics in its cleanest form: no parameter changed, so the economy returns to exactly where it was. Only the starting point moved.
 :::
@@ -712,7 +712,7 @@ $$115 \;\approx\; \underset{\text{productivity}}{70} \;\times\; \underset{\text{
 ::: {.notes}
 The numbers are the notebook's key numbers. The five richest: Luxembourg, Norway, Singapore, Qatar and Ireland. The five poorest: South Sudan, Yemen, Burundi, the D.R. of the Congo and the Central African Republic. Venezuela is dropped, because its GDP data broke down during hyperinflation; always look at your data.
 
-The textbook, with older data, finds 75 = 37.5 × 2. Our gap is bigger (115), but the lesson is the same: investment explains a small factor, productivity a large one. The two factors are rounded; 1.64 × 70 ≈ 115.
+The textbook, with older data, finds 75 = 37.5 × 2. Our gap is bigger (115), but the lesson is the same: investment explains a small factor, productivity a large one. The two factors are rounded, so their product is only close to 115.
 
 Why bigger than in Chapter 4? There, part of the capital gap counted as "capital". In the Solow model, capital is itself partly caused by productivity, so that part moves to the productivity side of the ledger.
 
@@ -740,7 +740,7 @@ How to read it: each dot is an OECD country. The horizontal axis is GDP per pers
 Do live:
 
 1. 1960: Portugal, Türkiye, Greece, Japan, Spain and Ireland were the poorest and grew about 3 percent a year or more (Ireland 4.7 percent). The United States, Canada, New Zealand and Switzerland were the richest and grew about 2 percent or less.
-2. Hover over the line: for 1960 it falls about 2.2 percentage points of growth for every tenfold difference in starting income.
+2. Hover over the line: for 1960 it falls about 2.2 percentage points of growth for every tenfold difference in starting income. <!-- num: figure fig8 -->
 3. Press play: the line slopes down for every starting year.
 4. Click "Joined the OECD later". South Korea, the poorest in 1960, grew fastest (6.0 percent a year). Mexico grew only 1.5 percent from a similar start as Spain.
 :::
@@ -760,7 +760,7 @@ Do live:
 [Consistent with similar steady states: countries far below theirs in 1960 grew fastest. But who is in the sample matters: the 24 countries joined the OECD early.]{.takeaway .fragment}
 
 ::: {.notes}
-The numbers are the hover values of Fig. 8 (Penn World Table 11.0, 2021 dollars). The regression line for 1960 has a slope of −2.2 and an R² of 0.50.
+The numbers are the hover values of Fig. 8 (Penn World Table 11.0, 2021 dollars). The regression line for 1960 has a slope of −2.2 and an R² of 0.50. <!-- num: figure fig8 -->
 
 Sample selection: the textbook's 24 were OECD members by the 1970s, already rich or catching up fast. Colombia, Chile, Costa Rica and Mexico, which joined later, were about as poor as Portugal or Greece in 1960, but grew only 1.5 to 2.4 percent a year. A sample chosen because its members became rich will tend to show catch-up. Here the slope barely changes when the later members are added, but the cloud is wider.
 
@@ -788,7 +788,7 @@ How to read it: the same chart for every country with data; OECD members in one 
 Do live:
 
 1. 1960: point at the cloud: poor countries are spread from fast growers to countries whose income fell. The line is nearly flat.
-2. Hover over the top: South Korea 6.0 percent, China 5.9, Singapore 5.7, Botswana 5.5. Hover over the bottom: the D.R. of the Congo −1.8 percent, the Central African Republic −0.5.
+2. Hover over the top: South Korea 6.0 percent, China 5.9, Singapore 5.7, Botswana 5.5. Hover over the bottom: the D.R. of the Congo −1.7 percent, the Central African Republic −0.5. <!-- num: figure fig9 -->
 3. Hide the OECD and ask which countries are the fast growers. They are the subject of the next figure.
 
 4. Press play: the grey line (all countries) tilts down for later starting years, but it always stays flatter than the OECD line of the previous chart.
@@ -832,7 +832,7 @@ How to read it: investment as a percent of GDP, year by year, for South Korea, t
 
 Do live:
 
-1. Follow Korea: from about 13 percent in the 1950s to more than 40 percent in the 1990s. The United States and the Philippines stay much flatter.
+1. Follow Korea: from about 14 percent in the 1950s to about 42 percent in the 1990s. The United States and the Philippines stay much flatter.
 2. Read the title: since 1990, South Korea 37 percent, the Philippines 18 percent, the United States 24 percent.
 3. Pick East Asia & Pacific and add China and Singapore. Singapore invested about 40 percent around 1960 and peaked at 68 percent in 1982.
 4. Pick Sub-Saharan Africa and add Botswana: its rate jumped from below 10 percent in 1965 to about 60 percent in the early 1970s, when its diamond mines were built.
@@ -846,7 +846,7 @@ $$\frac{y_{Korea}}{y_{US}} = \left(\frac{\bar{A}_{Korea}}{\bar{A}_{US}}\right)^{
 $$\underset{\text{actual, 2023}}{0.77} \;\approx\; \underset{\text{productivity}}{0.73^{3/2}} \;\times\; \underset{\text{investment}}{1.25}$$
 :::
 
-[South Korea invests much more than the United States, yet it is poorer, because its productivity is about [73%]{.key} of the U.S. level.]{.takeaway .fragment}
+[South Korea invests much more than the United States, yet it is poorer, because its productivity is about [0.73]{.key} of the U.S. level.]{.takeaway .fragment}
 
 ::: {.notes}
 The numbers are the notebook's key numbers: average investment rates since 1990 of 37.1 percent (Korea) and 23.8 percent (United States), an investment factor of 1.25, an actual income ratio of 0.77 in 2023, and an implied productivity ratio of 0.73.
@@ -880,7 +880,7 @@ Left column: Young (1995, Quarterly Journal of Economics) carefully measures inp
 
 Right column: Hsieh (2002, American Economic Review) measures productivity growth from factor prices (wages and returns to capital) instead of quantities and finds much faster productivity growth in Singapore than Young does. The World Bank's report "The East Asian Miracle" (1993) stresses exports, learning and technology adoption alongside high investment.
 
-The Solow link: the elasticity of y* with respect to Ā is 3/2, so even part of the story being productivity matters a lot. And the Korea calculation on the previous slide leaves productivity at 73 percent of the U.S. level, so there is still a gap to close.
+The Solow link: the elasticity of y* with respect to Ā is 3/2, so even part of the story being productivity matters a lot. And the Korea calculation on the previous slide leaves productivity at 0.73 of the U.S. level, so there is still a gap to close.
 
 Ask the policy students: if you advised a fast-growing country today, would you push investment higher, or something else?
 :::
@@ -950,7 +950,7 @@ Walk the three branches of the mind map in about a minute each: the Solow model 
 
 ## Saving and investment explain capital and fast catch-up, but not lasting growth; productivity is the key {.closing background-color="#2d8659"}
 
-[Next: Chapter 6, Growth and Ideas]{.act}
+[Next, in the original book: Chapter 6, Growth and Ideas]{.act}
 
 ::: {.notes}
 The Solow model makes capital endogenous and shows its limits. Chapter 6 makes productivity endogenous: ideas can be used by everyone at once, so they escape diminishing returns, and that is how long-run growth becomes possible.
@@ -967,5 +967,5 @@ The Solow model makes capital endogenous and shows its limits. Chapter 6 makes p
 - **Aid.** Easterly, W. (1999), *Journal of Development Economics* 60(2); Burnside, C. and D. Dollar (2000), *American Economic Review* 90(4); Easterly, W., R. Levine and D. Roodman (2004), *American Economic Review* 94(3); Clemens, M., S. Radelet, R. Bhavnani and S. Bazzi (2012), *Economic Journal* 122(561); Rajan, R. and A. Subramanian (2008), *Review of Economics and Statistics* 90(4).
 - **The model.** Solow, R. (1956), *Quarterly Journal of Economics* 70(1).
 - **Textbook.** Jones, C. I. (2024). [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612) W. W. Norton.
-- **Book chapter, with the data, code and every figure.** [Data Science and Macroeconomic Models, Chapter 5](https://quarcs-lab.github.io/macro102-site/notebooks/ch05-the-solow-growth-model.html).
+- **Book chapter, with the data, code and every figure.** [{{< book title >}}, Chapter 5]({{< book chapter_url >}}). This deck is adapted from the deck of Chapter 5 of [*Data Science and Macroeconomic Models*](https://quarcs-lab.github.io/macro102-hub/index.html), by Carlos Mendez ([CC BY-NC](https://creativecommons.org/licenses/by-nc/4.0/)), whose Chapters [3](https://quarcs-lab.github.io/macro102-site/notebooks/ch03-an-overview-of-long-run-economic-growth.html), [4](https://quarcs-lab.github.io/macro102-site/notebooks/ch04-a-model-of-production.html) and [6](https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html) this sample does not include.
 :::

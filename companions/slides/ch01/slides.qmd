@@ -156,7 +156,7 @@ Policy angle for discussion: in 2020 the ratio fell by 3.9 points in the U.S. (I
 ::: {.notes}
 Definitions: employed E, unemployed U (no job but looking), labor force LF = E + U, adult population Pop. Unemployment rate u = U/LF, participation rate p = LF/Pop, employment-population ratio e = E/Pop. Dividing E = LF − U by Pop gives e = p(1 − u).
 
-February 2020: p = 63.3 percent and u = 3.5 percent give e = 63.3 × 0.965 ≈ 61.1 percent. Taking logs, ln e = ln p + ln(1 − u), so the fall in e splits exactly into a participation part and an unemployment part: 71 percent and 29 percent in the notebook's check.
+February 2020: p = 63.3 percent and u = 3.5 percent give e = p × (1 − u) ≈ 61.1 percent. Taking logs, ln e = ln p + ln(1 − u), so the fall in e splits exactly into a participation part and an unemployment part: 71 percent and 29 percent in the notebook's check.
 
 Why it matters for policy: a falling unemployment rate can hide discouraged workers leaving the labor force. Watch both ratios.
 :::
@@ -580,7 +580,7 @@ Walk the three branches of the mind map in about a minute each: the facts (cyan)
 
 ## Big facts, small models: choose the inputs, solve for the outcomes, run the experiments the economy cannot run {.closing background-color="#2d8659"}
 
-[Next: Chapter 2, Measuring the Macroeconomy]{.act}
+[Next, in the original book: Chapter 2, Measuring the Macroeconomy]{.act}
 
 ::: {.notes}
 Chapter 2 explains how GDP, the measure behind most of today's charts, is defined and measured.
@@ -597,5 +597,5 @@ Chapter 2 explains how GDP, the measure behind most of today's charts, is define
 - **Fig. 7, U.S. GDP per person and the output gap.** BEA via FRED ([`GDPCA`](https://fred.stlouisfed.org/series/GDPCA), [`B230RC0A052NBEA`](https://fred.stlouisfed.org/series/B230RC0A052NBEA), [`A191RD3A086NBEA`](https://fred.stlouisfed.org/series/A191RD3A086NBEA)); [CBO potential GDP (`GDPPOT`)](https://fred.stlouisfed.org/series/GDPPOT), via FRED; Maddison Project Database 2023. Inspired by Fig. 1.7 in Jones (2024).
 - **Minimum-wage evidence.** Card, D. and A. Krueger (1994), *American Economic Review* 84(4); Cengiz, D., A. Dube, A. Lindner and B. Zipperer (2019), *Quarterly Journal of Economics* 134(3).
 - **Textbook.** Jones, C. I. (2024). [*Macroeconomics*, 6th ed.](https://wwnorton.com/books/9781324063612) W. W. Norton.
-- **Book chapter, with the data, code and every figure.** [Data Science and Macroeconomic Models, Chapter 1](https://quarcs-lab.github.io/macro102-site/notebooks/ch01-introduction-to-macroeconomics.html).
+- **Book chapter, with the data, code and every figure.** [{{< book title >}}, Chapter 1]({{< book chapter_url >}}). This deck is adapted from the deck of Chapter 1 of [*Data Science and Macroeconomic Models*](https://quarcs-lab.github.io/macro102-hub/index.html), by Carlos Mendez ([CC BY-NC](https://creativecommons.org/licenses/by-nc/4.0/)), whose Chapters [2](https://quarcs-lab.github.io/macro102-site/notebooks/ch02-measuring-the-macroeconomy.html) and [3](https://quarcs-lab.github.io/macro102-site/notebooks/ch03-an-overview-of-long-run-economic-growth.html) this sample does not include.
 :::
