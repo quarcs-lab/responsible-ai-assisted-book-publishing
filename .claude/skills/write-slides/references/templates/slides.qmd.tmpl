@@ -1,0 +1,49 @@
+---
+title: "{{TITLE}}"                    # e.g. "1. Introduction to Macroeconomics" (browser tab + metadata only)
+subtitle: "{{SUBTITLE}}"              # one line; metadata only — the title slide shows nothing but the mind map
+visual-summary: "figures/mindmap.webp"  # the chapter mind map (companions/mindmaps/) = the ENTIRE title slide;
+                                      # the Recap slide reuses the SAME path as its background-image
+visual-summary-bg: "#0f172a"          # letterbox colour for non-16:9 screens (the mind maps' navy)
+# No deck-author / institute / date: the user wants no byline on the title slide.
+format:
+  revealjs:
+    output-file: index.html
+    # NOT embed-resources: RevealChalkboard is incompatible with self-contained output, so the
+    # deck ships index.html + slides_files/. Live figures load from plots/<id>.js (written by
+    # code/slides.py in stage 05) and are drawn by live-plot.html; the mind map is
+    # figures/mindmap.webp. The deck is a pure Pandoc render (no kernel, no code).
+    theme: [default, site-brand.scss]
+    template-partials:
+      - title-slide.html
+    include-after-body:
+      - live-plot.html        # draws <div class="live-plot" data-fig="…"> with plotly.js 2.35.2
+      - figure-zoom.html      # click-to-zoom lightbox for the mind map (title + Recap) and images
+    center: true
+    slide-number: c/t
+    menu: true                # M
+    chalkboard: true          # B
+    preview-links: auto
+    overview: true            # O
+    progress: true
+    history: true
+    transition: fade
+    width: 1280
+    height: 720
+    fig-align: center
+    auto-stretch: false       # auto-stretch would resize the live-plot divs; they size themselves
+    mermaid-format: svg
+    mermaid:
+      theme: dark
+    # Math: MathJax (Quarto's revealjs default). Do NOT set html-math-method: katex (broken in revealjs).
+    link-external-icon: false
+---
+
+{{SLIDES}}
+
+<!--
+  {{SLIDES}} is the deck body in Quarto markdown — see references/slide-archetypes.md.
+  Save the deck as companions/slides/chNN/slides.qmd. Stage 05 (code/05_companions.py) renders it
+  in a scratch folder with the shared files of code/assets/slides/ into build/companions/slides/chNN/:
+    .venv/bin/python code/run_all.py   → index.html + slides_files/ + plots/ + figures/
+  Ported from the write-slides skill of macro102 at commit 1cc99e8 (issue #29).
+-->

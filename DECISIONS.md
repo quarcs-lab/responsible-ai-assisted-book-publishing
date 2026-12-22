@@ -406,3 +406,43 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Confidence:** High for the gate and for numpy.
   Medium for the embedded key: a book that grades its readers with the quiz would need a server, and so a new decision.
 - **Trail:** Issue #27; commits `ddc776c` (the verbatim import), `bae177f` (numpy), `f73cb6f` (the engine and its placeholders), `5bb0e65` (stage 05) and `0d0ca83` (the gate); `code/quiz.py`, `code/05_companions.py`, `scripts/checks/quizzes.py`, `requirements.in`, `companions/quizzes/README.md`.
+
+## D-0016: A lecture deck is rendered by stage 05 from one committed source, and every number it shows must trace to its notebook
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** A lecture deck is one committed file, `companions/slides/chNN/slides.qmd`.
+  Stage 05 renders it with Quarto into `build/companions/slides/chNN/`, with the shared files of `code/assets/slides/`, the live figures of its notebook and the newest mind map.
+  Stage 06 puts it on the site.
+  The merge gate refuses a deck that shows a number its executed notebook does not hold, speaker notes included, with the allowlist of the prose gate.
+  Two kinds of line are not read: the lines of the Sources slide, and a line that names its source by author and year.
+  A line that quotes the values of a figure ends with `<!-- num: figure figK -->`, and the gate checks it against the data of that one figure.
+  A deck reaches the facts of its book only through `{{< book KEY >}}` tokens, which stage 05 fills.
+- **Context / question:** The decks come from the write-slides skill of macro102.
+  There each deck folder was committed whole in the site repository, 10 to 11 MB of it.
+  It held the source, copies of the shared files, the plots, and the rendered `index.html` and `slides_files/`.
+  There the numbers of a deck were spot-checked by the author.
+  This template assembles its site from sources, and every number it publishes must trace to code.
+  How should a deck be built, and what should the gate ask of its numbers?
+- **Alternatives rejected:**
+  - Commit the rendered deck, as macro102 does: 10 to 11 MB of generated files per deck, which can drift from the source and which no reviewer reads.
+  - Render the decks in stage 06 or in the render of the site: stage 06 assembles and renders nothing.
+    The book render would read `slides.qmd` as a page of the book.
+  - No number rule for decks: the Chapter 5 deck gave the growth of the D.R. of the Congo as −1.8 percent, where the figure of the sample holds −1.747.
+    That drift between a companion and its chapter is the failure the book exists to prevent.
+  - A trace of every number in its context: the gate cannot read meaning, so it checks a floor and prints a listing (`--numbers`) for the reader.
+  - Read the HTML of a figure for the trace: it holds every data point of the chart, so almost any number would pass.
+  - Accept a number that any figure value rounds to: with one decimal, some value of some figure almost always rounds to it, so the declaration names one figure.
+  - Add the book title and the chapter page to the tokens of `code/chapters.py`: that table is hashed into every freshness record.
+    Both notebooks would run again for tokens a chapter does not use.
+- **Rationale:** One source per deck keeps the review of a deck to the deck itself, and a second render of both decks wrote the same 259 files byte for byte.
+  CI installs the pinned Quarto before stage 05 already, so the decks need no new step there.
+  On the two sample decks the number rule found 14 numbers that the sample chapters do not hold.
+  The review that followed found one wrong number that the floor passed, and two lines whose hover values passed only by coincidence.
+  The figure declaration turns a hover value from a silent pass into a claim the gate checks.
+  The two mind maps arrive with the decks, because the title slide of a deck is the mind map of its chapter; their display in the chapter comes later.
+- **Confidence:** High for the render in stage 05 and for the tokens.
+  Medium for the number rule: it is a floor, and a small number that the notebook prints for another reason still passes.
+  The deck put the investment rate of Korea in the 1950s at 13 percent, where the sample prints 14, and the gate passed it.
+  A trace that reads each number in its sentence would replace it.
+- **Trail:** Issue #29; commits `1ef5d47` (stage 05 and 06), `33aa88e` (the token `slides_url`), `b6d04a6` (the gate), `f449dde` (the figure declaration), `683f56a` (the deck tokens), `410a864` (the decks adapted) and `bb5d0ad` (the gate in the runner); `code/slides.py`, `code/05_companions.py`, `scripts/checks/slides.py`, `scripts/checks/README.md`.

@@ -1,7 +1,7 @@
 # `scripts/checks/` — the chapter gates
 
 These are the automated guards on everything the book says and on the notebooks that say it.
-They read the chapter sources under `src/`, `references.bib`, the committed notebooks under `notebooks/` and the quiz banks under `companions/quizzes/`.
+They read the chapter sources under `src/`, `references.bib`, the committed notebooks under `notebooks/`, the quiz banks under `companions/quizzes/` and the lecture decks under `companions/slides/`.
 They block a merge when a hard rule is broken.
 CI runs them on every push without executing a notebook, and a human still reads the prose afterwards.
 
@@ -20,6 +20,7 @@ python scripts/checks/run_all.py --publish   # additionally fail on a [PENDING] 
 | `text_overlap.py` | A long run of words copied from the source textbook (copyright guard). |
 | `data_notes.py` | A chapter data folder without a README, or a data file its README does not name. |
 | `quizzes.py` | A quiz bank that breaks the schema or names the wrong chapter, a fact-check that fails, or a quiz link without a bank. |
+| `slides.py` | A lecture deck that would not build, holds code, or shows a number its notebook does not hold, or a slides link without a deck. |
 
 A gate with nothing to read prints `SKIP`, never a clean result.
 Before the first chapter exists, every gate skips, and the bibliography gate skips until `references.bib` exists.
@@ -157,6 +158,25 @@ It is the only gate that runs code from the book, and it runs each fact-check in
 The validator also reports cues that let a test-wise reader score without the concept, such as a key that is always the longest option.
 Those print as `WARN` and never fail, because each one needs a reader to decide whether it is a real cue.
 A book with no bank and no quiz link prints `SKIP`.
+
+## `slides.py` — the lecture decks
+
+A lecture deck is `companions/slides/chNN/slides.qmd`, and stage 05 renders it with Quarto, the live figures of its notebook and the mind map of its chapter.
+This gate makes sure that no deck merges unless it would build and every number it shows can be found in its executed notebook.
+It reads a deck as `prose_numbers.py` reads prose, speaker notes included, with the same allowlist.
+
+| Code | Rule |
+|------|------|
+| S1 | The deck holds no code block, because its figures are the live figures of its notebook. |
+| S2 | The deck has no problem that would stop stage 05: its chapter, its notebook, the plots it draws and the mind map it shows. |
+| S3 | Every number in the deck appears in its executed notebook: in a cell, a printed output or the text of a figure. |
+| S4 | A chapter that links its deck through `{{< book slides_url >}}` has one. |
+
+Two kinds of line are not read for S3: the lines of the Sources slide, and a line that names its source by author and year.
+A line that ends with `<!-- num: figure fig9 -->` quotes values of that figure, which the gate checks against its data, rounded as the deck writes them.
+S3 is a floor rather than a fact-check, because a small number that the notebook prints for another reason passes.
+For that reason `python scripts/checks/slides.py --numbers ch05` lists every number of a deck with the place that holds it, so a reviewer can read each one in context.
+A book with no deck and no slides link prints `SKIP`.
 
 ## `risk_gate.py`, `repo_hygiene.py` — the repository guards
 

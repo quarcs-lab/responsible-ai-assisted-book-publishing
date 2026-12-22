@@ -21,6 +21,14 @@ Each quiz lives on the website, beside its chapter:
 
 {{< book quizzes >}}
 
+## Lecture slides
+
+A chapter may have a deck of lecture slides, made for teaching it in a classroom.
+Its figures are the live figures of the chapter, so a teacher can move a slider or pick a country while the class watches.
+Each deck opens in the browser, and its speaker notes say how to teach every slide:
+
+{{< book slides >}}
+
 ## Report a mistake
 
 If you find a mistake in the book or in the hub, please report it in the [issues of the site repository]({{< book site_repo_url >}}/issues).

@@ -9,12 +9,22 @@ copies the tree into the site under the same paths:
     quizzes/chNN.html   the quiz of chapter NN: one self-contained page, made by
                         code/quiz.py from companions/quizzes/banks/chNN.json and
                         the engine code/assets/quiz-engine.html (issue #27)
+    slides/chNN/        the lecture deck of chapter NN: index.html, slides_files/,
+                        plots/ and figures/, rendered by Quarto from
+                        companions/slides/chNN/slides.qmd, the live figures of
+                        notebooks/<slug>.ipynb, the mind map of the chapter and the
+                        shared theme in code/assets/slides/ (code/slides.py, issue #29)
 
-Every bank is checked before any page is written (quiz.problems: the schema,
-its chapter in book.yml, the chapter title and the book title). One problem in
-one bank stops the stage, so no page is ever built from a bank the merge gate
+Every bank and every deck is checked before anything is written (quiz.problems:
+the schema, its chapter in book.yml, the chapter title and the book title;
+slides.problems: its chapter, its notebook, its plots and its mind map). One
+problem stops the stage, so nothing is ever built from a source the merge gate
 would refuse. The fact-checks are not run here: they are the work of the merge
 gate (scripts/checks/quizzes.py), which runs them on every pull request.
+
+A deck is rendered with `quarto render`, a pure Pandoc render with no kernel and
+no code, so the stage needs Quarto on PATH when the book has a deck, and only
+then. CI's build job installs the pinned Quarto before it runs this stage.
 
 The stage writes into <root>/build/companions and nowhere else, and a file it
 did not write there is removed, so a deleted bank takes its page with it. It
@@ -31,13 +41,14 @@ sys.path.insert(0, str(HERE))
 import book as B  # noqa: E402
 import chapters as CH  # noqa: E402
 import quiz  # noqa: E402
+import slides  # noqa: E402
 
 USAGE = "usage: 05_companions.py [--root DIR]"
 
 
-def tree(root: Path, book: B.Book) -> tuple[dict[str, bytes], list[str]]:
-    """(every companion file by its path in the site, every problem found). Pages are built only
-    when no bank has a problem."""
+def tree(root: Path, book: B.Book, quarto: str | None = None) -> tuple[dict[str, bytes], list[str]]:
+    """(every companion file by its path in the site, every problem found). Nothing is built while
+    a bank or a deck has a problem. `quarto` is the program that renders the decks."""
     problems: list[str] = []
     found: list[tuple[str, dict]] = []
     for path in quiz.banks(root):
@@ -48,10 +59,22 @@ def tree(root: Path, book: B.Book) -> tuple[dict[str, bytes], list[str]]:
             continue
         problems += [f"{path.name}: {p}" for p in quiz.problems(root, book, path, bank)]
         found.append((path.stem, bank))
+    decks = slides.decks(root)
+    for path in decks:
+        problems += [f"{path.relative_to(root).as_posix()}: {p}" for p in slides.problems(root, book, path)]
+    if decks and quarto is None:
+        problems.append("the book has lecture decks, and rendering them needs Quarto, which is not on PATH")
     if problems:
         return {}, problems
     files = {quiz.page_name(nn): quiz.page(book, quiz.chapter_slug(book, nn), bank).encode("utf-8")
              for nn, bank in found}
+    for path in decks:
+        folder = slides.site_folder(path.parent.name)
+        try:
+            rendered = slides.render(slides.files(root, book, path), quarto)
+        except RuntimeError as exc:
+            return {}, [f"{path.relative_to(root).as_posix()}: {exc}"]
+        files.update({f"{folder}/{rel}": data for rel, data in rendered.items()})
     return files, []
 
 
@@ -100,9 +123,9 @@ def main(argv: list[str]) -> int:
     except B.BookError as exc:
         print(exc, file=sys.stderr)
         return 1
-    files, problems = tree(root, book)
+    files, problems = tree(root, book, slides.quarto_binary())
     if problems:
-        print(f"05_companions: {len(problems)} problem(s) in the quiz banks; no page was written:",
+        print(f"05_companions: {len(problems)} problem(s) in the companions; nothing was written:",
               file=sys.stderr)
         for p in problems:
             print(f"  - {p}", file=sys.stderr)

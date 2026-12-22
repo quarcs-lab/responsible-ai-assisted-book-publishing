@@ -54,6 +54,14 @@ def test_the_banks_are_an_input_of_stage_05_only_when_the_book_has_them(book):
     assert banks in RA.stages(book)[5].inputs
 
 
+def test_a_deck_makes_its_sources_and_the_notebooks_inputs_of_stage_05(book):
+    decks, mindmaps = book / "companions" / "slides", book / "companions" / "mindmaps"
+    assert not {decks, mindmaps, book / "notebooks"} & set(RA.stages(book)[5].inputs)
+    decks.mkdir(parents=True)
+    mindmaps.mkdir(parents=True)
+    assert {decks, mindmaps, book / "notebooks"} <= set(RA.stages(book)[5].inputs)
+
+
 def test_fresh_asks_only_the_execute_stages_to_execute_anew(book):
     declared = RA.stages(book, fresh=True)
     assert [("--fresh" in s.args) for s in declared] == [False, False, True, True, False, False, False]
