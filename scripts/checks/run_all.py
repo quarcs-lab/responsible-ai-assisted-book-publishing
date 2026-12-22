@@ -18,6 +18,9 @@ under src/ and every committed notebook, without executing anything:
                     chapter links it
   slides.py         every lecture deck would build, holds no code, and shows
                     only numbers its notebook holds
+  apps.py           every app page would build and shows only numbers its
+                    notebook or its chart holds, and a chapter that links one
+                    has it
 
 The two guard gates run only when `companion_guard.enabled` is true in
 book.yml. `--publish` adds the gate that only matters when the book is about to
@@ -38,7 +41,7 @@ HERE = Path(__file__).resolve().parent
 SOURCES = ROOT / "src"
 MARKERS = ("[PENDING", "[FILL")
 GATES = ("style.py", "prose_numbers.py", "references.py", "notebooks.py",
-         "source_notes.py", "text_overlap.py", "data_notes.py", "quizzes.py", "slides.py")
+         "source_notes.py", "text_overlap.py", "data_notes.py", "quizzes.py", "slides.py", "apps.py")
 
 
 def sources() -> list[Path]:

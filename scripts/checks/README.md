@@ -1,7 +1,8 @@
 # `scripts/checks/` — the chapter gates
 
 These are the automated guards on everything the book says and on the notebooks that say it.
-They read the chapter sources under `src/`, `references.bib`, the committed notebooks under `notebooks/`, the quiz banks under `companions/quizzes/` and the lecture decks under `companions/slides/`.
+They read the chapter sources under `src/`, `references.bib` and the committed notebooks under `notebooks/`.
+They also read the companions: the quiz banks under `companions/quizzes/`, the lecture decks under `companions/slides/` and the app pages under `companions/apps/`.
 They block a merge when a hard rule is broken.
 CI runs them on every push without executing a notebook, and a human still reads the prose afterwards.
 
@@ -21,6 +22,7 @@ python scripts/checks/run_all.py --publish   # additionally fail on a [PENDING] 
 | `data_notes.py` | A chapter data folder without a README, or a data file its README does not name. |
 | `quizzes.py` | A quiz bank that breaks the schema or names the wrong chapter, a fact-check that fails, or a quiz link without a bank. |
 | `slides.py` | A lecture deck that would not build, holds code, or shows a number its notebook does not hold, or a slides link without a deck. |
+| `apps.py` | An app page that would not build or shows a number its notebook and its chart do not hold, or an apps link without its page. |
 
 A gate with nothing to read prints `SKIP`, never a clean result.
 Before the first chapter exists, every gate skips, and the bibliography gate skips until `references.bib` exists.
@@ -31,7 +33,7 @@ An unconfigured gate must never look like a satisfied one.
 It drops what is not prose: front matter, code, math, comments, HTML, tables, images and rows of badges.
 It keeps a bold run-in head apart from the sentence that follows it, and it tells a citation such as `[@solow1956]` from a cross-reference such as `@fig-growth`.
 
-`number_trace.py` is not a gate either, but the trace that the gates of the companion pages share.
+`number_trace.py` is not a gate either, but the trace that the slides gate and the apps gate share.
 It reads a line as `prose_numbers.py` does, and finds where an executed notebook holds each number the line shows.
 That place is a printed output, the text of a figure, the prose of a cell or its code.
 It also reads every number of a figure, its data included, so that a value read off a chart can be checked as the reader sees it on hover.
@@ -182,6 +184,23 @@ A line that ends with `<!-- num: figure fig9 -->` quotes values of that figure, 
 S3 is a floor rather than a fact-check, because a small number that the notebook prints for another reason passes.
 For that reason `python scripts/checks/slides.py --numbers ch05` lists every number of a deck with the place that holds it, so a reviewer can read each one in context.
 A book with no deck and no slides link prints `SKIP`.
+
+## `apps.py` — the app pages
+
+The app pages of a chapter are its Data Apps page and its Model Apps page, and each is a configuration under `companions/apps/data_apps/` or `companions/apps/model_apps/`.
+A configuration names charts of the executed notebook and gives each a title and a hint, and on a model page its equations, a "where" line and a takeaway.
+Stage 05 builds the page from them and renders it with Quarto, so this gate checks what the page would say before it is built.
+
+| Code | Rule |
+|------|------|
+| A1 | The configuration has no problem that would stop stage 05: its chapter, its fields, its notebook, and one chart for each entry. |
+| A2 | Every number in the title, hint, "where" line and takeaway appears in the executed notebook, or is a value of the chart the entry names. |
+| A3 | A chapter that links an app page through `{{< book data_apps_url >}}` or `{{< book model_apps_url >}}` has its configuration. |
+
+A2 reads an entry as the slides gate reads a deck, so math is not read, and neither is a line that cites an author and year.
+An entry describes the one chart it names, so a value read off that chart, rounded as the entry writes it, needs no declaration.
+A2 is a floor like S3, and `python scripts/checks/apps.py --numbers ch05` lists every number of the pages of a chapter with the places that hold it, its own chart first.
+A book with no configuration and no apps link prints `SKIP`.
 
 ## `risk_gate.py`, `repo_hygiene.py` — the repository guards
 
