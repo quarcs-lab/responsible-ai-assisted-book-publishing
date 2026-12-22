@@ -105,3 +105,19 @@ Template:
   A paragraph of three such sentences was reported as two, and a line holding two sentences could pass.
   The sample Chapter 5 found it, and an abbreviation now matches only as a whole word, with a test of both kinds.
   Verified: the new test failed before the fix and passes after it, pytest reports 801 passed, and the gate gives the same totals as before on every page of the book and every guide.
+- **Chapter 5 is the second sample chapter of the book (#23, D-0011, D-0012, D-0014).**
+  It is Chapter 5 of the original book, on the Solow growth model, copied word for word and then made a chapter of the Sample Book.
+  The steps were those of Chapter 1.
+  A style pass brought it to the house rules.
+  A numbers pass then took the typed numbers out of its prose, from 214 at the start of the pass to none.
+  Fig. 8 draws its lines with an option of plotly that needs statsmodels, so the notebook environment added it, as Colab ships it (D-0014).
+  Checking the claims of the chapter against the data changed a few of them.
+  The investment rate of Korea now reads about 14 and about 42 percent, and Problem 3 gives India a return about 4 percent lower (it said 5).
+  Problem 4 names Anguilla and the Turks and Caicos Islands where it named Bermuda.
+  Two figures of the practice problems come from outside the data of the chapter, and both were checked at their sources.
+  The IMF release gives the investment of China, and the World Bank gives population growth.
+  The solutions moved into a collapsed box at the end of the chapter, as in Chapter 1.
+  Verified: the gates report 0 hard style violations and 0 typed numbers, pytest reports 801 passed, and the checks runner exits 0.
+  The pipeline executed the chapter and validated both chapters as clean and fresh, and Quarto rendered the site with no warning.
+  Two things still need an eye.
+  The quotes from the textbook were carried from the original chapter and not checked against the book, and the sliders were not moved in Colab.
