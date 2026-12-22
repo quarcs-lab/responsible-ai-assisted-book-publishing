@@ -122,6 +122,9 @@ jobs:
           sudo dpkg --install "$deb"
           quarto --version
 
+      - name: Build the companions, such as the quiz pages
+        run: python code/05_companions.py
+
       - name: Assemble the site and the hub
         run: python code/06_assemble.py
 
