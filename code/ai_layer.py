@@ -34,6 +34,7 @@ import book as B
 import chapters as CH
 import notebook as NB
 import quiz
+import slides
 
 DROP_KINDS = {"helper", "drawing", "widget", "website"}
 RICH = ("text/html", "image/png", "image/jpeg", "image/svg+xml", "image/gif", "text/latex",
@@ -247,7 +248,8 @@ def llms_txt(book: B.Book, entries: dict[str, dict]) -> str:
         for slug in slugs:
             e = entries[slug]
             lines.append(f"- [{e['label']}. {e['title']}]({e['markdown_url']}): web page {e['url']}; "
-                         f"Colab {e['colab_url']}" + (f"; quiz {e['quiz_url']}" if "quiz_url" in e else ""))
+                         f"Colab {e['colab_url']}" + (f"; quiz {e['quiz_url']}" if "quiz_url" in e else "")
+                         + (f"; slides {e['slides_url']}" if "slides_url" in e else ""))
     return "\n".join(lines) + "\n"
 
 
@@ -276,9 +278,10 @@ def book_json(book: B.Book, entries: dict[str, dict]) -> str:
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 
 
-def files(root: Path, book: B.Book, pages: dict[str, str], quizzes: list[str] = ()) -> dict[str, bytes]:
+def files(root: Path, book: B.Book, pages: dict[str, str], quizzes: list[str] = (),
+          decks: list[str] = ()) -> dict[str, bytes]:
     """Every file of the AI layer, by its path in the hub. `pages` maps a page name to its filled text;
-    `quizzes` names the chapters whose quiz page is on the site."""
+    `quizzes` and `decks` name the chapters whose quiz page and lecture deck are on the site."""
     out: dict[str, str] = {}
     preface = page(book, "preface", pages["index"], "")
     disclosure = page(book, "disclosure", pages["disclosure"], "disclosure.html")
@@ -288,6 +291,8 @@ def files(root: Path, book: B.Book, pages: dict[str, str], quizzes: list[str] = 
         made = chapter(root, book, slug)
         if slug in quizzes:
             made["entry"]["quiz_url"] = f"{slash(book.site.url)}{quiz.page_name(CH.nn(slug))}"
+        if slug in decks:
+            made["entry"]["slides_url"] = f"{slash(book.site.url)}{slides.site_folder(CH.nn(slug))}/"
         entries[slug] = made["entry"]
         out[f"ai/md/{slug}.md"] = made["markdown"]
         docs.append(made["markdown"])

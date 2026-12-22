@@ -190,3 +190,79 @@ def test_the_render_keeps_only_what_the_site_needs(book, tmp_path):
 def test_a_failed_render_is_an_error(book, tmp_path):
     with pytest.raises(RuntimeError, match="render error"):
         S.render(S.files(book, load(book), deck(book, front='title: "1. Alpha"\n')), fake_quarto(tmp_path, fail=True))
+
+
+# --------------------------------------------------------------------------- stages 05 and 06
+import subprocess  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_assemble import with_notebooks  # noqa: E402
+
+
+def stage(root: Path, number: str, path_dir: Path | None = None) -> subprocess.CompletedProcess:
+    name = {"05": "05_companions.py", "06": "06_assemble.py"}[number]
+    env = None if path_dir is None else {"PATH": str(path_dir), "HOME": str(root)}
+    return subprocess.run([sys.executable, str(REPO / "code" / name), "--root", str(root)],
+                          capture_output=True, text=True, timeout=120, env=env)
+
+
+@pytest.fixture
+def bin_dir(tmp_path):
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    fake_quarto(folder)
+    return folder
+
+
+def test_stage_05_renders_a_deck_into_its_folder_of_the_site(book, bin_dir):
+    mindmaps(book, "ch01-alpha-v1.webp")
+    deck(book)
+    r = stage(book, "05", bin_dir)
+    assert r.returncode == 0, r.stderr
+    out = book / "build" / "companions" / "slides" / "ch01"
+    assert (out / "index.html").is_file() and (out / "plots" / "fig1.js").is_file()
+    assert (out / "figures" / "mindmap.webp").read_bytes() == b"ch01-alpha-v1.webp"
+    assert not (out / "slides.qmd").exists() and not (out / "_quarto.yml").exists()
+
+
+def test_a_deck_without_quarto_on_path_stops_the_stage(book, tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    deck(book, front=NO_MAP)
+    r = stage(book, "05", empty)
+    assert r.returncode == 1 and "needs Quarto, which is not on PATH" in r.stderr
+    assert not (book / "build" / "companions" / "slides").exists()
+
+
+def test_a_deck_with_a_problem_stops_every_companion(book, bin_dir):
+    deck(book, body='<div class="live-plot" data-fig="fig9"></div>\n', front=NO_MAP)
+    r = stage(book, "05", bin_dir)
+    assert r.returncode == 1 and "companions/slides/ch01/slides.qmd: it draws the plot fig9" in r.stderr
+    assert "nothing was written" in r.stderr
+
+
+def test_stage_06_puts_the_deck_on_the_site_and_names_it_in_the_hub(book, bin_dir):
+    with_notebooks(book)
+    deck(book, body="No plot here.\n", front=NO_MAP)
+    assert stage(book, "05", bin_dir).returncode == 0
+    r = stage(book, "06")
+    assert r.returncode == 0, r.stderr
+    site, hub = book / "build" / "site", book / "build" / "hub"
+    assert (site / "slides" / "ch01" / "index.html").is_file()
+    assert "  - slides/" in (site / "_quarto.yml").read_text()
+    url = "https://example-org.github.io/fixture-site/slides/ch01/"
+    entries = [c for p in json.loads((hub / "ai" / "book.json").read_text())["parts"] for c in p["chapters"]]
+    assert [e.get("slides_url") for e in entries] == [url, None]
+    assert f"; slides {url}" in (hub / "llms.txt").read_text()
+
+
+def test_the_slides_token_lists_the_decks_or_says_there_is_none(book, bin_dir):
+    with_notebooks(book)
+    hub_page = book / "src" / "hub.qmd"
+    hub_page.write_text(hub_page.read_text() + "\n## Decks\n\n{{< book slides >}}\n")
+    assert stage(book, "05", bin_dir).returncode == 0 and stage(book, "06").returncode == 0
+    assert "No chapter has lecture slides yet." in (book / "build" / "hub" / "index.qmd").read_text()
+    deck(book, body="No plot here.\n", front=NO_MAP)
+    assert stage(book, "05", bin_dir).returncode == 0 and stage(book, "06").returncode == 0
+    assert "- [Chapter 1. Alpha](https://example-org.github.io/fixture-site/slides/ch01/)" in \
+        (book / "build" / "hub" / "index.qmd").read_text()

@@ -12,7 +12,8 @@ public.site). This stage writes the whole of it, and nothing else does:
       license.qmd
     notebooks/<slug>.ipynb      the executed notebooks, as committed
     data/<nn>/                  the chapter data, which Colab reads from this repository
-    quizzes/chNN.html, ...      the companions stage 05 built in build/companions/, as they are
+    quizzes/chNN.html,          the companions stage 05 built in build/companions/, as they are:
+      slides/chNN/, ...           the quiz pages and the rendered lecture decks
     images/                     site/images, if the book has one (the cover)
     LICENSE, LICENSE-content.md the code license, and the content license from book.yml
     README.md, .gitignore       for the public repository
@@ -23,7 +24,8 @@ same way into build/hub/:
     _quarto.yml                 rendered from book.yml, with the format block of hub/
     _includes/                  the themes, code colors and stylesheet of site/_includes
     index.qmd, for-ai.qmd       src/hub.qmd and src/for-ai.qmd, with every token filled; the
-                                  token quizzes lists the quiz pages stage 05 built
+                                  token quizzes lists the quiz pages stage 05 built,
+                                  and the token slides its lecture decks
     llms.txt, llms-full.txt,    the AI layer (code/ai_layer.py), which Quarto copies
       ai/book.json, ai/md/        as it is
     robots.txt, LICENSE, LICENSE-content.md, README.md, .gitignore
@@ -56,6 +58,7 @@ import ai_layer as AI  # noqa: E402
 import book as B  # noqa: E402
 import chapters as CH  # noqa: E402
 import quiz  # noqa: E402
+import slides  # noqa: E402
 
 USAGE = "usage: 06_assemble.py [--root DIR]"
 PAGES = ("index", "disclosure", "license")
@@ -93,9 +96,25 @@ def quiz_list(root: Path, book: B.Book) -> str:
                      f"({site}{quiz.page_name(CH.nn(s))})" for s in slugs)
 
 
+def decks(root: Path, book: B.Book) -> list[str]:
+    """The chapters, in reading order, whose lecture deck stage 05 rendered."""
+    built = companions(root)
+    return [s for s in book.slugs() if f"{slides.site_folder(CH.nn(s))}/index.html" in built]
+
+
+def deck_list(root: Path, book: B.Book) -> str:
+    """The value of the token slides: a Markdown list of the decks, or a sentence when there is none."""
+    slugs = decks(root, book)
+    if not slugs:
+        return "No chapter has lecture slides yet."
+    site = AI.slash(book.site.url)
+    return "\n".join(f"- [Chapter {CH.label(s)}. {quiz.chapter_title(CH.source(root, s))}]"
+                     f"({site}{slides.site_folder(CH.nn(s))}/)" for s in slugs)
+
+
 def page_tokens(book: B.Book, root: Path | None = None) -> dict[str, str]:
-    """The tokens a page of the site may use; each is typed once, in book.yml, except the list of
-    quizzes, which stage 05 decides."""
+    """The tokens a page of the site may use; each is typed once, in book.yml, except the lists of
+    quizzes and of lecture decks, which stage 05 decides."""
     return {
         "title": book.title,
         "subtitle": book.subtitle,
@@ -110,6 +129,7 @@ def page_tokens(book: B.Book, root: Path | None = None) -> dict[str, str]:
         "hub_url": AI.slash(book.hub.url),
         "hub_repo_url": f"https://github.com/{book.hub.repo}",
         "quizzes": quiz_list(root, book) if root is not None else "No chapter has a quiz yet.",
+        "slides": deck_list(root, book) if root is not None else "No chapter has lecture slides yet.",
     }
 
 
@@ -342,7 +362,7 @@ def hub_tree(root: Path) -> dict[str, bytes]:
         if not CH.notebook(root, slug).is_file():
             raise SystemExit(f"06_assemble: notebooks/{slug}.ipynb is missing; run code/run_all.py")
     files.update(AI.files(root, book, {name: page(root, book, name) for name in ("index", "disclosure")},
-                          quizzes(root, book)))
+                          quizzes(root, book), decks(root, book)))
     files["robots.txt"] = robots(book).encode()
     files.update(common(root, book))
     files["README.md"] = hub_readme(book).encode()

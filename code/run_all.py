@@ -33,13 +33,13 @@ THE STAGES COME FROM book.yml. For every chapter of its table of contents:
     03_execute.py <slug>     -> notebooks/<slug>.ipynb, executed, with a freshness record
 
 and once for the book, 04_validate.py, the hard gates on every notebook, then
-05_companions.py, which builds the quiz pages and the other companions into
-build/companions/, then 06_assemble.py, which writes the public site, with
-those companions, into build/site/ and the hub, with its AI layer, into
-build/hub/. Each
-chapter is its own stage, so editing one chapter rebuilds and re-executes that
-chapter only, and when only its prose changed, stage 03 keeps the saved outputs
-instead of executing it (issue #13). Before a notebook is executed, the Colab-pinned environment is
+05_companions.py, which builds the quiz pages, renders the lecture decks and
+builds the other companions into build/companions/, then 06_assemble.py,
+which writes the public site, with those companions, into build/site/ and the
+hub, with its AI layer, into build/hub/. Each chapter is its own stage, so
+editing one chapter rebuilds and re-executes that chapter only, and when only
+its prose changed, stage 03 keeps the saved outputs instead of executing it
+(issue #13). Before a notebook is executed, the Colab-pinned environment is
 built if it is missing or stale (code/tools/nbenv.py build). An empty table of
 contents declares stages 05 and 06 alone, because the pages of the site stand
 without a chapter.
@@ -88,10 +88,15 @@ def stages(root: pathlib.Path = ROOT, fresh: bool = False) -> list[Stage]:
     validate = [Stage(HERE / "04_validate.py", args=extra,
                       inputs=(root / "notebooks", root / "src", root / "book.yml", LOCK))]
     # The companions (code/05_companions.py) are built from their sources in companions/, declared
-    # when they exist, and from the engines in code/assets/, which no stage imports.
+    # when they exist, and from the engines in code/assets/, which no stage imports. A deck also
+    # reads the live figures of its notebook: notebooks/ is declared whenever there is a deck and a
+    # chapter, because stage 03 writes it before this stage runs.
     banks = root / "companions" / "quizzes" / "banks"
+    decks, mindmaps = root / "companions" / "slides", root / "companions" / "mindmaps"
     companions = [Stage(HERE / "05_companions.py", args=extra,
-                        inputs=tuple(p for p in (root / "book.yml", root / "src", banks) if p.exists())
+                        inputs=tuple(p for p in (root / "book.yml", root / "src", banks, decks, mindmaps)
+                                     if p.exists())
+                        + ((root / "notebooks",) if slugs and decks.is_dir() else ())
                         + (HERE / "assets",),
                         outputs=(root / "build" / "companions",))]
     # The site and the hub are assembled even for a book with no chapter yet: their pages stand alone.
