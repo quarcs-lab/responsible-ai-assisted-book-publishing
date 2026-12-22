@@ -14,7 +14,7 @@ def test_the_runner_reports_every_gate_on_the_real_book():
                             text=True, cwd=REPO)
     assert result.returncode == 0, result.stdout + result.stderr
     for gate_name in ("style", "prose_numbers", "references", "notebooks", "source_notes",
-                      "text_overlap", "data_notes", "quizzes"):
+                      "text_overlap", "data_notes", "quizzes", "slides", "apps"):
         assert f"--- {gate_name}.py" in result.stdout
 
 

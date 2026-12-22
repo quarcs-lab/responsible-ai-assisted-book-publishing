@@ -1,0 +1,44 @@
+{
+  "apps": [
+    {
+      "match": "# @title Website version: Fig. 1 ",
+      "title": "Fig. 1: GDP per person across countries",
+      "hint": "Switch between the ratio and linear scale, and use the menu to add a group of countries; hover over a line to read its values."
+    },
+    {
+      "match": "# @title Drawing code: Fig. 2, the U.S. employment-population ratio",
+      "title": "Fig. 2: The U.S. employment-population ratio",
+      "hint": "Drag the handles of the small chart under the axis to zoom in on a period; the shaded bands are recessions."
+    },
+    {
+      "match": "# @title Website version: Fig. 2 for other countries",
+      "title": "Fig. 2, beyond the United States: employment around the world",
+      "hint": "Use the menu to add a group of countries to the United States; click a name in the legend to hide or show it."
+    },
+    {
+      "match": "# @title Website version: Fig. 3 ",
+      "title": "Fig. 3: Inflation rates in rich countries",
+      "hint": "Use the menu to add a group of countries to the four economies of the textbook; hover to read the rate of each year."
+    },
+    {
+      "match": "# @title Website version: Fig. 4 ",
+      "title": "Fig. 4: The unemployment rate in the U.S., Europe and Japan",
+      "hint": "Move the slider to change the period, and use the menu to add a group of countries."
+    },
+    {
+      "match": "# @title Website version: Fig. 5 ",
+      "title": "Fig. 5: Budget and trade deficits",
+      "hint": "Pick a country from the menu (the G20 and OECD members); a value below zero is a surplus."
+    },
+    {
+      "match": "# @title Website version: Fig. 7 with a menu",
+      "title": "Fig. 7: Per capita GDP over the long run",
+      "hint": "Pick a country from the menu (the G20 and OECD members) to compare its long-run growth with the United States'."
+    },
+    {
+      "match": "# @title Website version: Fig. 7's output gap",
+      "title": "Fig. 7, the short run: the U.S. output gap",
+      "hint": "Move the slider to a year to see how far GDP per person was from its potential, in percent and in dollars."
+    }
+  ]
+}

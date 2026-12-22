@@ -33,6 +33,7 @@ import nbformat
 import book as B
 import chapters as CH
 import notebook as NB
+import apps
 import quiz
 import slides
 
@@ -249,7 +250,9 @@ def llms_txt(book: B.Book, entries: dict[str, dict]) -> str:
             e = entries[slug]
             lines.append(f"- [{e['label']}. {e['title']}]({e['markdown_url']}): web page {e['url']}; "
                          f"Colab {e['colab_url']}" + (f"; quiz {e['quiz_url']}" if "quiz_url" in e else "")
-                         + (f"; slides {e['slides_url']}" if "slides_url" in e else ""))
+                         + (f"; slides {e['slides_url']}" if "slides_url" in e else "")
+                         + "".join(f"; {kind} apps {e[f'{kind}_apps_url']}" for kind in apps.KINDS
+                                   if f"{kind}_apps_url" in e))
     return "\n".join(lines) + "\n"
 
 
@@ -279,9 +282,10 @@ def book_json(book: B.Book, entries: dict[str, dict]) -> str:
 
 
 def files(root: Path, book: B.Book, pages: dict[str, str], quizzes: list[str] = (),
-          decks: list[str] = ()) -> dict[str, bytes]:
+          decks: list[str] = (), app_pages: dict[str, list[str]] | None = None) -> dict[str, bytes]:
     """Every file of the AI layer, by its path in the hub. `pages` maps a page name to its filled text;
-    `quizzes` and `decks` name the chapters whose quiz page and lecture deck are on the site."""
+    `quizzes` and `decks` name the chapters whose quiz page and lecture deck are on the site, and
+    `app_pages` the kinds of app page ("data", "model") each chapter has there."""
     out: dict[str, str] = {}
     preface = page(book, "preface", pages["index"], "")
     disclosure = page(book, "disclosure", pages["disclosure"], "disclosure.html")
@@ -293,6 +297,8 @@ def files(root: Path, book: B.Book, pages: dict[str, str], quizzes: list[str] = 
             made["entry"]["quiz_url"] = f"{slash(book.site.url)}{quiz.page_name(CH.nn(slug))}"
         if slug in decks:
             made["entry"]["slides_url"] = f"{slash(book.site.url)}{slides.site_folder(CH.nn(slug))}/"
+        for kind in (app_pages or {}).get(slug, []):
+            made["entry"][f"{kind}_apps_url"] = f"{slash(book.site.url)}{apps.page_name(kind, CH.nn(slug))}"
         entries[slug] = made["entry"]
         out[f"ai/md/{slug}.md"] = made["markdown"]
         docs.append(made["markdown"])

@@ -34,7 +34,7 @@ THE STAGES COME FROM book.yml. For every chapter of its table of contents:
 
 and once for the book, 04_validate.py, the hard gates on every notebook, then
 05_companions.py, which builds the quiz pages, renders the lecture decks and
-builds the other companions into build/companions/, then 06_assemble.py,
+the app pages, and builds the other companions into build/companions/, then 06_assemble.py,
 which writes the public site, with those companions, into build/site/ and the
 hub, with its AI layer, into build/hub/. Each chapter is its own stage, so
 editing one chapter rebuilds and re-executes that chapter only, and when only
@@ -88,21 +88,24 @@ def stages(root: pathlib.Path = ROOT, fresh: bool = False) -> list[Stage]:
     validate = [Stage(HERE / "04_validate.py", args=extra,
                       inputs=(root / "notebooks", root / "src", root / "book.yml", LOCK))]
     # The companions (code/05_companions.py) are built from their sources in companions/, declared
-    # when they exist, and from the engines in code/assets/, which no stage imports. A deck also
-    # reads the live figures of its notebook: notebooks/ is declared whenever there is a deck and a
-    # chapter, because stage 03 writes it before this stage runs.
+    # when they exist, and from the engines in code/assets/, which no stage imports. A deck and an
+    # app page also read the saved charts of their notebook: notebooks/ is declared whenever there
+    # is a deck or an app configuration and a chapter, because stage 03 writes it before this stage
+    # runs. An app page carries the format and the includes of the site skeleton, declared with it.
     banks = root / "companions" / "quizzes" / "banks"
     decks, mindmaps = root / "companions" / "slides", root / "companions" / "mindmaps"
+    app_configs = root / "companions" / "apps"
+    site = root / "site" if (root / "site").is_dir() else ROOT / "site"
     companions = [Stage(HERE / "05_companions.py", args=extra,
-                        inputs=tuple(p for p in (root / "book.yml", root / "src", banks, decks, mindmaps)
-                                     if p.exists())
-                        + ((root / "notebooks",) if slugs and decks.is_dir() else ())
+                        inputs=tuple(p for p in (root / "book.yml", root / "src", banks, decks, mindmaps,
+                                                 app_configs) if p.exists())
+                        + ((root / "notebooks",) if slugs and (decks.is_dir() or app_configs.is_dir()) else ())
+                        + ((site,) if app_configs.is_dir() else ())
                         + (HERE / "assets",),
                         outputs=(root / "build" / "companions",))]
     # The site and the hub are assembled even for a book with no chapter yet: their pages stand alone.
     # Sources are declared when they exist; notebooks/ whenever there is a chapter, because
     # stage 03 writes it before this stage runs (filtered here, a first run would key without it).
-    site = root / "site" if (root / "site").is_dir() else ROOT / "site"
     hub = root / "hub" if (root / "hub").is_dir() else ROOT / "hub"
     sources = [root / "book.yml", root / "src", site, hub, root / "LICENSE"] + [CH.data_dir(root, s) for s in slugs]
     # build/companions is declared always: stage 05 writes it, even empty, before this stage runs.

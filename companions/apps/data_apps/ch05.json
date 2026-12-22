@@ -1,0 +1,24 @@
+{
+  "apps": [
+    {
+      "match": "# @title Website version: Fig. 3 ",
+      "title": "Fig. 3: Explaining capital across countries",
+      "hint": "Move the slider to change the depreciation rate; a rate of about 7 to 9 percent makes the model line run through the middle of the cloud."
+    },
+    {
+      "match": "# @title Drawing code: Fig. 8, growth rates in the OECD",
+      "title": "Fig. 8: Growth rates in the OECD",
+      "hint": "Press the play button or move the slider to change the starting year; click \"Joined the OECD later\" in the legend to add the newer members."
+    },
+    {
+      "match": "# @title Drawing code: Fig. 9, growth rates around the world",
+      "title": "Fig. 9: Growth rates around the world",
+      "hint": "Press the play button or move the slider to change the starting year; click a group in the legend to hide or show it, and hover to name a country."
+    },
+    {
+      "match": "# @title Website version: Fig. 10 ",
+      "title": "Fig. 10: Investment in South Korea, the Philippines and the world",
+      "hint": "Pick a region from the menu, then click a country in the legend to add it; hover to read the investment rate of each year."
+    }
+  ]
+}

@@ -29,6 +29,14 @@ Each deck opens in the browser, and its speaker notes say how to teach every sli
 
 {{< book slides >}}
 
+## Apps
+
+A chapter may have two pages of apps, for readers who want to explore without any code.
+Data Apps gathers the live data charts of the chapter, and Model Apps its models, each with its key equations and what it shows.
+Every chart comes from the chapter itself, so its menus, buttons and sliders work as they do there:
+
+{{< book apps >}}
+
 ## Report a mistake
 
 If you find a mistake in the book or in the hub, please report it in the [issues of the site repository]({{< book site_repo_url >}}/issues).

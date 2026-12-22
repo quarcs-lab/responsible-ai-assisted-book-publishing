@@ -14,17 +14,24 @@ copies the tree into the site under the same paths:
                         companions/slides/chNN/slides.qmd, the live figures of
                         notebooks/<slug>.ipynb, the mind map of the chapter and the
                         shared theme in code/assets/slides/ (code/slides.py, issue #29)
+    apps/chNN-data-apps.html, apps/chNN-model-apps.html (and their _files/)
+                        the Data Apps and Model Apps pages of chapter NN: the saved
+                        charts of notebooks/<slug>.ipynb with the titles, hints,
+                        equations and takeaways of companions/apps/data_apps/chNN.json
+                        and model_apps/chNN.json, rendered by Quarto on their own with
+                        the format of the site (code/apps.py, issue #31)
 
-Every bank and every deck is checked before anything is written (quiz.problems:
-the schema, its chapter in book.yml, the chapter title and the book title;
-slides.problems: its chapter, its notebook, its plots and its mind map). One
-problem stops the stage, so nothing is ever built from a source the merge gate
-would refuse. The fact-checks are not run here: they are the work of the merge
+Every bank, deck and app configuration is checked before anything is written
+(quiz.problems: the schema, its chapter in book.yml, the chapter title and the
+book title; slides.problems: its chapter, its notebook, its plots and its mind
+map; apps.problems: its chapter, its notebook, its fields, and one chart for
+each entry). One problem stops the stage, so nothing is ever built from a source
+the merge gate would refuse. The fact-checks are not run here: they are the work of the merge
 gate (scripts/checks/quizzes.py), which runs them on every pull request.
 
-A deck is rendered with `quarto render`, a pure Pandoc render with no kernel and
-no code, so the stage needs Quarto on PATH when the book has a deck, and only
-then. CI's build job installs the pinned Quarto before it runs this stage.
+A deck or an app page is rendered with `quarto render`, a pure Pandoc render with
+no kernel and no code, so the stage needs Quarto on PATH when the book has a deck
+or an app page, and only then. CI's build job installs the pinned Quarto before it runs this stage.
 
 The stage writes into <root>/build/companions and nowhere else, and a file it
 did not write there is removed, so a deleted bank takes its page with it. It
@@ -40,6 +47,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import book as B  # noqa: E402
 import chapters as CH  # noqa: E402
+import apps  # noqa: E402
 import quiz  # noqa: E402
 import slides  # noqa: E402
 
@@ -48,7 +56,8 @@ USAGE = "usage: 05_companions.py [--root DIR]"
 
 def tree(root: Path, book: B.Book, quarto: str | None = None) -> tuple[dict[str, bytes], list[str]]:
     """(every companion file by its path in the site, every problem found). Nothing is built while
-    a bank or a deck has a problem. `quarto` is the program that renders the decks."""
+    a bank, a deck or an app configuration has a problem. `quarto` is the program that renders
+    the decks and the app pages."""
     problems: list[str] = []
     found: list[tuple[str, dict]] = []
     for path in quiz.banks(root):
@@ -64,6 +73,11 @@ def tree(root: Path, book: B.Book, quarto: str | None = None) -> tuple[dict[str,
         problems += [f"{path.relative_to(root).as_posix()}: {p}" for p in slides.problems(root, book, path)]
     if decks and quarto is None:
         problems.append("the book has lecture decks, and rendering them needs Quarto, which is not on PATH")
+    pages = apps.configs(root)
+    for kind, path in pages:
+        problems += [f"{path.relative_to(root).as_posix()}: {p}" for p in apps.problems(root, book, kind, path)]
+    if pages and quarto is None:
+        problems.append("the book has app pages, and rendering them needs Quarto, which is not on PATH")
     if problems:
         return {}, problems
     files = {quiz.page_name(nn): quiz.page(book, quiz.chapter_slug(book, nn), bank).encode("utf-8")
@@ -75,6 +89,11 @@ def tree(root: Path, book: B.Book, quarto: str | None = None) -> tuple[dict[str,
         except RuntimeError as exc:
             return {}, [f"{path.relative_to(root).as_posix()}: {exc}"]
         files.update({f"{folder}/{rel}": data for rel, data in rendered.items()})
+    for kind, path in pages:
+        try:
+            files.update(apps.render(apps.files(root, book, kind, path), quarto))
+        except RuntimeError as exc:
+            return {}, [f"{path.relative_to(root).as_posix()}: {exc}"]
     return files, []
 
 
