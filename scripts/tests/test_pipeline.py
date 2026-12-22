@@ -107,3 +107,11 @@ def test_a_second_run_does_nothing_and_an_edit_reruns_its_chapter_only(book):
     assert (book / "build" / "site" / "notebooks" / "ch02-beta.ipynb").read_bytes() == \
         (book / "notebooks" / "ch02-beta.ipynb").read_bytes()
     assert "03_execute.py --root" in third.stdout and "ch01-alpha: up to date" in third.stdout
+
+
+def test_an_app_configuration_makes_its_sources_the_notebooks_and_the_site_inputs_of_stage_05(book):
+    configs = book / "companions" / "apps"
+    site = RA.ROOT / "site"                     # the fixture has none: the template's skeleton
+    assert not {configs, book / "notebooks", site} & set(RA.stages(book)[5].inputs)
+    configs.mkdir(parents=True)
+    assert {configs, book / "notebooks", site} <= set(RA.stages(book)[5].inputs)

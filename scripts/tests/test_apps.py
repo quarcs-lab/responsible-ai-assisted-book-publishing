@@ -268,3 +268,89 @@ def test_the_listing_gives_matches_controls_hybrids_and_tagged_equations(book):
 
 def test_the_command_line_names_its_usage(capsys):
     assert A.main(["list", "both", "1"]) == 2 and "usage: apps.py list {data|model}" in capsys.readouterr().err
+
+
+# --------------------------------------------------------------------------- stages 05 and 06
+import subprocess  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_assemble import with_notebooks  # noqa: E402
+
+SITE = "https://example-org.github.io/fixture-site/"
+
+
+def stage(root: Path, number: str, path_dir: Path | None = None) -> subprocess.CompletedProcess:
+    name = {"05": "05_companions.py", "06": "06_assemble.py"}[number]
+    env = None if path_dir is None else {"PATH": str(path_dir), "HOME": str(root)}
+    return subprocess.run([sys.executable, str(REPO / "code" / name), "--root", str(root)],
+                          capture_output=True, text=True, timeout=120, env=env)
+
+
+@pytest.fixture
+def bin_dir(tmp_path):
+    """A stand-in for quarto that renders whatever page it is given."""
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    script = folder / "quarto"
+    script.write_text(f"#!{sys.executable}\nimport sys\nfrom pathlib import Path\n"
+                      "page = sys.argv[2]\nstem = page[:-len('.ipynb')]\n"
+                      "Path(stem + '.html').write_text('<html>' + Path(page).read_text()[:20])\n"
+                      "Path(stem + '_files/libs').mkdir(parents=True)\n"
+                      "Path(stem + '_files/libs/quarto.js').write_text('js')\n")
+    script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    return folder
+
+
+def test_stage_05_renders_each_app_page_into_apps(book, bin_dir):
+    config(book, "data", DATA)
+    config(book, "model", MODEL)
+    r = stage(book, "05", bin_dir)
+    assert r.returncode == 0, r.stderr
+    out = book / "build" / "companions" / "apps"
+    assert sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()) == [
+        "ch01-data-apps.html", "ch01-data-apps_files/libs/quarto.js",
+        "ch01-model-apps.html", "ch01-model-apps_files/libs/quarto.js"]
+
+
+def test_app_pages_without_quarto_on_path_stop_the_stage(book, tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    config(book, "data", DATA)
+    r = stage(book, "05", empty)
+    assert r.returncode == 1 and "the book has app pages, and rendering them needs Quarto" in r.stderr
+    assert not (book / "build" / "companions" / "apps").exists()
+
+
+def test_a_configuration_with_a_problem_stops_every_companion(book, bin_dir):
+    config(book, "data", change(DATA, 2, "match", "# @title Nothing"))
+    r = stage(book, "05", bin_dir)
+    assert r.returncode == 1 and "companions/apps/data_apps/ch01.json: " in r.stderr
+    assert "nothing was written" in r.stderr
+
+
+def test_stage_06_puts_the_pages_on_the_site_and_names_them_in_the_hub(book, bin_dir):
+    with_notebooks(book)
+    notebook(book / "notebooks" / "ch01-alpha.ipynb", CELLS)
+    hub_page = book / "src" / "hub.qmd"
+    hub_page.write_text(hub_page.read_text() + "\n## Apps\n\n{{< book apps >}}\n")
+    config(book, "data", DATA)
+    config(book, "model", MODEL)
+    assert stage(book, "05", bin_dir).returncode == 0
+    r = stage(book, "06")
+    assert r.returncode == 0, r.stderr
+    site, hub = book / "build" / "site", book / "build" / "hub"
+    assert (site / "apps" / "ch01-model-apps.html").is_file()
+    assert "  - apps/" in (site / "_quarto.yml").read_text()
+    data, model = f"{SITE}apps/ch01-data-apps.html", f"{SITE}apps/ch01-model-apps.html"
+    entries = [c for p in json.loads((hub / "ai" / "book.json").read_text())["parts"] for c in p["chapters"]]
+    assert [(e.get("data_apps_url"), e.get("model_apps_url")) for e in entries] == [(data, model), (None, None)]
+    assert f"; data apps {data}; model apps {model}" in (hub / "llms.txt").read_text()
+    assert f"- Chapter 1. Alpha: [Data Apps]({data}), [Model Apps]({model})" in (hub / "index.qmd").read_text()
+
+
+def test_the_apps_token_says_when_there_is_none(book, bin_dir):
+    with_notebooks(book)
+    hub_page = book / "src" / "hub.qmd"
+    hub_page.write_text(hub_page.read_text() + "\n## Apps\n\n{{< book apps >}}\n")
+    assert stage(book, "05", bin_dir).returncode == 0 and stage(book, "06").returncode == 0
+    assert "No chapter has apps yet." in (book / "build" / "hub" / "index.qmd").read_text()

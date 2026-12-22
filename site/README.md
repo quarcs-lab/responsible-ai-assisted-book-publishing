@@ -2,7 +2,7 @@
 
 This folder holds the parts of the public site that are the same in every book.
 Stage 06 (`code/06_assemble.py`) copies it into `build/site/`, together with the pages in `src/`, the executed notebooks and the chapter data.
-It adds the companions that stage 05 builds, such as the quiz pages and the lecture decks.
+It adds the companions that stage 05 builds, such as the quiz pages, the lecture decks and the app pages.
 Nothing here is specific to one book, so a new book changes `book.yml` and the colors in the two theme files, and nothing else.
 
 | File | What it does |
