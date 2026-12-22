@@ -352,3 +352,24 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Confidence:** High.
   A later finding in a committed output, such as a hash printed by a chapter, would need the same two steps, and a cause that cannot be changed would need a decision of its own.
 - **Trail:** PR #22; commit `45df481`; `code/freshness.py`, `scripts/tests/test_execute_validate.py`, `.gitleaksignore`, `.github/workflows/secrets.yml`.
+
+## D-0014: A chapter may use a package that Colab ships, added to the notebook environment through its pin
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** Fig. 8 of Chapter 5 keeps the option `trendline="ols"` of plotly, so `statsmodels`, which plotly calls for those lines, joins `requirements-notebook.in`.
+  `code/tools/nbenv.py pin` then locks it to the version of the recorded Colab image, statsmodels 0.15.0, with the packages it needs.
+- **Context / question:** The chapter of the original book draws one least-squares line for each starting year with `trendline="ols"`, and its text explains that option.
+  Executed in `.venv-nb`, the cell failed, because plotly imports statsmodels for that option and the environment did not hold it.
+  Either the environment gains a package, or the figure computes its lines another way.
+- **Alternatives rejected:**
+  - Fitting the lines with `np.polyfit`, as Fig. 9 already does, and drawing each one as a trace of its own.
+    The environment stays smaller, but the figure code grows by a loop, and the chapter no longer shows an option that a reader can reuse.
+  - Installing statsmodels from the cell with `pip`: the notebook would then differ from the pinned environment.
+    Its freshness record would no longer name the environment its outputs came from.
+- **Rationale:** Colab ships statsmodels, so the notebook runs there as it is, and the pin keeps `.venv-nb` the same as Colab.
+  The lock records the new packages with their hashes, and the freshness record of every notebook names the lock, so a reader can tell which environment produced the outputs.
+  The cost was one new execution of Chapter 1, because its lock hash changed.
+- **Confidence:** High for this figure.
+  A package that Colab does not ship would need a decision of its own, because the notebook would then not run in Colab as it is.
+- **Trail:** Issue #23; commit `f3f1ea1` (its body says that the Chapter 1 record changed in `executed_from`; only `lock` changed, as `a0fa6c6` records); `requirements-notebook.in`, `requirements-notebook.txt`, `env/colab.json`, `code/tools/nbenv.py`.
