@@ -8,8 +8,12 @@
 # since 45df481, and a test keeps every key clear of credential words.
 e863fd22df75c57e8c24810e1f7317908de35ecc:notebooks/ch01-introduction-to-macroeconomics.ipynb:generic-api-key:8109
 
-# The name of the browser storage key that counts exam attempts, in the quiz
-# engine copied verbatim from macro102 (PR #28): ATTEMPT_KEY = "macro102.quiz.ch"
-# + the chapter. It is a public prefix of localStorage, read by the page itself.
-# Since f73cb6f the prefix comes from book.yml, so the line holds no literal.
+# The prefix of the browser storage entry that counts exam attempts, in the
+# quiz engine copied verbatim from macro102 (PR #28). Its value was the public
+# string macro102.quiz.ch plus the chapter, which the page itself reads and
+# writes. Since f73cb6f the prefix comes from book.yml, so the line holds no
+# literal. The second fingerprint is the first version of this comment, in
+# fcd8a4e, which quoted the assignment and so tripped the same rule. A comment
+# here never quotes the line it explains.
 ddc776ce8b958afd53804be89da561076db4af70:code/assets/quiz-engine.html:generic-api-key:715
+fcd8a4e18cf29c2ec69f01372a69900a091cdf22:.gitleaksignore:generic-api-key:12
