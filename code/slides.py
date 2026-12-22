@@ -1,37 +1,59 @@
 #!/usr/bin/env python3
-"""Extract a chapter's live Plotly figures from its executed notebook and restyle them for the deck.
+"""The lecture decks of the book: their live figures, their files and their render (issue #29).
 
-usage: extract_live_figures.py N|A|B|C|E|F|G|J-Z [--list]   (Appendices D, H, I: build_app{d,h,i}_deck.py)
+A deck is companions/slides/chNN/slides.qmd: a Quarto reveal.js document about the ideas
+of chapter NN, with no code. Its figures are the chapter's own live Plotly figures. Every
+saved Plotly output inside a "### Fig. k" section of notebooks/<slug>.ipynb holds a
+`Plotly.newPlot(id, data, layout, config)` call (plus `Plotly.addFrames` for animations):
+the cells tagged `website` (sliders, buttons, country menus) and the plain charts of data
+figures. Model widgets (ipywidgets) save no output; their `website` cell is the live version.
+This module pulls that JSON out, re-themes it for the dark canvas of the deck, and gives
+stage 05 every file of a deck folder:
 
-Every saved Plotly output inside a "### Fig. k" section of macro102-site/notebooks/chNN-*.ipynb
-holds a `Plotly.newPlot(id, data, layout, config)` call (plus `Plotly.addFrames` for animations):
-the cells tagged `website` (sliders, buttons, country menus) and the plain charts of data figures.
-Model widgets (ipywidgets) save no output; their `website` cell is the live version.
-This script pulls that JSON out, re-themes it for the dark deck canvas and writes
+  slides.qmd                    the source, from companions/slides/chNN/
+  _quarto.yml, site-brand.scss, title-slide.html, live-plot.html, figure-zoom.html
+                                the theme and partials every deck shares, from code/assets/slides/
+  plots/<plot_id>.js            window.DECK_PLOTS["<plot_id>"] = {...}
+  plots/manifest.json           one row per plot (figure, title, kind, source note)
+  figures/mindmap.webp          the newest companions/mindmaps/<slug>-v<K>.webp, when the deck
+                                names figures/mindmap.webp (its title and Recap slides)
 
-  macro102-site/slides/chNN/plots/<plot_id>.js   window.DECK_PLOTS["<plot_id>"] = {...}
-  macro102-site/slides/chNN/plots/manifest.json  one row per plot (figure, title, kind, source note)
+render() then runs `quarto render slides.qmd` on those files in a scratch folder: a pure
+Pandoc render, with no kernel and no code. The site needs index.html, slides_files/, plots/
+and figures/; the sources stay out of it.
 
 Plot ids are fig<k> for the first Plotly output of "### Fig. k" and fig<k>b, fig<k>c ... for
-the next ones, in notebook order; the manifest's `website` flag marks the website versions. The .js wrapper (not .json) lets the deck load plots over file:// as well.
-Appendices (A, B, C; notebooks/appX-*.ipynb, decks in slides/appX/) have no "### Fig." sections:
-every Plotly output is a plot, with ids plot1, plot2, ... in notebook order and the nearest
-"##"/"###" heading above it as its heading.
---list prints the manifest without writing anything.
-Appendix H has no Plotly outputs (its charts are matplotlib images): build_apph_deck.py makes its deck
-figures, and this script refuses "H" so that it never overwrites that manifest with an empty one.
+the next ones, in notebook order; the manifest's `website` flag marks the website versions.
+The .js wrapper (not .json) lets the deck load plots over file:// as well. An appendix has no
+"### Fig." sections: every Plotly output is a plot, with ids plot1, plot2, ... in notebook
+order and the nearest "##"/"###" heading above it as its heading.
+
+    .venv/bin/python code/slides.py list 5    # the manifest of chapter 5, without writing anything
+
+Ported from extract_live_figures.py of the write-slides skill of macro102 (commit 1cc99e8).
+The restyle is unchanged. The paths, the notebook walk and the deck files are this book's,
+and the three deck builders of macro102 appendices are left out.
 """
+from __future__ import annotations
+
 import colorsys
 import json
-import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
-sys.path.insert(0, os.path.join(ROOT, ".claude", "skills", "write-notebook", "scripts"))
-import nbcommon as C  # noqa: E402
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import book as B  # noqa: E402
+import chapters as CH  # noqa: E402
 
+ASSETS = HERE / "assets" / "slides"
+ASSET_FILES = ("_quarto.yml", "site-brand.scss", "title-slide.html", "live-plot.html", "figure-zoom.html")
+MINDMAP = "figures/mindmap.webp"             # where a deck shows the mind map of its chapter
+SITE_PARTS = ("index.html", "slides_files/", "plots/", "figures/")   # what the site needs of a deck
 CANVAS = (15, 23, 42)          # #0f172a, the deck canvas
 TEXT = "#e2e8f0"
 MUTED = "#94a3b8"
@@ -369,35 +391,35 @@ def restyle(fig):
 
 
 # ---- notebook walk --------------------------------------------------------------------------
-def collect(c):
-    import nbformat
-    nb = nbformat.read(C.notebook_path(c), as_version=4)
+def collect(notebook: Path, appendix: bool = False) -> list[dict]:
+    """One row per live figure of an executed notebook, in notebook order (the "_fig" key holds the
+    figure itself)."""
+    nb = json.loads(notebook.read_text(encoding="utf-8"))
     rows, fig_no, heading, count, notes = [], None, None, {}, {}
-    for i, cell in enumerate(nb.cells):
-        if cell.cell_type == "markdown":
-            m = re.search(r"^### Fig\. (\d+): (.+)$", cell.source, re.M)
+    text = lambda v: "".join(v) if isinstance(v, list) else (v or "")
+    for i, cell in enumerate(nb["cells"]):
+        source = text(cell.get("source"))
+        if cell["cell_type"] == "markdown":
+            m = re.search(r"^### Fig\. (\d+): (.+)$", source, re.M)
             if m:
                 fig_no, heading = int(m.group(1)), m.group(2).strip()
-            elif c.get("appendix") and (h := re.findall(r"^#{2,4} (.+)$", cell.source, re.M)):
+            elif appendix and (h := re.findall(r"^#{2,4} (.+)$", source, re.M)):
                 heading = h[-1].strip()           # appendix: the nearest heading names the plot
-            if fig_no is not None and cell.source.lstrip().startswith("**Source"):
-                notes.setdefault(fig_no, []).append((i, cell.source.strip()))
+            if fig_no is not None and source.lstrip().startswith("**Source"):
+                notes.setdefault(fig_no, []).append((i, source.strip()))
             continue
-        website = "website" in cell.metadata.get("tags", [])
-        html = next(("".join(o["data"]["text/html"]) if isinstance(o["data"]["text/html"], list)
-                     else o["data"]["text/html"]
-                     for o in cell.get("outputs", []) if "text/html" in o.get("data", {})), None)
+        website = "website" in cell.get("metadata", {}).get("tags", [])
+        html = next((text(o["data"]["text/html"]) for o in cell.get("outputs", [])
+                     if "text/html" in o.get("data", {})), None)
         fig = parse_plotly_html(html) if html else None
-        if c.get("appendix") and fig is not None:
+        if appendix and fig is not None:
             fig_no = len(rows) + 1                # appendix: plot1, plot2, ... in notebook order
         if fig is None or fig_no is None:
-            if website:
-                print(f"  skip cell {i}: no Plotly figure or no '### Fig.' heading above it")
             continue
         n = count.get(fig_no, 0)
         count[fig_no] = n + 1
-        pid = f"plot{fig_no}" if c.get("appendix") else f"fig{fig_no}" + ("" if n == 0 else "bcdefghij"[n - 1])
-        title_m = re.search(r"^# @title (.+)$", cell.source, re.M)
+        pid = f"plot{fig_no}" if appendix else f"fig{fig_no}" + ("" if n == 0 else "bcdefghij"[n - 1])
+        title_m = re.search(r"^# @title (.+)$", source, re.M)
         rows.append({"id": pid, "fig": fig_no, "heading": heading, "cell": i, "website": website,
                      "cell_title": title_m.group(1).strip() if title_m else "",
                      "plot_title": (fig["layout"].get("title") or {}).get("text", "")
@@ -418,32 +440,139 @@ def collect(c):
     return rows
 
 
-def main(argv):
-    if argv and argv[0].upper() == "H":
-        sys.exit("Appendix H has no Plotly outputs: run scripts/build_apph_deck.py charts|plots instead")
-    if not argv or not re.fullmatch(r"\d+|[A-CE-GJ-Za-ce-gj-z]", argv[0]):   # D, H, I have their own deck builders
-        sys.exit(__doc__)
-    c = C.target(argv[0])
-    rows = collect(c)
-    out = os.path.join(C.site_root(), "slides", C.nn(c), "plots")
-    manifest = [{k: v for k, v in r.items() if k != "_fig"} for r in rows]
-    if "--list" in argv:
-        print(json.dumps(manifest, indent=1, ensure_ascii=False))
-        return
-    os.makedirs(out, exist_ok=True)
+def manifest(rows: list[dict]) -> list[dict]:
+    return [{k: v for k, v in r.items() if k != "_fig"} for r in rows]
+
+
+def plot_files(rows: list[dict]) -> dict[str, bytes]:
+    """plots/<id>.js for every row, restyled for the deck, and plots/manifest.json."""
+    out = {}
     for r in rows:
-        fig = restyle(r["_fig"])
-        body = json.dumps(fig, separators=(",", ":"), ensure_ascii=False)
-        with open(os.path.join(out, r["id"] + ".js"), "w", encoding="utf-8") as f:
-            f.write("window.DECK_PLOTS = window.DECK_PLOTS || {};\n")
-            f.write(f'window.DECK_PLOTS["{r["id"]}"] = {body};\n')
-        print(f"  {r['id']:7s} {r['kind']:5s} {'web ' if r['website'] else 'plain'} slider={r['has_slider']!s:5s} menu={r['has_menu']!s:5s} "
-              f"{len(body) // 1024:5d} KB  {r['heading']}")
-    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=1, ensure_ascii=False)
-        f.write("\n")
-    print(f"wrote {len(rows)} plots + manifest.json to {out}")
+        body = json.dumps(restyle(json.loads(json.dumps(r["_fig"]))), separators=(",", ":"), ensure_ascii=False)
+        out[f"plots/{r['id']}.js"] = ("window.DECK_PLOTS = window.DECK_PLOTS || {};\n"
+                                      f'window.DECK_PLOTS["{r["id"]}"] = {body};\n').encode("utf-8")
+    out["plots/manifest.json"] = (json.dumps(manifest(rows), indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+    return out
+
+
+# ---- decks ----------------------------------------------------------------------------------
+def deck_path(root: Path, nn: str) -> Path:
+    return root / "companions" / "slides" / nn / "slides.qmd"
+
+
+def decks(root: Path) -> list[Path]:
+    """Every companions/slides/<folder>/slides.qmd, in name order."""
+    folder = root / "companions" / "slides"
+    return sorted(folder.glob("*/slides.qmd")) if folder.is_dir() else []
+
+
+def site_folder(nn: str) -> str:
+    """The folder of a deck in the site, without its trailing slash: slides/ch05."""
+    return f"slides/{nn}"
+
+
+def chapter_slug(book: B.Book, nn: str) -> str | None:
+    """The entry of the table of contents whose folder name is nn (ch05, appA), if any."""
+    return next((s for s in book.slugs() if CH.nn(s) == nn), None)
+
+
+def mindmap(root: Path, slug: str) -> Path | None:
+    """The newest mind map of a chapter: companions/mindmaps/<slug>-v<K>.webp with the highest K."""
+    found = []
+    for path in (root / "companions" / "mindmaps").glob(f"{slug}-v*.webp"):
+        m = re.fullmatch(re.escape(slug) + r"-v(\d+)\.webp", path.name)
+        if m:
+            found.append((int(m.group(1)), path))
+    return max(found)[1] if found else None
+
+
+def front_matter(text: str) -> dict:
+    """The YAML front matter of a deck; {} when there is none."""
+    import yaml
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    data = yaml.safe_load(m.group(1)) if m else None
+    return data if isinstance(data, dict) else {}
+
+
+PLOT_REF = re.compile(r'data-fig="([^"]+)"|src="plots/([^"]+)\.js"')
+
+
+def problems(root: Path, book: B.Book, path: Path) -> list[str]:
+    """What stops a deck from being built: its folder names no entry of the table of contents, its
+    notebook is missing, it draws a plot its notebook does not hold, or it shows a mind map that
+    does not exist."""
+    nn = path.parent.name
+    slug = chapter_slug(book, nn)
+    if slug is None:
+        return [f"{nn} is not a chapter or appendix of book.yml"]
+    text = path.read_text(encoding="utf-8")
+    out = []
+    try:
+        meta = front_matter(text)
+    except Exception as exc:                  # a YAML error names its own line
+        return [f"the front matter of the deck is not valid YAML: {exc}"]
+    notebook = CH.notebook(root, slug)
+    if not notebook.is_file():
+        return [f"there is no executed notebook {notebook.relative_to(root)} to take its figures from"]
+    ids = {r["id"] for r in collect(notebook, appendix=nn.startswith("app"))}
+    for m in PLOT_REF.finditer(text):
+        pid = m.group(1) or m.group(2)
+        if pid not in ids:
+            out.append(f"it draws the plot {pid}, which {notebook.name} does not hold "
+                       f"(its plots: {', '.join(sorted(ids)) or 'none'})")
+    if (meta.get("visual-summary") == MINDMAP or MINDMAP in text) and mindmap(root, slug) is None:
+        out.append(f"it shows {MINDMAP}, but there is no companions/mindmaps/{slug}-v<K>.webp")
+    return list(dict.fromkeys(out))
+
+
+def files(root: Path, book: B.Book, path: Path) -> dict[str, bytes]:
+    """Every file of a deck folder before the render, by its path in the folder."""
+    nn = path.parent.name
+    slug = chapter_slug(book, nn)
+    text = path.read_text(encoding="utf-8")
+    out = {"slides.qmd": text.encode("utf-8")}
+    out.update({name: (ASSETS / name).read_bytes() for name in ASSET_FILES})
+    out.update(plot_files(collect(CH.notebook(root, slug), appendix=nn.startswith("app"))))
+    image = mindmap(root, slug)
+    if image is not None and MINDMAP in text:
+        out[MINDMAP] = image.read_bytes()
+    return out
+
+
+def render(deck: dict[str, bytes], quarto: str) -> dict[str, bytes]:
+    """Render the files of a deck folder with Quarto in a scratch folder and return what the site
+    needs of it (SITE_PARTS), by its path in the folder."""
+    with tempfile.TemporaryDirectory(prefix="deck-") as tmp:
+        work = Path(tmp)
+        for rel, data in deck.items():
+            (work / rel).parent.mkdir(parents=True, exist_ok=True)
+            (work / rel).write_bytes(data)
+        done = subprocess.run([quarto, "render", "slides.qmd"], cwd=work, capture_output=True, text=True)
+        if done.returncode != 0 or not (work / "index.html").is_file():
+            raise RuntimeError("quarto render failed:\n" + (done.stderr or done.stdout)[-3000:])
+        return {p.relative_to(work).as_posix(): p.read_bytes() for p in sorted(work.rglob("*"))
+                if p.is_file() and p.relative_to(work).as_posix().startswith(SITE_PARTS)}
+
+
+def quarto_binary() -> str | None:
+    return shutil.which("quarto")
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2 or argv[0] != "list":
+        print("usage: slides.py list <chapter number or folder name: 5, ch05, A, appA>", file=sys.stderr)
+        return 2
+    book = CH.load()
+    arg = argv[1]
+    nn = f"ch{int(arg):02d}" if arg.isdigit() else (f"app{arg}" if re.fullmatch(r"[A-Z]", arg) else arg)
+    slug = chapter_slug(book, nn)
+    if slug is None:
+        print(f"slides: book.yml has no chapter or appendix {arg!r}", file=sys.stderr)
+        return 1
+    print(json.dumps(manifest(collect(CH.notebook(CH.ROOT, slug), appendix=nn.startswith("app"))),
+                     indent=1, ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    raise SystemExit(main(sys.argv[1:]))
