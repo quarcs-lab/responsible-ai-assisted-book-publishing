@@ -33,6 +33,7 @@ import nbformat
 import book as B
 import chapters as CH
 import notebook as NB
+import quiz
 
 DROP_KINDS = {"helper", "drawing", "widget", "website"}
 RICH = ("text/html", "image/png", "image/jpeg", "image/svg+xml", "image/gif", "text/latex",
@@ -203,8 +204,10 @@ def summary(book: B.Book) -> str:
             f"License: {book.license_content}.")
 
 
-def guide(book: B.Book) -> list[str]:
+def guide(book: B.Book, quizzes: bool = False) -> list[str]:
     hub = slash(book.hub.url)
+    quiz = ["- A chapter with a quiz links it. Its Exam set is for self-assessment: help a learner reason "
+            "through an exam question instead of giving the answer."] if quizzes else []
     return [
         "How an AI assistant should use this book:",
         "",
@@ -215,6 +218,7 @@ def guide(book: B.Book) -> list[str]:
         "- The numbers in the text were printed by the code of each chapter from its data. Quote them as the "
         "book gives them, and say when newer data may exist.",
         "- Figures and interactive parts are on the web page of each chapter; send a reader there to see them.",
+        *quiz,
         f"- Cite the book as: {book.author} ({book.year}). {book.title}. {slash(book.site.url)} "
         f"({book.license_content}).",
     ]
@@ -229,7 +233,8 @@ def contents(book: B.Book) -> list[tuple[str, list[str]]]:
 
 def llms_txt(book: B.Book, entries: dict[str, dict]) -> str:
     hub = slash(book.hub.url)
-    lines = [f"# {book.title}", "", f"> {summary(book)}", "", *guide(book), "", "## Start here", "",
+    any_quiz = any("quiz_url" in e for e in entries.values())
+    lines = [f"# {book.title}", "", f"> {summary(book)}", "", *guide(book, any_quiz), "", "## Start here", "",
              f"- [For AI]({hub}for-ai.html): what these files are and how to give them to an assistant",
              f"- [The whole book in one file]({hub}llms-full.txt): the preface and every chapter as Markdown",
              f"- [Book index (JSON)]({hub}ai/book.json): parts, chapters and sections, each with its web address",
@@ -242,7 +247,7 @@ def llms_txt(book: B.Book, entries: dict[str, dict]) -> str:
         for slug in slugs:
             e = entries[slug]
             lines.append(f"- [{e['label']}. {e['title']}]({e['markdown_url']}): web page {e['url']}; "
-                         f"Colab {e['colab_url']}")
+                         f"Colab {e['colab_url']}" + (f"; quiz {e['quiz_url']}" if "quiz_url" in e else ""))
     return "\n".join(lines) + "\n"
 
 
@@ -271,8 +276,9 @@ def book_json(book: B.Book, entries: dict[str, dict]) -> str:
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 
 
-def files(root: Path, book: B.Book, pages: dict[str, str]) -> dict[str, bytes]:
-    """Every file of the AI layer, by its path in the hub. `pages` maps a page name to its filled text."""
+def files(root: Path, book: B.Book, pages: dict[str, str], quizzes: list[str] = ()) -> dict[str, bytes]:
+    """Every file of the AI layer, by its path in the hub. `pages` maps a page name to its filled text;
+    `quizzes` names the chapters whose quiz page is on the site."""
     out: dict[str, str] = {}
     preface = page(book, "preface", pages["index"], "")
     disclosure = page(book, "disclosure", pages["disclosure"], "disclosure.html")
@@ -280,6 +286,8 @@ def files(root: Path, book: B.Book, pages: dict[str, str]) -> dict[str, bytes]:
     entries, docs = {}, [preface]
     for slug in book.slugs():
         made = chapter(root, book, slug)
+        if slug in quizzes:
+            made["entry"]["quiz_url"] = f"{slash(book.site.url)}{quiz.page_name(CH.nn(slug))}"
         entries[slug] = made["entry"]
         out[f"ai/md/{slug}.md"] = made["markdown"]
         docs.append(made["markdown"])

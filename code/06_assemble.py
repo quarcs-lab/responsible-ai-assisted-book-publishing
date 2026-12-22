@@ -12,6 +12,7 @@ public.site). This stage writes the whole of it, and nothing else does:
       license.qmd
     notebooks/<slug>.ipynb      the executed notebooks, as committed
     data/<nn>/                  the chapter data, which Colab reads from this repository
+    quizzes/chNN.html, ...      the companions stage 05 built in build/companions/, as they are
     images/                     site/images, if the book has one (the cover)
     LICENSE, LICENSE-content.md the code license, and the content license from book.yml
     README.md, .gitignore       for the public repository
@@ -21,7 +22,8 @@ same way into build/hub/:
 
     _quarto.yml                 rendered from book.yml, with the format block of hub/
     _includes/                  the themes, code colors and stylesheet of site/_includes
-    index.qmd, for-ai.qmd       src/hub.qmd and src/for-ai.qmd, with every token filled
+    index.qmd, for-ai.qmd       src/hub.qmd and src/for-ai.qmd, with every token filled; the
+                                  token quizzes lists the quiz pages stage 05 built
     llms.txt, llms-full.txt,    the AI layer (code/ai_layer.py), which Quarto copies
       ai/book.json, ai/md/        as it is
     robots.txt, LICENSE, LICENSE-content.md, README.md, .gitignore
@@ -53,6 +55,7 @@ sys.path.insert(0, str(HERE))
 import ai_layer as AI  # noqa: E402
 import book as B  # noqa: E402
 import chapters as CH  # noqa: E402
+import quiz  # noqa: E402
 
 USAGE = "usage: 06_assemble.py [--root DIR]"
 PAGES = ("index", "disclosure", "license")
@@ -65,8 +68,34 @@ HEADER = "Written by code/06_assemble.py from book.yml and src/ of the private a
          "Do not edit it here: change the source and publish again."
 
 
-def page_tokens(book: B.Book) -> dict[str, str]:
-    """The tokens a page of the site may use; each is typed once, in book.yml."""
+def companions(root: Path) -> dict[str, bytes]:
+    """The pages stage 05 built in build/companions/, by their path in the site; none before it runs."""
+    base = root / "build" / "companions"
+    if not base.is_dir():
+        return {}
+    return {p.relative_to(base).as_posix(): p.read_bytes() for p in sorted(base.rglob("*"))
+            if p.is_file() and p.name != ".DS_Store"}
+
+
+def quizzes(root: Path, book: B.Book) -> list[str]:
+    """The chapters, in reading order, whose quiz page stage 05 built."""
+    built = companions(root)
+    return [s for s in book.slugs() if quiz.page_name(CH.nn(s)) in built]
+
+
+def quiz_list(root: Path, book: B.Book) -> str:
+    """The value of the token quizzes: a Markdown list of the quiz pages, or a sentence when there is none."""
+    slugs = quizzes(root, book)
+    if not slugs:
+        return "No chapter has a quiz yet."
+    site = AI.slash(book.site.url)
+    return "\n".join(f"- [Chapter {CH.label(s)}. {quiz.chapter_title(CH.source(root, s))}]"
+                     f"({site}{quiz.page_name(CH.nn(s))})" for s in slugs)
+
+
+def page_tokens(book: B.Book, root: Path | None = None) -> dict[str, str]:
+    """The tokens a page of the site may use; each is typed once, in book.yml, except the list of
+    quizzes, which stage 05 decides."""
     return {
         "title": book.title,
         "subtitle": book.subtitle,
@@ -80,6 +109,7 @@ def page_tokens(book: B.Book) -> dict[str, str]:
         "site_repo_url": f"https://github.com/{book.site.repo}",
         "hub_url": AI.slash(book.hub.url),
         "hub_repo_url": f"https://github.com/{book.hub.repo}",
+        "quizzes": quiz_list(root, book) if root is not None else "No chapter has a quiz yet.",
     }
 
 
@@ -112,6 +142,7 @@ def quarto_yml(root: Path, book: B.Book) -> str:
     resources = [d + "/" for d in ("data", "images")
                  if (d == "data" and any(CH.data_dir(root, s).is_dir() for s in book.slugs()))
                  or (d == "images" and (skeleton(root) / "images").is_dir())]
+    resources += sorted({rel.split("/")[0] + "/" for rel in companions(root)})
     project = {"type": "book", "output-dir": "_site",
                "render": [f"{p}.qmd" for p in PAGES] + [nb(s) for s in book.slugs()]}
     if resources:
@@ -157,10 +188,11 @@ def page(root: Path, book: B.Book, name: str) -> str:
     if not path.is_file():
         raise SystemExit(f"06_assemble: src/{name}.qmd is missing; every book has the pages "
                          f"{', '.join(p + '.qmd' for p in (*PAGES, *HUB_PAGES))}")
-    text, unknown = CH.fill(path.read_text(), page_tokens(book))
+    tokens = page_tokens(book, root)
+    text, unknown = CH.fill(path.read_text(), tokens)
     if unknown:
         raise SystemExit(f"06_assemble: src/{name}.qmd uses unknown token(s) "
-                         f"{', '.join(sorted(set(unknown)))} (tokens: {', '.join(page_tokens(book))})")
+                         f"{', '.join(sorted(set(unknown)))} (tokens: {', '.join(tokens)})")
     return text
 
 
@@ -277,6 +309,10 @@ def tree(root: Path) -> dict[str, bytes]:
         files[f"notebooks/{slug}.ipynb"] = nb.read_bytes()
         for path in CH.data_files(root, slug):
             files[path.relative_to(root).as_posix()] = path.read_bytes()
+    for rel, data in companions(root).items():
+        if rel in files or rel.split("/")[0] in {"_includes", "notebooks", "data", "images"}:
+            raise SystemExit(f"06_assemble: build/companions/{rel} would replace a file of the site")
+        files[rel] = data
     files.update(common(root, book))
     files["README.md"] = readme(book).encode()
     return files
@@ -305,7 +341,8 @@ def hub_tree(root: Path) -> dict[str, bytes]:
     for slug in book.slugs():
         if not CH.notebook(root, slug).is_file():
             raise SystemExit(f"06_assemble: notebooks/{slug}.ipynb is missing; run code/run_all.py")
-    files.update(AI.files(root, book, {name: page(root, book, name) for name in ("index", "disclosure")}))
+    files.update(AI.files(root, book, {name: page(root, book, name) for name in ("index", "disclosure")},
+                          quizzes(root, book)))
     files["robots.txt"] = robots(book).encode()
     files.update(common(root, book))
     files["README.md"] = hub_readme(book).encode()

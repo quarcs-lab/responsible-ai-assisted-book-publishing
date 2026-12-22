@@ -13,6 +13,14 @@ Each part of the hub has a page of its own:
 
 - [For AI](for-ai.qmd): the whole book as plain files that an AI assistant can read, and how to give them to one.
 
+## Quizzes
+
+A chapter may have a quiz that checks what a reader has learned, and it runs in the browser with nothing to install.
+Its Practice set explains every option as soon as you answer, and its Exam set is timed and shows the answers only to a reader who passes.
+Each quiz lives on the website, beside its chapter:
+
+{{< book quizzes >}}
+
 ## Report a mistake
 
 If you find a mistake in the book or in the hub, please report it in the [issues of the site repository]({{< book site_repo_url >}}/issues).
