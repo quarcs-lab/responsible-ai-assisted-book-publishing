@@ -1,255 +1,370 @@
 #!/usr/bin/env python3
-"""build_data_apps.py — a code-free "Data Apps" page per chapter, and its badge in the chapter.
+"""The apps of the book: two code-free pages beside a chapter (issue #31).
 
-usage: .venv/bin/python -I build_data_apps.py <chapters: 2 | 2-5 | 2,4,7-9 | all> [--list | --check]
+A Data Apps page holds every interactive data chart of a chapter, and a Model Apps page
+every interactive model figure, plus the data charts whose slider moves a model parameter.
+The charts are the saved outputs of the executed notebook, so a page runs no code and
+cannot disagree with its chapter. What a page adds is written by hand in one file per
+chapter and kind:
 
---list   print each data app the chapter has (section, figure heading, the code line to use as "match",
-         its controls), to write data_apps/chNN.json from. Writes nothing.
---check  report what would change (exit 1 if anything is out of date or the config is missing).
+    companions/apps/data_apps/chNN.json    {"apps": [{match, title, hint}]}
+    companions/apps/model_apps/chNN.json   {"apps": [{match, title, hint, equations, where?, takeaway}]}
 
-Reads the executed notebook macro102-site/notebooks/chNN-*.ipynb and writes
-macro102-site/apps/chNN-data-apps.ipynb, a page that holds, for every data app of the chapter:
+`match` is a piece of the code of the chart's cell, and it must match exactly one chart.
+A page holds, under the chapter's own "##" section headings and in chapter order:
 
-  ## <chapter section>                      <- the chapter's own section headings, in order
-  ### <title>                               <- from data_apps/chNN.json
-  <one-line hint>                          <- from data_apps/chNN.json
-  <the saved interactive chart>            <- the website version, its code hidden
-  **Sources.** ...                         <- copied verbatim from the chapter (the note's paragraph only)
+  Data Apps                                 Model Apps
+  ### <title>                               ### <title>
+  *<hint>*                                  *<hint>*
+                                            $$ <equation> $$ ... (and the "where" line)
+  <the saved interactive chart>             <the saved interactive chart>
+                                            **Takeaway.** <takeaway>
+  **Sources.** ...  (the chapter's note)    **Source.** ...  (the chapter's note)
 
-A data app is a code cell with a saved Plotly chart followed directly by a "**Sources.**" note (the
-data figures). Model figures end with "**Source.** Adapted from ..." and are left out. Every data app
-must match exactly one entry of data_apps/chNN.json (a substring of its code), and every entry one app.
-A chapter without data apps gets no page and no badge (a stale page or badge is removed).
+A chart is a code cell with a saved Plotly output, and its note is the first markdown cell
+after it; the code cells right after a chart (a second chart, a key-numbers table) share the
+note. A data chart's note starts "**Sources.**" or "**Source.** Data", and any other
+"**Source.**" note marks a model chart. On a data page, a run of code cells above a data
+note gives its website versions ("# @title Website version"), or, when it has none, all of
+its charts. On a model page, every model chart must have an entry, and a data chart is there
+only when an entry names it (a hybrid).
 
-It also puts the "Open Data Apps" badge after the other badges in the first cell of
-src/chNN-*.qmd and of the notebook (a markdown-only sync, as write-slides' link_deck.py does). The apps
-badges always end the Colab badge line as Data Apps, then Model Apps (write-model-apps reuses these
-helpers), and the page links to the chapter's Model Apps page when write-model-apps has a config for it.
+page() builds a page as a notebook, with fixed cell ids so that a rebuild changes nothing.
+Its front matter carries the format of the site (site/_quarto-format.yml), because a Quarto
+book renders only its chapters: render() runs `quarto render` on the page alone, in a
+scratch folder that holds the site's _includes/, and keeps the HTML and its _files/ folder.
+The page leaves out _includes/book-data.html, which stage 06 writes for the book's sidebar:
+a page rendered on its own has none, and the layout script reads a missing window.BOOK as
+empty.
 
-A Quarto book renders only its chapters, so the page is rendered on its own, like the lecture decks:
-its front matter carries the book's html format from _quarto.yml (same dark/light themes, styles and
-Plotly includes), publish.sh renders apps/*.ipynb before the book, and _quarto.yml lists apps/ as a
-resource so the rendered pages are copied into _site. The page is not listed in the book's chapters.
+    .venv/bin/python code/apps.py list data 5     # the data charts of Chapter 5, to write its config
+    .venv/bin/python code/apps.py list model 5    # its model charts, hybrid candidates and equations
+
+Ported from build_data_apps.py and build_model_apps.py of the write-data-apps and
+write-model-apps skills of macro102 (commit 38fffa2). The walk, the page layout and the
+checks of a config are unchanged. The badge helpers, the editing of _quarto.yml and the
+writing into the site are left out: a chapter writes its badges with tokens, stage 05
+renders the pages, and stage 06 puts them on the site.
 """
+from __future__ import annotations
+
 import json
-import os
 import re
+import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 import nbformat
 import yaml
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SKILL_DIR = os.path.dirname(HERE)
-CONFIG_DIR = os.path.join(SKILL_DIR, "data_apps")
-sys.path.insert(0, os.path.join(SKILL_DIR, "..", "write-notebook", "scripts"))
-import nbcommon as C  # noqa: E402
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import book as B  # noqa: E402
+import chapters as CH  # noqa: E402
+import notebook as NB  # noqa: E402
 
-BADGE_ALT = "Open Data Apps"
-BADGE_IMG = "https://img.shields.io/badge/Open-Data_Apps-16a085?logo=plotly&logoColor=white"
-# the apps badges, in the order they end the Colab badge line, right after the Lecture Slides badge
-# (write-ahaslides adds the first, write-model-apps the third, write-quiz the fourth, write-pwt-snapshots
-# and write-weo-snapshots the last two). "Open Country Snapshots" is the PWT Snapshots badge's old name:
-# kept so that write-pwt-snapshots' link_chapters.py can remove it
-APPS_BADGES = ["Open Interactive Slides", BADGE_ALT, "Open Model Apps", "Open Quiz", "Open Country Snapshots",
-               "Open PWT Snapshots", "Open WEO Snapshots", "Open GMD Snapshots"]
-MODEL_CONFIG_DIR = os.path.join(SKILL_DIR, "..", "write-model-apps", "model_apps")
-
-
-def page_url(c):
-    return C.SITE["pages_url"].rstrip("/") + f"/apps/{C.nn(c)}-data-apps.html"
-
-
-def page_path(c):
-    return os.path.join(C.site_root(), "apps", f"{C.nn(c)}-data-apps.ipynb")
-
-
-def note_text(note):
-    """The chart's Sources note: the first paragraph of its cell (in some chapters "What to notice", hints and
-    "Your turn" share the cell, and they stay out of the page)."""
-    return note.source.strip().split("\n\n")[0]
+KINDS = ("data", "model")
+FOLDER = {"data": "data_apps", "model": "model_apps"}
+NAME = {"data": "Data Apps", "model": "Model Apps"}
+PAGE = "apps/{nn}-{kind}-apps.html"          # a page in the site
+KEYS = {"data": ({"match", "title", "hint"}, set()),
+        "model": ({"match", "title", "hint", "equations", "takeaway"}, {"where"})}
+BOOK_DATA = "_includes/book-data.html"       # written by stage 06 for the book's sidebar only
+# slider labels of data charts that pick a period, a place or a view, not a model parameter
+NOT_A_PARAMETER = re.compile(r"year|period|countr|date|decade|region|group|episode|crash|recession|since|"
+                             r"measure|forecast|deaths|averages|^data$", re.I)
+INTRO = {
+    "data": "Explore the data of {what} {num} without any code. Every chart below is live: hover over it "
+            "to read the values, and use its buttons, menus and sliders to change what it shows.",
+    "model": "Explore the models of {what} {num} without any code. Every chart below is live: move its slider "
+             "to change one part of the model and watch the curves respond, and hover over a line to read its values.",
+}
+SEE_ALSO = {
+    "data": "the chapter's data without code.",
+    "model": "the chapter's models without code.",
+}
 
 
-def book_format():
-    """The book's html format, with its _includes/ paths made relative to apps/."""
-    fmt = yaml.safe_load(open(os.path.join(C.site_root(), "_quarto.yml")))["format"]["html"]
-    # without the book's sidebar the article column is narrower: widen it so the charts (860 px) fit
-    fmt.setdefault("grid", {})["body-width"] = "990px"
-    # a code-free page: no "Code" (view source) button
-    fmt["code-tools"] = False
-
-    def up(v):
-        if isinstance(v, str):
-            return "../" + v if v.startswith("_includes/") else v
-        if isinstance(v, list):
-            return [up(x) for x in v]
-        if isinstance(v, dict):
-            return {k: up(x) for k, x in v.items()}
-        return v
-    return up(fmt)
+# ---- where things are -----------------------------------------------------------------------
+def config_path(root: Path, kind: str, nn: str) -> Path:
+    return root / "companions" / "apps" / FOLDER[kind] / f"{nn}.json"
 
 
-def is_data_note(x):
-    """The note under a data chart: "**Sources.** ..." or, in some chapters, "**Source.** Data: ..."
-    (model figures say "**Source.** Adapted from ..." and are not data apps)."""
+def configs(root: Path) -> list[tuple[str, Path]]:
+    """(kind, path) of every configuration, data before model, each in name order."""
+    out = []
+    for kind in KINDS:
+        folder = root / "companions" / "apps" / FOLDER[kind]
+        out += [(kind, p) for p in sorted(folder.glob("*.json"))] if folder.is_dir() else []
+    return out
+
+
+def page_name(kind: str, nn: str) -> str:
+    """The path of a page in the site: apps/ch05-model-apps.html."""
+    return PAGE.format(nn=nn, kind=kind)
+
+
+def skeleton(root: Path) -> Path:
+    """The site skeleton: the book's own site/, or the template's for a test book without one
+    (as code/06_assemble.py reads it)."""
+    return root / "site" if (root / "site" / "_includes").is_dir() else CH.ROOT / "site"
+
+
+def chapter_slug(book: B.Book, nn: str) -> str | None:
+    return next((s for s in book.slugs() if CH.nn(s) == nn), None)
+
+
+# ---- the walk -------------------------------------------------------------------------------
+def has_chart(x) -> bool:
+    return x.cell_type == "code" and any("plotly" in "".join(o.get("data", {}).get("text/html", ""))
+                                         for o in x.get("outputs", []))
+
+
+def is_data_note(x) -> bool:
+    """The note under a data chart: "**Sources.** ..." or "**Source.** Data: ..."."""
     return x.cell_type == "markdown" and (x.source.startswith("**Sources.**") or x.source.startswith("**Source.** Data"))
 
 
-def find_apps(nb):
-    """(section heading, chart cell, sources cell) for every data app, in chapter order.
+def note_text(note) -> str:
+    """The note of a chart: the first paragraph of its cell (hints and "Your turn" may share it)."""
+    return note.source.strip().split("\n\n")[0]
 
-    A data note covers the run of code cells right above it: a chart, sometimes a key-numbers table or a
-    second chart. The run's website versions ("# @title Website version") are its apps; a run without one
-    (a chart drawn only once, like Ch1 Fig. 2) gives its charts."""
+
+def section_of(x) -> str | None:
+    return x.source.split("\n")[0][3:].strip() if x.cell_type == "markdown" and x.source.startswith("## ") else None
+
+
+def find_data_apps(nb) -> list[tuple]:
+    """(section heading, chart cell, note cell) for every data app, in chapter order. A data note
+    covers the run of code cells right above it; the run's website versions are its apps, and a
+    run without one gives its charts."""
     apps, section, run = [], None, []
     for x in nb.cells:
         if x.cell_type == "code":
             run.append((section, x))
             continue
         if is_data_note(x):
-            charts = [(s, c) for s, c in run
-                      if any("plotly" in "".join(o.get("data", {}).get("text/html", "")) for o in c.get("outputs", []))]
+            charts = [(s, c) for s, c in run if has_chart(c)]
             web = [(s, c) for s, c in charts if c.source.startswith("# @title Website version")]
             apps += [(s, c, x) for s, c in (web or charts)]
         run = []
-        if x.source.startswith("## "):
-            section = x.source.split("\n")[0][3:].strip()
+        section = section_of(x) or section
     return apps
 
 
-def build_page(c, nb, config):
-    apps = find_apps(nb)
-    entries = config["apps"]
-    used = set()
-    cells = []
-    what = "Appendix" if c.get("appendix") else "Chapter"
-    chapter_page = "../notebooks/" + os.path.basename(C.notebook_path(c)).replace(".ipynb", ".html")
-    front = {"title": f"{what} {c['num']} Data Apps", "subtitle": c["title"], "echo": False,
-             "execute": {"enabled": False}, "format": {"html": book_format()}}
-    cells.append(nbformat.v4.new_raw_cell(
-        "---\n" + yaml.safe_dump(front, sort_keys=False, allow_unicode=True, width=200) + "---"))
-    cells.append(nbformat.v4.new_markdown_cell(
-        f"Explore the data of {what} {c['num']} without any code. Every chart below is live: hover over it "
-        "to read the values, and use its buttons, menus and sliders to change what it shows.\n\n"
-        f"[← Back to {what} {c['num']}: {c['title']}]({chapter_page})" +
-        (f"\n\nSee also: [{what} {c['num']} Model Apps]({C.nn(c)}-model-apps.html), the chapter's models without code."
-         if os.path.exists(os.path.join(MODEL_CONFIG_DIR, f"{C.nn(c)}.json")) else "")))
-    section = None
-    for sec, chart, sources in apps:
+def find_charts(nb) -> list[tuple]:
+    """(section heading, chart cell, note cell, kind) for every chart with a note, in chapter order;
+    kind is "model" or "data"."""
+    charts, section = [], None
+    for i, x in enumerate(nb.cells):
+        section = section_of(x) or section
+        if not has_chart(x):
+            continue
+        j = i + 1
+        while j < len(nb.cells) and nb.cells[j].cell_type == "code":
+            j += 1
+        note = nb.cells[j] if j < len(nb.cells) else None
+        if note is None or note.cell_type != "markdown" or not note.source.startswith("**Source"):
+            continue
+        model = note.source.startswith("**Source.**") and \
+            not note.source[len("**Source.**"):].lstrip().startswith("Data:")
+        charts.append((section, x, note, "model" if model else "data"))
+    return charts
+
+
+# ---- a configuration ------------------------------------------------------------------------
+def load(path: Path) -> dict:
+    """A configuration; ValueError names the file when it is not JSON."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(f"{path.name}: not valid JSON: {exc}") from None
+
+
+def entry_problems(kind: str, e) -> list[str]:
+    """What is wrong with one entry of a configuration."""
+    if not isinstance(e, dict):
+        return ["every entry must be an object"]
+    where = f"the entry {e.get('match')!r}"
+    need, may = KEYS[kind]
+    out = [f"{where}: '{k}' must be a non-empty string" for k in sorted(need - {"equations"})
+           if not isinstance(e.get(k), str) or not e[k].strip()]
+    if "where" in e and (not isinstance(e["where"], str) or not e["where"].strip()):
+        out.append(f"{where}: 'where' must be a non-empty string when it is given")
+    if kind == "model":
+        eqs = e.get("equations")
+        if not isinstance(eqs, list) or not eqs or not all(isinstance(q, str) and q.strip() for q in eqs):
+            out.append(f"{where}: 'equations' must be a list of one or more LaTeX strings")
+        elif any("\\tag" in q or "$$" in q for q in eqs):
+            out.append(f"{where}: equations carry no \\tag and no $$ (the page adds the $$)")
+    extra = set(e) - need - may
+    if extra:
+        out.append(f"{where}: unknown keys {sorted(extra)}")
+    return out
+
+
+def matched(kind: str, nb, entries: list[dict]) -> tuple[list[tuple], list[str]]:
+    """([(section, chart, note, entry)] in chapter order, problems): every app must match exactly
+    one entry, and every entry exactly one app."""
+    found = [(s, c, n, "data") for s, c, n in find_data_apps(nb)] if kind == "data" else find_charts(nb)
+    out, problems, used = [], [], set()
+    for sec, chart, note, what in found:
         hits = [k for k, e in enumerate(entries) if e["match"] in chart.source]
+        if kind == "model" and what == "data" and not hits:
+            continue                                    # a data chart no entry names: not a hybrid
+        first = chart.source.splitlines()[0] if chart.source else ""
         if len(hits) != 1:
-            C.die(f"the data app starting {chart.source.splitlines()[0]!r} matches {len(hits)} entries of "
-                  f"data_apps/{C.nn(c)}.json (it must match exactly one)")
+            problems.append(f"the {what} chart starting {first!r} matches {len(hits)} entries "
+                            f"(it must match exactly one)")
+            continue
         if hits[0] in used:
-            C.die(f"data_apps/{C.nn(c)}.json: the entry {entries[hits[0]]['match']!r} matches more than one data app; "
-                  "make its match longer")
-        e = entries[hits[0]]
+            problems.append(f"the entry {entries[hits[0]]['match']!r} matches more than one chart; make it longer")
+            continue
         used.add(hits[0])
+        out.append((sec, chart, note, entries[hits[0]]))
+    unused = [entries[k]["match"] for k in range(len(entries)) if k not in used]
+    if unused:
+        problems.append(f"entries that match no chart: {unused}")
+    return out, problems
+
+
+def problems(root: Path, book: B.Book, kind: str, path: Path) -> list[str]:
+    """What stops a page from being built: its file names no chapter of book.yml, it is not a
+    valid configuration, its notebook is missing, or its entries and the charts do not pair."""
+    nn = path.stem
+    slug = chapter_slug(book, nn)
+    if slug is None:
+        return [f"{nn} is not a chapter or appendix of book.yml"]
+    try:
+        config = load(path)
+    except ValueError as exc:
+        return [str(exc)]
+    entries = config.get("apps") if isinstance(config, dict) else None
+    if not isinstance(entries, list) or not entries:
+        return ['it must be {"apps": [...]} with one entry or more']
+    out = [p for e in entries for p in entry_problems(kind, e)]
+    if out:
+        return out
+    notebook = CH.notebook(root, slug)
+    if not notebook.is_file():
+        return [f"there is no executed notebook {notebook.relative_to(root)} to take its charts from"]
+    return matched(kind, nbformat.read(notebook, as_version=4), entries)[1]
+
+
+# ---- the page -------------------------------------------------------------------------------
+def book_format(root: Path) -> dict:
+    """The site's html format, with its _includes/ paths made relative to apps/, without the
+    sidebar data of the book, with a wider column for the 860-pixel charts and no Code button."""
+    fmt = yaml.safe_load((skeleton(root) / "_quarto-format.yml").read_text(encoding="utf-8"))["format"]["html"]
+    fmt.setdefault("grid", {})["body-width"] = "990px"
+    fmt["code-tools"] = False
+
+    def up(v):
+        if isinstance(v, str):
+            return "../" + v if v.startswith("_includes/") else v
+        if isinstance(v, list):
+            return [up(x) for x in v if x != BOOK_DATA]
+        if isinstance(v, dict):
+            return {k: up(x) for k, x in v.items()}
+        return v
+    return up(fmt)
+
+
+def chapter_title(nb) -> tuple[str, str]:
+    """(number, title) from the first "# " heading of the notebook: ('5', 'The Solow Growth Model')."""
+    for x in nb.cells:
+        if x.cell_type == "markdown":
+            m = NB.TITLE.match(x.source.split("\n")[0])
+            if m:
+                return m.group(1) or "", m.group(2).strip()
+    return "", ""
+
+
+def page(root: Path, book: B.Book, kind: str, path: Path):
+    """(the page as a notebook, its number of apps); the configuration must have no problem."""
+    nn = path.stem
+    slug = chapter_slug(book, nn)
+    nb = nbformat.read(CH.notebook(root, slug), as_version=4)
+    pairs, found = matched(kind, nb, load(path)["apps"])
+    if found:
+        raise ValueError("; ".join(found))
+    what = "Appendix" if nn.startswith("app") else "Chapter"
+    num, title = chapter_title(nb)
+    num = num or CH.label(slug)
+    chapter_page = f"../notebooks/{slug}.html"
+    front = {"title": f"{what} {num} {NAME[kind]}", "subtitle": title, "echo": False,
+             "execute": {"enabled": False}, "format": {"html": book_format(root)}}
+    other = "model" if kind == "data" else "data"
+    intro = (INTRO[kind].format(what=what, num=num) +
+             f"\n\n[← Back to {what} {num}: {title}]({chapter_page})")
+    if config_path(root, other, nn).is_file():
+        intro += (f"\n\nSee also: [{what} {num} {NAME[other]}]({nn}-{other}-apps.html), "
+                  f"{SEE_ALSO[other]}")
+    cells = [nbformat.v4.new_raw_cell("---\n" + yaml.safe_dump(front, sort_keys=False, allow_unicode=True,
+                                                              width=200) + "---"),
+             nbformat.v4.new_markdown_cell(intro)]
+    section = None
+    for sec, chart, note, e in pairs:
         if sec != section:
             section = sec
             cells.append(nbformat.v4.new_markdown_cell(f"## {sec}"))
-        cells.append(nbformat.v4.new_markdown_cell(f"### {e['title']}\n\n*{e['hint']}*"))
-        cell = nbformat.v4.new_code_cell(f"#| echo: false\n# Data app: {e['title']}")
+        head = f"### {e['title']}\n\n*{e['hint']}*"
+        if kind == "model":
+            head += "\n\n" + "\n\n".join(f"$$\n{q.strip()}\n$$" for q in e["equations"])
+            if e.get("where"):
+                head += f"\n\n{e['where'].strip()}"
+        cells.append(nbformat.v4.new_markdown_cell(head))
+        cell = nbformat.v4.new_code_cell(f"#| echo: false\n# {NAME[kind][:-1]}: {e['title']}")
         cell.outputs = chart.outputs
         cells.append(cell)
-        cells.append(nbformat.v4.new_markdown_cell(note_text(sources)))
-    unused = [entries[k]["match"] for k in range(len(entries)) if k not in used]
-    if unused:
-        C.die(f"entries of data_apps/{C.nn(c)}.json match no data app: {unused}")
+        text = note_text(note)
+        if kind == "model":
+            cells.append(nbformat.v4.new_markdown_cell(f"**Takeaway.** {e['takeaway'].strip()}"))
+            # the page shows no tag numbers: an "equation (n)" in the note links to the chapter's Model overview
+            text = re.sub(r"\bequation \((\d+)\)", rf"[equation (\1)]({chapter_page}#model-overview) of the chapter", text)
+        cells.append(nbformat.v4.new_markdown_cell(text))
     for k, x in enumerate(cells):
         x.id = f"cell-{k:03d}"                   # fixed ids, so a rebuild changes nothing
-    page = nbformat.v4.new_notebook(cells=cells, metadata=nb.metadata)
-    return page, len(apps)
+    meta = {k: nb.metadata[k] for k in ("kernelspec", "language_info") if k in nb.metadata}
+    return nbformat.v4.new_notebook(cells=cells, metadata=meta), len(pairs)
 
 
-def badge_pattern(alt):
-    return r"[ \t]*\[!\[" + re.escape(alt) + r"\]\([^)]*\)\]\([^)]*\)"
+def files(root: Path, book: B.Book, kind: str, path: Path) -> dict[str, bytes]:
+    """Every file of the scratch folder a page is rendered in, by its path there: the page
+    notebook under apps/, and the site's _includes/."""
+    nn = path.stem
+    notebook = page(root, book, kind, path)[0]
+    out = {f"apps/{nn}-{kind}-apps.ipynb": (nbformat.writes(notebook) + "\n").encode("utf-8")}
+    base = skeleton(root) / "_includes"
+    for p in sorted(base.rglob("*")):
+        if p.is_file() and not p.name.startswith("."):
+            out[f"_includes/{p.relative_to(base).as_posix()}"] = p.read_bytes()
+    return out
 
 
-def set_apps_badge(c, first, alt, badge):
-    """The first cell with the apps badge `alt` set to `badge` (None: removed). The apps badges end the Colab
-    badge line as Data Apps, then Model Apps, whichever of the two scripts ran last (after link_deck.py)."""
-    found = {a: m.group(0).strip() for a in APPS_BADGES for m in [re.search(badge_pattern(a), first)] if m}
-    found.pop(alt, None)
-    if badge:
-        found[alt] = badge
-    text = first
-    for a in APPS_BADGES:
-        text = re.sub(badge_pattern(a), "", text)
-    if not found:
-        return text
-    lines = text.split("\n")
-    colab = next((i for i, l in enumerate(lines) if C.colab_url(c) in l), None)
-    if colab is None:
-        C.die("first cell has no Open-AI-Notebook badge")
-    lines[colab] = lines[colab].rstrip() + "".join(" " + found[a] for a in APPS_BADGES if a in found)
-    return "\n".join(lines)
+def render(work_files: dict[str, bytes], quarto: str) -> dict[str, bytes]:
+    """Render the one page notebook among `work_files` with Quarto in a scratch folder, and return
+    the HTML page and its _files/ folder, by their path in the site."""
+    pages = [rel for rel in work_files if rel.startswith("apps/") and rel.endswith(".ipynb")]
+    if len(pages) != 1:
+        raise ValueError(f"render takes the files of one page, got {len(pages)} page notebooks")
+    name = pages[0][:-len(".ipynb")]
+    with tempfile.TemporaryDirectory(prefix="apps-") as tmp:
+        work = Path(tmp)
+        for rel, data in work_files.items():
+            (work / rel).parent.mkdir(parents=True, exist_ok=True)
+            (work / rel).write_bytes(data)
+        done = subprocess.run([quarto, "render", pages[0]], cwd=work, capture_output=True, text=True)
+        if done.returncode != 0 or not (work / f"{name}.html").is_file():
+            raise RuntimeError("quarto render failed:\n" + (done.stderr or done.stdout)[-3000:])
+        keep = (f"{name}.html", f"{name}_files/")
+        return {p.relative_to(work).as_posix(): p.read_bytes() for p in sorted(work.rglob("*"))
+                if p.is_file() and p.relative_to(work).as_posix().startswith(keep)}
 
 
-def new_first_cell(c, first, keep=True):
-    """The first cell with the Data Apps badge (keep=False: without it)."""
-    return set_apps_badge(c, first, BADGE_ALT, f"[![{BADGE_ALT}]({BADGE_IMG})]({page_url(c)})" if keep else None)
-
-
-def sync_src(c, check, new_first):
-    """Apply new_first (first cell -> new first cell) to src/chNN-*.qmd; True if it changes."""
-    p = C.source_path(c)
-    src = open(p).read()
-    head, sep, rest = src.partition("<!-- cell -->")
-    new = new_first(head)
-    if new == head:
-        return False
-    if not check:
-        open(p, "w").write(new + sep + rest)
-    return True
-
-
-def sync_notebook(c, check, new_first):
-    """Apply new_first to the first cell of the executed notebook (a markdown-only change)."""
-    p = C.notebook_path(c)
-    nb = nbformat.read(p, as_version=4)
-    new = new_first(nb.cells[0].source)
-    if new == nb.cells[0].source:
-        return False
-    if not check:
-        nb.cells[0].source = new
-        nbformat.write(nb, p)
-    return True
-
-
-def sync_page(c, check):
-    cfg = os.path.join(CONFIG_DIR, f"{C.nn(c)}.json")
-    if not os.path.exists(cfg):
-        C.die(f"no data_apps/{C.nn(c)}.json (the title and hint of each data app); "
-              f"run with --list and write it first")
-    page, n = build_page(c, nbformat.read(C.notebook_path(c), as_version=4), json.load(open(cfg)))
-    p = page_path(c)
-    new = nbformat.writes(page) + "\n"
-    old = open(p).read() if os.path.exists(p) else None
-    print(f"  {n} data apps")
-    if new == old:
-        return False
-    if not check:
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, "w").write(new)
-    return True
-
-
-def sync_quarto(check):
-    p = os.path.join(C.site_root(), "_quarto.yml")
-    y = open(p).read()
-    if re.search(r"^  resources:\s*\n(    [-#].*\n)*?    - apps/", y, re.M):
-        return False
-    if not check:
-        y = y.replace("  resources:\n    - slides/\n",
-                      "  resources:\n    - slides/\n"
-                      "    # the code-free Data Apps pages (build_data_apps.py), rendered on their own by publish.sh\n"
-                      "    - apps/\n", 1)
-        open(p, "w").write(y)
-    return True
-
-
-def figure_json(chart):
+# ---- the listing an author writes a configuration from --------------------------------------
+def figure_json(chart) -> tuple[dict, bool]:
     """(layout, has frames) of the saved Plotly chart in a code cell."""
     html = "".join(next(o for o in chart.outputs if "plotly" in "".join(o.get("data", {}).get("text/html", "")))
                    ["data"]["text/html"])
@@ -265,21 +380,22 @@ def figure_json(chart):
     return layout, "Plotly.addFrames" in html
 
 
-def controls(chart):
+def controls(chart) -> list[str]:
     """A short description of the chart's controls, for writing its hint."""
     layout, frames = figure_json(chart)
     out = []
     for m in layout.get("updatemenus", []):
         labels = [b.get("label", "") for b in m.get("buttons", [])]
-        kind = m.get("type", "dropdown")
         if any(b.get("method") == "animate" for b in m.get("buttons", [])):
             out.append("play/pause buttons")
         else:
-            out.append(f"{kind} ({len(labels)}): " + ", ".join(labels[:6]) + (" ..." if len(labels) > 6 else ""))
+            out.append(f"{m.get('type', 'dropdown')} ({len(labels)}): " + ", ".join(labels[:6]) +
+                       (" ..." if len(labels) > 6 else ""))
     for s in layout.get("sliders", []):
         steps = [st.get("label", "") for st in s.get("steps", [])]
         prefix = s.get("currentvalue", {}).get("prefix", "").strip(" =")
-        out.append(f"slider '{prefix}' ({len(steps)} steps): " + ", ".join(steps[:6]) + (" ..." if len(steps) > 6 else ""))
+        out.append(f"slider '{prefix}' ({len(steps)} steps): " + ", ".join(steps[:6]) +
+                   (" ..." if len(steps) > 6 else ""))
     if layout.get("xaxis", {}).get("rangeslider", {}).get("visible"):
         out.append("rangeslider under the x axis")
     if frames:
@@ -287,64 +403,87 @@ def controls(chart):
     return out or ["hover only"]
 
 
-def list_apps(c, nb):
-    """Print every data app with what is needed to write its entry in data_apps/chNN.json."""
-    apps = find_apps(nb)
-    print(f"{C.nn(c)}: {len(apps)} data apps")
-    for k, (sec, chart, _) in enumerate(apps, 1):
-        i = next(i for i, x in enumerate(nb.cells) if x is chart)
-        heads = [x.source.split("\n")[0] for x in nb.cells[:i]
-                 if x.cell_type == "markdown" and re.match(r"#{3,4} ", x.source)]
-        fig = next((h for h in reversed(heads) if h.startswith("### ")), "")
-        sub = heads[-1] if heads and heads[-1].startswith("#### ") else ""
-        print(f"\n[{k}] section: {sec}\n    figure:  {fig}" + (f"\n    under:   {sub}" if sub else "") +
-              f"\n    match:   {chart.source.splitlines()[0]!r}\n    controls: " + "; ".join(controls(chart)))
+def heading_of(nb, chart) -> tuple[str, str]:
+    """The figure heading (###) above a chart and the #### sub-heading it sits under, if any."""
+    i = next(i for i, x in enumerate(nb.cells) if x is chart)
+    heads = [x.source.split("\n")[0] for x in nb.cells[:i]
+             if x.cell_type == "markdown" and re.match(r"#{3,4} ", x.source)]
+    fig = next((h for h in reversed(heads) if h.startswith("### ")), "")
+    sub = heads[-1] if heads and heads[-1].startswith("#### ") else ""
+    return fig, sub
 
 
-def remove(c, check):
-    """No data apps: no page and no badge."""
-    drop = lambda first: new_first_cell(c, first, False)  # noqa: E731
-    changed = {"src": sync_src(c, check, drop), "notebook": sync_notebook(c, check, drop)}
-    p = page_path(c)
-    changed["page"] = os.path.exists(p)
-    if changed["page"] and not check:
-        os.remove(p)
-    return changed
-
-
-def main(argv):
-    flags = [a for a in argv if a.startswith("--")]
-    sel = [a for a in argv if not a.startswith("--")]
-    if not sel or set(flags) - {"--check", "--list"}:
-        sys.exit(__doc__)
-    check, failed = "--check" in flags, False
-    for n in C.parse_selection(sel):
-        c = C.chapter(n)
-        if not os.path.exists(C.notebook_path(c)):
-            print(f"{C.nn(c)}: no notebook yet, skipped")
+def tagged_equations(nb) -> list[tuple[str, str]]:
+    """(tag, LaTeX) of every tagged display equation in the Model overview."""
+    out, inside = [], False
+    for x in nb.cells:
+        if x.cell_type != "markdown":
             continue
-        nb = nbformat.read(C.notebook_path(c), as_version=4)
-        if "--list" in flags:
-            list_apps(c, nb)
-            continue
-        print(f"{C.nn(c)}:")
-        if not find_apps(nb):
-            print("  no data apps: no page, no badge")
-            changes = remove(c, check)
-        elif check and not os.path.exists(os.path.join(CONFIG_DIR, f"{C.nn(c)}.json")):
-            print(f"  no data_apps/{C.nn(c)}.json yet")
-            failed = True
-            continue
-        else:
-            add = lambda first: new_first_cell(c, first)  # noqa: E731
-            changes = {"page": sync_page(c, check), "src": sync_src(c, check, add),
-                       "notebook": sync_notebook(c, check, add), "_quarto.yml": sync_quarto(check)}
-        for k, v in changes.items():
-            print(f"  {k:12s} {'would change' if check and v else 'updated' if v else 'up to date'}")
-        failed |= check and any(changes.values())
-    if failed:
-        sys.exit(1)
+        if x.source.startswith("## "):
+            inside = re.match(r"## (?:\d+\.\d+ )?Model overview", x.source) is not None
+        if inside:
+            for m in re.finditer(r"\$\$(.*?)\$\$", x.source, re.S):
+                tag = re.search(r"\\tag\{([^}]*)\}", m.group(1))
+                if tag:
+                    out.append((tag.group(1), " ".join(m.group(1).replace(tag.group(0), "").split())))
+    return out
+
+
+def describe(nb, chart, sec: str, note=None) -> list[str]:
+    fig, sub = heading_of(nb, chart)
+    lines = [f"    section:  {sec}", f"    figure:   {fig}"] + ([f"    under:    {sub}"] if sub else [])
+    lines.append(f"    match:    {chart.source.splitlines()[0]!r}")
+    if note is not None:
+        lines.append(f"    note:     {note.source[:70]!r}")
+    return lines + ["    controls: " + "; ".join(controls(chart))]
+
+
+def listing(kind: str, nn: str, nb) -> list[str]:
+    """What an author needs to write companions/apps/<kind>_apps/<nn>.json."""
+    if kind == "data":
+        apps = find_data_apps(nb)
+        out = [f"{nn}: {len(apps)} data apps"]
+        for k, (sec, chart, _) in enumerate(apps, 1):
+            out += ["", f"[{k}]"] + describe(nb, chart, sec)
+        return out
+    charts = find_charts(nb)
+    models = [x for x in charts if x[3] == "model"]
+    out = [f"{nn}: {len(models)} model apps"]
+    for k, (sec, chart, note, _) in enumerate(models, 1):
+        out += ["", f"[{k}]"] + describe(nb, chart, sec, note)
+    hybrids = []
+    for sec, chart, _, what in charts:
+        if what == "data":
+            layout, _ = figure_json(chart)
+            labels = [s.get("currentvalue", {}).get("prefix", "").strip(" =:") for s in layout.get("sliders", [])]
+            if any(lab and not NOT_A_PARAMETER.search(lab) for lab in labels):
+                hybrids.append((sec, chart))
+    out += ["", f"hybrid candidates (data charts with a slider that may be a model parameter): {len(hybrids)}"]
+    for sec, chart in hybrids:
+        out += ["", "[h]"] + describe(nb, chart, sec)
+    eqs = tagged_equations(nb)
+    out += ["", f"Model overview equations with a tag: {len(eqs)}"] + [f"  ({tag}) {q}" for tag, q in eqs]
+    return out
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 3 or argv[0] != "list" or argv[1] not in KINDS:
+        print("usage: apps.py list {data|model} <chapter number or folder name: 5, ch05>", file=sys.stderr)
+        return 2
+    book = CH.load()
+    arg = argv[2]
+    nn = f"ch{int(arg):02d}" if arg.isdigit() else (f"app{arg}" if re.fullmatch(r"[A-Z]", arg) else arg)
+    slug = chapter_slug(book, nn)
+    if slug is None:
+        print(f"apps: book.yml has no chapter or appendix {arg!r}", file=sys.stderr)
+        return 1
+    notebook = CH.notebook(CH.ROOT, slug)
+    if not notebook.is_file():
+        print(f"apps: there is no executed notebook {notebook.relative_to(CH.ROOT)}", file=sys.stderr)
+        return 1
+    print("\n".join(listing(argv[1], nn, nbformat.read(notebook, as_version=4))))
+    return 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    raise SystemExit(main(sys.argv[1:]))
