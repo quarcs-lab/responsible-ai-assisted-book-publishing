@@ -163,3 +163,27 @@ def test_numbers_lists_every_number_with_where_the_notebook_holds_it(book):
 def test_an_unknown_or_incomplete_option_is_a_usage_error(book, args):
     r = gate(book, *args)
     assert r.returncode == 2 and "usage:" in r.stderr
+
+
+@pytest.mark.parametrize("body, problem", [
+    ("Hover: 123 and 457. <!-- num: figure fig1 -->\n", None),             # data, rounded as shown
+    ("Hover: 123.4 and 1.0. <!-- num: figure fig1 -->\n", None),           # x is data too
+    ("Half-life 35. <!-- num: figure fig1 -->\n", None),                   # the text of the figure
+    ("Hover: 2.4 percent. <!-- num: figure fig1 -->\n", None),             # printed elsewhere
+    ("Hover: 123.5. <!-- num: figure fig1 -->\n", "123.5 is not in notebooks/ch01-alpha.ipynb, nor a value of fig1"),
+    ("Hover: 913. <!-- num: figure fig1 -->\n", "913 is not in"),          # the theme is not data
+    ("Hover: 123. <!-- num: figure fig4 -->\n", "it names the figure fig4, which notebooks/ch01-alpha.ipynb does not draw"),
+])
+def test_a_line_that_names_its_figure_may_quote_its_values(book, body, problem):
+    slide(book, body)
+    r = gate(book)
+    if problem is None:
+        assert r.returncode == 0, r.stdout
+    else:
+        assert r.returncode == 1 and problem in r.stdout
+
+
+def test_numbers_shows_a_figure_value_as_found_in_its_figure(book):
+    slide(book, "Hover: 457 and 999. <!-- num: figure fig1 -->\n")
+    out = gate(book, "--numbers", "ch01").stdout
+    assert "457  figure fig1" in out and "999  NOT FOUND" in out

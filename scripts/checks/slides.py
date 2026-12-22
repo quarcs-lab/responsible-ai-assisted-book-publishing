@@ -28,6 +28,12 @@ heading with the class .sources), whose numbers are volumes and issues, and a
 line that names its source by author and year, such as "Hsiang and Jina
 (2014", whose numbers are cited rather than computed.
 
+A deck often reads a number off a figure, the value a reader sees on hover,
+which no output prints. A line that ends with <!-- num: figure fig9 -->
+declares that its numbers are values of the plot fig9: each must then be a
+number of that figure's data or text, rounded as the deck writes it (1,408 for
+1408.3; 6.0 for 6.029). The plot must be one of the notebook's.
+
 S3 is a floor, not a fact-check. It finds a number the notebook never holds,
 but a small number the notebook holds for another reason passes: a deck that
 says 13 percent passes when any output prints 13. --numbers lists every
@@ -62,6 +68,7 @@ FENCE = re.compile(r"^\s*(`{3,}|~{3,})\s*(\S*)")
 RAW_BLOCK = re.compile(r"^\{=[\w-]+\}$")
 SLIDE = re.compile(r"^#{1,2}\s")
 SOURCES = re.compile(r"^#{1,2}\s.*\{[^}]*\.sources\b[^}]*\}\s*$")
+FIGURE_LINE = re.compile(r"<!--\s*num:\s*figure\s+([\w-]+)\s*-->")
 CITED = re.compile(r"\b[A-Z][\w'\u2019.-]*(?:,? (?:and|&) [A-Z][\w'\u2019.-]*| et al\.)?,? "
                    r"\((?:1[6-9]|20)\d{2}[a-z]?[,;)]")
 NUMBER = re.compile(r"\d[\d,.]*")
@@ -95,15 +102,60 @@ def figure_strings(value, key: str = ""):
             yield from figure_strings(v, key)
 
 
+def figure_values(notebook: Path, appendix: bool = False) -> dict[str, list[float]]:
+    """Every number of each live figure of a notebook, by plot id: the numbers of its data and
+    frames, and the numbers written in its text."""
+    out: dict[str, list[float]] = {}
+    for row in slides.collect(notebook, appendix=appendix):
+        fig, values = row["_fig"], []
+
+        def walk(value, key: str = "") -> None:
+            if key in FIGURE_SKIP or isinstance(value, bool):
+                return
+            if isinstance(value, (int, float)):
+                values.append(float(value))
+            elif isinstance(value, dict):
+                for k, v in value.items():
+                    walk(v, k)
+            elif isinstance(value, list):
+                for v in value:
+                    walk(v, key)
+
+        walk(fig.get("data", []))
+        walk(fig.get("frames", []))
+        for n in numbers_in(" ".join(figure_strings(fig))):
+            try:
+                values.append(float(n))
+            except ValueError:
+                continue
+        out[row["id"]] = values
+    return out
+
+
+def rounds_to(shown: str, values: list[float]) -> bool:
+    """True when a value, rounded to the decimals of the number shown, is that number."""
+    places = len(shown.split(".")[1]) if "." in shown else 0
+    target = float(shown)
+    return any(abs(round(abs(v), places) - target) < 1e-9 for v in values)
+
+
+# The place a reviewer should look first: what the code printed, then the text of a figure,
+# then the prose of a cell, then its code.
+RANK = ("(printed)", "(printed table)", "(figure text)", "(text)", "(code)")
+
+
 def notebook_numbers(notebook: Path) -> dict[str, str]:
-    """Every number an executed notebook holds, with the first place it holds it."""
+    """Every number an executed notebook holds, with the most telling place it holds it: the
+    first printed output that shows it, else the first figure, prose or code that does."""
     nb = json.loads(notebook.read_text(encoding="utf-8"))
     text = lambda v: "".join(v) if isinstance(v, list) else (v or "")
     found: dict[str, str] = {}
+    rank = lambda where: next(k for k, kind in enumerate(RANK) if where.endswith(kind))
 
     def add(where: str, words: str) -> None:
         for n in numbers_in(words):
-            found.setdefault(n, where)
+            if n not in found or rank(where) < rank(found[n]):
+                found[n] = where
 
     for i, cell in enumerate(nb["cells"], start=1):
         kind = "code" if cell["cell_type"] == "code" else "text"
@@ -161,7 +213,9 @@ def deck_numbers(path: Path) -> list[tuple[int, str, str]]:
         words = PN.LEADING_ENUM.sub(" ", line.text) if line.kind == "heading" else line.text
         shown = [n for n in PN.typed_numbers(f"{head} {words}")]
         shown += [m.group(0).strip("` %") for m in PN.CODE_NUMBER.finditer(line.raw)]
-        why = "Sources slide" if line.n in skip else ("cited" if CITED.search(line.raw) else "")
+        figure = FIGURE_LINE.search(line.raw)
+        why = ("Sources slide" if line.n in skip else f"figure {figure.group(1)}" if figure
+               else "cited" if CITED.search(line.raw) else "")
         out += [(line.n, norm(n), why) for n in shown]
     return out
 
@@ -176,11 +230,19 @@ def check_deck(root: Path, book: B.Book, path: Path) -> list[str]:
     notebook = CH.notebook(root, slug) if slug else None
     if notebook is None or not notebook.is_file():
         return problems
-    held = notebook_numbers(notebook)
+    held, figures = notebook_numbers(notebook), None
+    name = notebook.relative_to(root).as_posix()
     for n, number, why in deck_numbers(path):
-        if not why and number not in held:
-            problems.append(f"S3 {where}:{n}: {number} is not in {notebook.relative_to(root).as_posix()}")
-    return problems
+        if why.startswith("figure "):
+            figures = figures if figures is not None else figure_values(notebook, path.parent.name.startswith("app"))
+            plot = why.removeprefix("figure ")
+            if plot not in figures:
+                problems.append(f"S3 {where}:{n}: it names the figure {plot}, which {name} does not draw")
+            elif number not in held and not rounds_to(number, figures[plot]):
+                problems.append(f"S3 {where}:{n}: {number} is not in {name}, nor a value of {plot}")
+        elif not why and number not in held:
+            problems.append(f"S3 {where}:{n}: {number} is not in {name}")
+    return list(dict.fromkeys(problems))
 
 
 def links_slides(source: Path) -> bool:
@@ -210,10 +272,20 @@ def listing(root: Path, book: B.Book, nn: str) -> int:
         print(f"no deck {path.relative_to(root).as_posix()} with an executed notebook", file=sys.stderr)
         return 1
     held = notebook_numbers(CH.notebook(root, slug))
+    figures = figure_values(CH.notebook(root, slug), nn.startswith("app"))
+
+    def place(number: str, why: str) -> str | None:
+        if why.startswith("figure "):
+            plot = why.removeprefix("figure ")
+            if number in held:
+                return f"{why}; also {held[number]}"
+            return why if rounds_to(number, figures.get(plot, [])) else None
+        return why or held.get(number)
+
     rows = deck_numbers(path)
     for n, number, why in rows:
-        print(f"{path.relative_to(root).as_posix()}:{n}: {number:>10}  {why or held.get(number, 'NOT FOUND')}")
-    missing = sum(1 for _, number, why in rows if not why and number not in held)
+        print(f"{path.relative_to(root).as_posix()}:{n}: {number:>10}  {place(number, why) or 'NOT FOUND'}")
+    missing = sum(1 for _, number, why in rows if place(number, why) is None)
     print(f"{len(rows)} number(s), {missing} not found.")
     return 1 if missing else 0
 
