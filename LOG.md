@@ -137,3 +137,7 @@ Template:
   The pipeline built both pages, a second run found every stage up to date, and Quarto rendered the site with no warning.
   The browser test passed 97 of 97 checks on each page, run with Playwright in a scratch environment, and its screenshots were looked at.
   Two things still need an eye: the pages in a browser at phone width, and the choice that a page embeds its whole bank, exam key included.
+- **The secret scanner read the name of a storage key as a secret (#27, D-0013).**
+  The quiz engine copied verbatim from macro102 named its exam-attempt counter `"macro102.quiz.ch"` in a variable called `ATTEMPT_KEY`, and gitleaks took the string for a key.
+  The next commit had already replaced the literal with a prefix read from `book.yml`, so only that one commit holds it.
+  Its finding is listed in `.gitleaksignore` by its exact fingerprint, and the gitleaks job of PR #28 is the check.
