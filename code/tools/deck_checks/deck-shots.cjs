@@ -1,7 +1,7 @@
 // deck-shots.cjs — screenshot every slide of a rendered deck (fragments shown) and check it.
 //
 // Usage:  node deck-shots.cjs <abs path to index.html> <out dir> [width height]
-//   e.g.  node deck-shots.cjs "$PWD/../macro102-site/slides/ch01/index.html" "$SCRATCH/ch01_work/shots"
+//   e.g.  node code/tools/deck_checks/deck-shots.cjs "$PWD/build/companions/slides/ch01/index.html" "$SCRATCH/ch01_shots"
 //
 // For each slide it saves NN.png at 1280×720 (default) and reports:
 //   - page errors and console errors,

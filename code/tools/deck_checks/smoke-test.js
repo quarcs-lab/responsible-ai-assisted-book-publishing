@@ -1,10 +1,11 @@
 // smoke-test.js — verifies a Quarto-rendered macro lecture deck WITHOUT a browser.
 //
-// Usage:
-//   BASE="$PWD/../macro102-site/slides/chNN" node .claude/skills/write-slides/references/templates/smoke-test.js
+// Usage, from the root of the book, after stage 05 has rendered the deck:
+//   BASE="$PWD/build/companions/slides/chNN" node code/tools/deck_checks/smoke-test.js
 //
-// The deck is rendered by `quarto render slides.qmd` to index.html + slides_files/
-// (non-embedded, because the chalkboard plugin requires external assets). This script
+// Stage 05 renders the deck with `quarto render slides.qmd` to index.html + slides_files/
+// (non-embedded, because the chalkboard plugin requires external assets) and keeps the
+// source out of the folder the site publishes (code/slides.py). This script
 // static-parses the rendered files and asserts structural invariants. Exits 0 on
 // success, 1 on any failure, printing a [✓]/[✗] line per assertion.
 
@@ -30,7 +31,7 @@ function check(name, cond, detail) { results.push({ name, ok: !!cond, detail: de
 // 0. expected bundle files
 check("index.html exists", html !== null);
 check("slides_files/ assets dir exists", fs.existsSync(path.join(BASE, "slides_files")));
-check("slides.qmd source present", fs.existsSync(path.join(BASE, "slides.qmd")));
+check("the source stays out of the site (no slides.qmd)", !fs.existsSync(path.join(BASE, "slides.qmd")));
 check("plots/manifest.json present", fs.existsSync(path.join(BASE, "plots", "manifest.json")));
 
 if (html !== null) {
@@ -107,6 +108,7 @@ if (html !== null) {
 
   // 7. no leaked template markers
   check("no leaked {{ }} substitution markers", !/\{\{[A-Z_]+\}\}/.test(html));
+  check("no unfilled {{< book >}} token", !/\{\{(?:<|&lt;)\s*book\b/.test(html));
 }
 
 let failed = 0;

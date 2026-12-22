@@ -7,7 +7,7 @@
 //
 // Usage (no NODE_PATH needed — Playwright is auto-located):
 //   node math-check.cjs <abs path to index.html>
-//   e.g.  node math-check.cjs "$PWD/slides/ch05/index.html"
+//   e.g.  node code/tools/deck_checks/math-check.cjs "$PWD/build/companions/slides/ch05/index.html"
 // First run only, if Playwright is missing:  npx playwright install chromium
 // Uses the system Chrome (channel:'chrome'); falls back to Playwright's bundled Chromium.
 
