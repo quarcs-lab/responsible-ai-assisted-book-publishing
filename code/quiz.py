@@ -1,44 +1,99 @@
-"""Validate a chapter quiz bank and build the self-contained quiz page (write-quiz).
+"""Quiz banks: validate the quiz of a chapter and build its page (issue #27).
 
-Reads .claude/skills/write-quiz/banks/chNN.json, checks it against the bank schema, prints a
-summary (type mix, answer-position balance) plus cue warnings (patterns that let test-wise
-students guess) and leak hints, and writes <site>/quizzes/chNN.html by inlining the bank
-(base64) into .claude/skills/write-quiz/assets/_template.html. <site> is ../macro102-site, or
-NOTEBOOK_SITE_ROOT when set (e.g. a site worktree).
+A chapter quiz is one bank, companions/quizzes/banks/chNN.json, written with the
+write-quiz skill (.claude/skills/write-quiz/). It holds two sets of questions,
+Practice and Exam, with feedback on every option, and its fact-check,
+companions/quizzes/checks/chNN_factcheck.py, recomputes every number it quotes.
+Stage 05 (code/05_companions.py) turns each bank into one self-contained page,
+build/companions/quizzes/chNN.html, by inlining the bank, base64-encoded, into
+the engine code/assets/quiz-engine.html, together with the identity of the book
+from book.yml. The merge gate (scripts/checks/quizzes.py) runs the same checks,
+so a bank that would not build never merges.
 
-Engine and validator ported from the author's metricsAI book (2026-11-18), restyled to the book
-site's theme; the validation rules are unchanged.
+The page embeds the whole bank, the exam key included, because the engine checks
+the answers in the browser and needs no server. A reader who decodes the page
+can read the key: the quiz is for self-assessment. The bank file, its
+fact-check and its review stay in this private repository.
 
-Usage (from the macro102 root):
-    .venv/bin/python -I .claude/skills/write-quiz/scripts/build_quiz.py 5
-    .venv/bin/python -I .claude/skills/write-quiz/scripts/build_quiz.py 5 --check   # validate only
-    .venv/bin/python -I .claude/skills/write-quiz/scripts/build_quiz.py 5 --bank B.json --out O.html
+The engine and the validator come from the write-quiz skill of the macro102
+repository (v2.1), which ported them from the metricsAI book. The validation
+rules, the cue warnings and the leak hints are unchanged. Standard library only.
 """
 
 from __future__ import annotations
 
-import argparse
-from decimal import Decimal
 import base64
+import html
 import json
 import math
 import re
 import sys
 from collections import Counter
+from decimal import Decimal
 from itertools import groupby
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import quizcommon as Q  # noqa: E402
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import book as B  # noqa: E402
+import chapters as CH  # noqa: E402
+import notebook as NB  # noqa: E402
 
-TEMPLATE = Q.TEMPLATE
+BANKS = Path("companions") / "quizzes" / "banks"
+CHECKS = Path("companions") / "quizzes" / "checks"
+ENGINE = HERE / "assets" / "quiz-engine.html"
+BANK_NAME = re.compile(r"ch\d{2}")
+# The names of the languages in their own words, for the translation menu of the page
+LANGUAGE_NAMES = {"en": "English", "es": "Español", "ja": "日本語", "fr": "Français", "de": "Deutsch",
+                  "pt": "Português", "it": "Italiano", "zh": "中文", "ko": "한국어", "ru": "Русский",
+                  "ar": "العربية", "hi": "हिन्दी", "id": "Bahasa Indonesia", "nl": "Nederlands",
+                  "tr": "Türkçe", "vi": "Tiếng Việt"}
+
+
+def bank_path(root: Path, nn: str) -> Path:
+    return root / BANKS / f"{nn}.json"
+
+
+def check_path(root: Path, nn: str) -> Path:
+    return root / CHECKS / f"{nn}_factcheck.py"
+
+
+def page_name(nn: str) -> str:
+    """Where the page of a quiz lives, relative to the site: quizzes/ch05.html."""
+    return f"quizzes/{nn}.html"
+
+
+def banks(root: Path) -> list[Path]:
+    """Every bank of the book, in name order."""
+    folder = root / BANKS
+    return sorted(folder.glob("*.json")) if folder.is_dir() else []
+
+
+def chapter_slug(book: B.Book, nn: str) -> str | None:
+    """The chapter of the table of contents whose folder name is nn (ch05), if any."""
+    return next((s for s in book.slugs() if CH.nn(s) == nn), None)
+
+
+def chapter_title(source: Path) -> str | None:
+    """The title of a chapter without its number, read as the notebook builder reads it: the first
+    `# ` heading outside a code block. '# 5. The Solow Growth Model' gives 'The Solow Growth Model'."""
+    if not source.is_file():
+        return None
+    fenced = False
+    for line in source.read_text(encoding="utf-8").splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        elif not fenced and (m := NB.TITLE.match(line)):
+            return m.group(2).strip()
+    return None
+
 
 META_KEYS = ("chapter", "chapter_title", "book_title", "minutes", "pass_pct", "n_items")
 SETS = ("practice", "exam")
 TYPES = ("single", "multi", "tf")
 LETTERS = "ABCDEFGH"
 
-# Book-wide quiz policy (see .claude/skills/write-quiz/SKILL.md, decisions of 2026-11-18)
+# Book-wide quiz policy, from macro102 (see .claude/skills/write-quiz/SKILL.md and D-0015)
 MIN_ITEMS, MAX_ITEMS = 20, 40
 PASS_PCT = 80
 MIN_PER_ITEM = 1.5
@@ -116,8 +171,6 @@ def validate(bank: dict) -> list[str]:
             errors.append(f"meta.n_items must be a multiple of 5 in [{MIN_ITEMS}, {MAX_ITEMS}], got {n_items}")
         if meta.get("minutes") != expected_minutes(n_items):
             errors.append(f"meta.minutes must be {expected_minutes(n_items)} for {n_items} items (1.5 min each, rounded up to 5), got {meta.get('minutes')}")
-    if meta.get("book_title") != Q.BOOK_TITLE:
-        errors.append(f"meta.book_title must be {Q.BOOK_TITLE!r}, got {meta.get('book_title')!r}")
     if meta.get("pass_pct") != PASS_PCT:
         errors.append(f"meta.pass_pct must be {PASS_PCT}, got {meta.get('pass_pct')}")
 
@@ -204,7 +257,9 @@ def validate(bank: dict) -> list[str]:
     return errors
 
 
-def summarize(bank: dict) -> None:
+def summarize(bank: dict) -> list[str]:
+    """Type mix and answer-position balance of each set."""
+    lines: list[str] = []
     for set_name in SETS:
         items = bank[set_name]
         types = Counter(item["type"] for item in items)
@@ -219,12 +274,13 @@ def summarize(bank: dict) -> None:
         type_str = ", ".join(f"{t}={types.get(t, 0)}" for t in TYPES)
         pos_str = " ".join(f"{k}:{positions[k]}" for k in sorted(positions))
         tf_str = f"True:{tf.get('True', 0)} False:{tf.get('False', 0)}"
-        print(f"  {set_name:<8} {len(items)} items | {type_str}")
-        print(f"  {'':<8} single correct positions -> {pos_str or '-'} | tf answers -> {tf_str}")
+        lines.append(f"  {set_name:<8} {len(items)} items | {type_str}")
+        lines.append(f"  {'':<8} single correct positions -> {pos_str or '-'} | tf answers -> {tf_str}")
+    return lines
 
 
 def cue_warnings(bank: dict) -> list[str]:
-    """Patterns that let a test-wise student score without the concept (lessons from ch01 reviews)."""
+    """Patterns that let a test-wise student score without the concept (lessons from the macro102 reviews)."""
     warns: list[str] = []
     for set_name in SETS:
         items = bank[set_name]
@@ -318,7 +374,7 @@ def bank_visible_strict(bank: dict) -> dict[str, str]:
 
 
 def cue_hints(bank: dict) -> list[str]:
-    """Heuristic leak detectors (ch03-ch07 reviews). Not counted as warnings: read each one and fix it or
+    """Heuristic leak detectors (macro102 reviews). Not counted as warnings: read each one and fix it or
     justify it in the log. False positives are expected (e.g., a scenario number shared by several items)."""
     hints: list[str] = []
     for set_name in SETS:
@@ -434,66 +490,84 @@ def cue_hints(bank: dict) -> list[str]:
     return list(dict.fromkeys(hints))
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate a quiz bank and build the quiz page.")
-    parser.add_argument("chapter", help="chapter number 1-21 (5, 05 or ch05)")
-    parser.add_argument("--bank", type=Path, help="bank JSON (default .claude/skills/write-quiz/banks/chNN.json)")
-    parser.add_argument("--out", type=Path, help="output HTML (default <site>/quizzes/chNN.html)")
-    parser.add_argument("--check", action="store_true", help="validate and print warnings only; do not write HTML")
-    args = parser.parse_args()
-
-    n = Q.chapter_from_arg(args.chapter)
-    bank_path = args.bank or Q.bank_path(n)
-    out_path = args.out or Q.page_path(n)
-
-    try:
-        bank = json.loads(bank_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"ERROR: cannot read bank {bank_path}: {exc}", file=sys.stderr)
-        return 1
-
+def problems(root: Path, book: B.Book, path: Path, bank: dict) -> list[str]:
+    """Everything wrong with a bank in this book: the schema rules of validate(), and its link to
+    the table of contents, to its chapter and to the title of the book."""
+    nn = path.stem
+    if not BANK_NAME.fullmatch(nn):
+        return [f"{path.name}: a bank is named after a chapter, chNN.json"]
+    slug = chapter_slug(book, nn)
+    if slug is None:
+        return [f"{path.name}: no chapter {nn} in the table of contents of book.yml"]
     errors = validate(bank)
-    if bank.get("meta", {}).get("chapter") != f"{n:02d}":
-        errors.append(f"meta.chapter must be {n:02d!r} for chapter {n}, got {bank.get('meta', {}).get('chapter')!r}")
-    if errors:
-        print(f"ERROR: {bank_path} failed validation ({len(errors)} problem(s)):", file=sys.stderr)
-        for err in errors:
-            print(f"  - {err}", file=sys.stderr)
-        return 1
-
-    print(f"Bank OK: {bank_path}")
-    summarize(bank)
-    warns = cue_warnings(bank)
-    for w in warns:
-        print(f"  WARN {w}")
-    print(f"  cue warnings: {len(warns)}")
-    hints = cue_hints(bank)
-    for h in hints:
-        print(f"  HINT {h}")
-    print(f"  leak hints: {len(hints)} (review each; not blocking)")
-    if args.check:
-        return 0
-
-    payload = json.dumps(bank, ensure_ascii=False, separators=(",", ":"))
-    bank_b64 = base64.b64encode(payload.encode("utf-8")).decode("ascii")
-    title = f"Chapter {n} Quiz · {Q.BOOK_TITLE}"
-
-    template = TEMPLATE.read_text(encoding="utf-8")
-    fills = {"{{BANK_B64}}": bank_b64, "{{TITLE}}": title,
-             "{{CHAPTER_URL}}": Q.chapter_rel_url(n), "{{CHAPTER_NUM}}": str(n)}
-    for placeholder in fills:
-        if placeholder not in template:
-            print(f"ERROR: template is missing {placeholder}", file=sys.stderr)
-            return 1
-    html = template
-    for placeholder, value in fills.items():
-        html = html.replace(placeholder, value)
-
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(html, encoding="utf-8")
-    print(f"Wrote {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
-    return 0
+    meta = bank.get("meta") if isinstance(bank.get("meta"), dict) else {}
+    if meta.get("chapter") != nn[2:]:
+        errors.append(f"meta.chapter must be {nn[2:]!r}, the chapter of {path.name}, got {meta.get('chapter')!r}")
+    title = chapter_title(CH.source(root, slug))
+    if meta.get("chapter_title") != title:
+        errors.append(f"meta.chapter_title must be {title!r}, the title of src/{slug}.qmd, "
+                      f"got {meta.get('chapter_title')!r}")
+    if meta.get("book_title") != book.title:
+        errors.append(f"meta.book_title must be {book.title!r}, the title in book.yml, got {meta.get('book_title')!r}")
+    return errors
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+def load(path: Path) -> dict:
+    """A bank, read as JSON; a file that does not parse raises ValueError with its name."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"{path.name}: cannot read the bank: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name}: a bank is a JSON object")
+    return data
+
+
+def languages(book: B.Book) -> list[str]:
+    """The language of the book first, then the translations book.yml turns on."""
+    return [book.language] + [code for code in book.languages if code != book.language]
+
+
+def script_json(data: dict) -> str:
+    """JSON that is safe inside a script element."""
+    text = json.dumps(data, sort_keys=True, ensure_ascii=True)
+    return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+def language_menu(codes: list[str]) -> str:
+    """The buttons of the translation menu; the engine hides the menu when there is only one."""
+    rows = []
+    for i, code in enumerate(codes):
+        name = html.escape(LANGUAGE_NAMES.get(code, code.upper()))
+        rows.append(f'          <button type="button" role="menuitemradio" lang="{code}" data-lang="{code}" '
+                    f'aria-checked="{"true" if i == 0 else "false"}">{name}'
+                    '<i class="fa-solid fa-check" aria-hidden="true"></i></button>')
+    return "\n".join(rows)
+
+
+def page(book: B.Book, slug: str, bank: dict, engine: Path = ENGINE) -> str:
+    """The quiz page of a chapter: the engine with the bank and the identity of the book filled in.
+    Every placeholder is filled in one pass, so a value can never bring in another placeholder."""
+    number = CH.label(slug)
+    codes = languages(book)
+    fills = {
+        "BANK_B64": base64.b64encode(json.dumps(bank, ensure_ascii=False, separators=(",", ":"))
+                                     .encode("utf-8")).decode("ascii"),
+        "BOOK_JSON": script_json({"author": book.author, "subtitle": book.subtitle, "languages": codes,
+                                  "storage": book.site.repo.split("/")[-1]}),
+        "TITLE": html.escape(f"Chapter {number} Quiz · {book.title}"),
+        "BOOK_TITLE": html.escape(book.title),
+        "AUTHOR": html.escape(book.author),
+        "YEAR": str(book.year),
+        "LICENSE": html.escape(book.license_content),
+        "LICENSE_URL": html.escape(book.license_content_url),
+        "LANG": html.escape(book.language),
+        "LANG_MENU": language_menu(codes),
+        "CHAPTER_URL": f"../notebooks/{slug}.html",
+        "CHAPTER_NUM": number,
+    }
+    template = engine.read_text(encoding="utf-8")
+    found = set(re.findall(r"\{\{([A-Z_0-9]+)\}\}", template))
+    if found != set(fills):
+        raise ValueError(f"{engine.name}: placeholders {sorted(found)} do not match the fills {sorted(fills)}")
+    return re.sub(r"\{\{([A-Z_0-9]+)\}\}", lambda m: fills[m.group(1)], template)

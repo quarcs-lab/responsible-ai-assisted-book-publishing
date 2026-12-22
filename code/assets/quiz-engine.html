@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{LANG}}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,8 +23,8 @@
 })();
 </script>
 <style>
-/* The book's palette (macro102-site/_includes/theme-light.scss and theme-dark.scss): cover blue, teal and
-   gold. Light = the chapter PDFs' blue/teal; dark (the book's default) = the cover's navy. */
+/* The book's palette (site/_includes/theme-light.scss and theme-dark.scss): blue, teal and gold.
+   Light is the blue and teal of the chapters; dark, the default, is the navy of the dark theme. */
 :root {
   --cyan: #16528c;
   --cyan-soft: #6cc6f7;
@@ -121,7 +121,7 @@ html:not([data-theme="dark"]) .book-nav a { border-color: #008070; color: #16528
 .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 
-/* ===== Translate (Google Translate drives EN/ES/JA; its own UI stays hidden) ===== */
+/* ===== Translate (Google Translate drives the languages of book.yml; its own UI stays hidden) ===== */
 .lang-wrap { position: relative; }
 .lang-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 130; min-width: 150px; padding: 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); box-shadow: var(--shadow); }
 .lang-menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem; padding: .5rem .7rem; border: 0; border-radius: 8px; background: transparent; color: var(--text); font-size: .92rem; text-align: left; cursor: pointer; }
@@ -456,9 +456,9 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
 
 <header class="app-header">
   <div class="app-header-inner">
-    <a class="brand" href="../index.html" title="Data Science and Macroeconomic Models">
+    <a class="brand" href="../index.html" title="{{BOOK_TITLE}}">
       <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-      <span class="brand-title notranslate" translate="no">Data Science and Macroeconomic Models</span>
+      <span class="brand-title notranslate" translate="no">{{BOOK_TITLE}}</span>
       <span class="brand-sub" id="brand-sub">Quiz</span>
     </a>
     <div class="header-actions">
@@ -467,9 +467,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
           <i class="fa-solid fa-globe" aria-hidden="true"></i><span class="lang-code" id="lang-code" hidden></span>
         </button>
         <div class="lang-menu" id="lang-menu" role="menu" aria-label="Language" hidden>
-          <button type="button" role="menuitemradio" lang="en" data-lang="en" aria-checked="true">English<i class="fa-solid fa-check" aria-hidden="true"></i></button>
-          <button type="button" role="menuitemradio" lang="es" data-lang="es" aria-checked="false">Español<i class="fa-solid fa-check" aria-hidden="true"></i></button>
-          <button type="button" role="menuitemradio" lang="ja" data-lang="ja" aria-checked="false">日本語<i class="fa-solid fa-check" aria-hidden="true"></i></button>
+{{LANG_MENU}}
         </div>
       </div>
       <button type="button" class="icon-btn" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
@@ -481,7 +479,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
 
 <!-- Shown only while a machine translation is active; Google translates it too. -->
 <div class="mt-notice" id="mt-notice" hidden>
-  <div class="mt-notice-inner"><i class="fa-solid fa-language" aria-hidden="true"></i><span>Machine translation by Google. The English version is authoritative.</span></div>
+  <div class="mt-notice-inner"><i class="fa-solid fa-language" aria-hidden="true"></i><span>Machine translation by Google. The original version is authoritative.</span></div>
 </div>
 <div id="google_translate_element" hidden></div>
 
@@ -513,9 +511,6 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
     <nav class="book-nav" aria-label="Book navigation">
       <a href="{{CHAPTER_URL}}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Chapter {{CHAPTER_NUM}}</span></a>
       <a href="../index.html"><i class="fa-solid fa-book" aria-hidden="true"></i><span>The book</span></a>
-      <a href="../apps/pwt-snapshots.html"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i><span>PWT snapshots</span></a>
-      <a href="../apps/weo-snapshots.html"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>WEO snapshots</span></a>
-      <a href="../apps/gmd-snapshots.html"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>GMD snapshots</span></a>
     </nav>
     <div class="card hero">
       <span class="chip"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span id="w-chapter">Chapter</span></span>
@@ -650,7 +645,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
   </section>
 </main>
 
-<footer class="site-footer">© 2026 Carlos Mendez · <a href="../index.html">Data Science and Macroeconomic Models</a> · Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
+<footer class="site-footer">© {{YEAR}} {{AUTHOR}} · <a href="../index.html">{{BOOK_TITLE}}</a> · Licensed under <a href="{{LICENSE_URL}}">{{LICENSE}}</a></footer>
 
 <!-- Printable block: the only thing that prints. Never contains questions or answers. -->
 <div id="print-area" class="notranslate" translate="no"><div class="print-empty">Finish the exam to print your report or certificate.</div></div>
@@ -671,6 +666,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
 <div class="sr-only" id="sr-live" aria-live="polite"></div>
 
 <script id="quiz-bank" type="text/plain">{{BANK_B64}}</script>
+<script id="quiz-book" type="application/json">{{BOOK_JSON}}</script>
 <script>
 (function () {
   "use strict";
@@ -709,10 +705,11 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
     return;
   }
   const META = BANK.meta;
+  const BOOK = JSON.parse($("quiz-book").textContent);
   const CH_NUM = String(parseInt(META.chapter, 10));
   const TOTAL_SEC = Math.round(META.minutes * 60);
   const PASS = META.pass_pct;
-  const ATTEMPT_KEY = "macro102.quiz.ch" + META.chapter + ".examAttempts";
+  const ATTEMPT_KEY = BOOK.storage + ".quiz.ch" + META.chapter + ".examAttempts";
   let memAttempts = 0; // fallback when storage is blocked
 
   function getAttempts() {
@@ -816,7 +813,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
 
   function initWelcome() {
     const nP = BANK.practice.length, nE = BANK.exam.length;
-    document.title = "Chapter " + CH_NUM + " Quiz · Data Science and Macroeconomic Models";
+    document.title = "Chapter " + CH_NUM + " Quiz · " + META.book_title;
     $("brand-sub").textContent = "Chapter " + CH_NUM + " Quiz";
     $("w-chapter").textContent = "Chapter " + CH_NUM + " · Quiz";
     $("w-title").textContent = META.chapter_title;
@@ -1386,7 +1383,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
       "<div><small>Time used</small><span>" + esc(d.used) + "</span></div>" +
       "<div><small>Attempt</small><span>" + esc(d.attempt) + "</span></div>" +
       "</div>" +
-      '<div class="cert-footer">An AI-powered Python companion to intermediate macroeconomics · Carlos Mendez</div>' +
+      '<div class="cert-footer">' + esc(BOOK.subtitle || META.book_title) + " · " + esc(BOOK.author) + '</div>' +
       "</div></div></div>";
   }
 
@@ -1408,7 +1405,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
       "<h1>Chapter " + esc(CH_NUM) + " Exam Report — " + esc(META.chapter_title) + "</h1>" +
       '<table class="report-table"><tbody>' + rows.map((r) => "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>").join("") + "</tbody></table>" +
       '<p class="report-note">This report summarizes one exam attempt. It does not include the questions or answers. A score of ' + PASS + "% or more earns the chapter certificate; retakes are unlimited.</p>" +
-      '<div class="report-footer"><span>' + esc(META.book_title) + " · Carlos Mendez</span><span>Generated " + esc(d.date) + "</span></div>" +
+      '<div class="report-footer"><span>' + esc(META.book_title) + " · " + esc(BOOK.author) + "</span><span>Generated " + esc(d.date) + "</span></div>" +
       "</div>";
   }
 
@@ -1439,13 +1436,17 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
 })();
 </script>
 <script>
-/* ---------- Translate: globe menu (EN/ES/JA) driving a hidden Google Translate element ----------
+/* ---------- Translate: globe menu driving a hidden Google Translate element ----------
+   The languages are those of book.yml, the book's own language first. With none turned on, the
+   globe is hidden and Google's script is never loaded.
    Startup language: this page's own choice (localStorage "quizLanguage"), else the website's
    saved language ("language"). The quiz never writes the website's key. Google's "googtrans"
    cookie is shared with the online book, so it is restored to its prior value after each switch. */
 (function () {
   "use strict";
-  var LANGS = ["en", "es", "ja"];
+  var LANGS = JSON.parse(document.getElementById("quiz-book").textContent).languages;
+  var BASE = LANGS[0];
+  if (LANGS.length < 2) { document.getElementById("lang-toggle").closest(".lang-wrap").hidden = true; return; }
   var QUIZ_KEY = "quizLanguage", SITE_KEY = "language";
   var $ = function (id) { return document.getElementById(id); };
   var get = function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } };
@@ -1453,8 +1454,8 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
   var btn = $("lang-toggle"), menu = $("lang-menu"), items = menu.querySelectorAll("[data-lang]");
 
   var own = get(QUIZ_KEY), site = get(SITE_KEY);
-  var current = "en";
-  var wanted = LANGS.indexOf(own) >= 0 ? own : LANGS.indexOf(site) >= 0 ? site : "en";
+  var current = BASE;
+  var wanted = LANGS.indexOf(own) >= 0 ? own : LANGS.indexOf(site) >= 0 ? site : BASE;
 
   /* googtrans cookie: remember the book's value, set ours only while Google needs it. */
   var cookieRe = /(?:^|;\s*)googtrans=([^;]*)/;
@@ -1464,15 +1465,15 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
     document.cookie = exp;
     if (location.hostname) { document.cookie = exp + "; domain=" + location.hostname; document.cookie = exp + "; domain=." + location.hostname; }
   }
-  function setCookie(lang) { clearCookie(); if (lang !== "en") document.cookie = "googtrans=/en/" + lang + "; path=/"; }
+  function setCookie(lang) { clearCookie(); if (lang !== BASE) document.cookie = "googtrans=/" + BASE + "/" + lang + "; path=/"; }
   function restoreCookie() { clearCookie(); if (priorCookie) document.cookie = "googtrans=" + priorCookie + "; path=/"; }
 
   function reflect(lang) {
     current = lang;
     items.forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-lang") === lang)); });
-    $("lang-code").hidden = lang === "en";
+    $("lang-code").hidden = lang === BASE;
     $("lang-code").textContent = lang.toUpperCase();
-    $("mt-notice").hidden = lang === "en";
+    $("mt-notice").hidden = lang === BASE;
   }
 
   function combo() { return document.querySelector("#google_translate_element select.goog-te-combo"); }
@@ -1500,11 +1501,11 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
   function refresh() {
     if (busy) { again = true; return; }
     var c = combo();
-    if (current === "en" || !c) return;
+    if (current === BASE || !c) return;
     busy = true;
     showOriginal();
     setTimeout(function () {
-      if (current !== "en") { c.value = current; c.dispatchEvent(new Event("change")); }
+      if (current !== BASE) { c.value = current; c.dispatchEvent(new Event("change")); }
       setTimeout(function () {
         busy = false;
         restoreCookie();
@@ -1513,7 +1514,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
     }, 50);
   }
   window.quizRetranslate = function () {
-    if (current === "en") return;
+    if (current === BASE) return;
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(refresh, 200);
   };
@@ -1522,7 +1523,7 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
     if (lang === current) return;
     setCookie(lang);
     reflect(lang);
-    if (lang === "en") { showOriginal(); setTimeout(restoreCookie, 400); return; }
+    if (lang === BASE) { showOriginal(); setTimeout(restoreCookie, 400); return; }
     whenReady(function (c) {
       c.value = lang;
       c.dispatchEvent(new Event("change"));
@@ -1558,11 +1559,11 @@ html[data-theme="dark"] .toast.warn i { color: #a14a00; }
 
   /* Load Google's engine; if it can't load (offline, blocked) hide the globe entirely. */
   window.googleTranslateElementInit = function () {
-    new google.translate.TranslateElement({ pageLanguage: "en", includedLanguages: "en,es,ja", autoDisplay: false }, "google_translate_element");
-    if (wanted !== "en") apply(wanted);
+    new google.translate.TranslateElement({ pageLanguage: BASE, includedLanguages: LANGS.join(","), autoDisplay: false }, "google_translate_element");
+    if (wanted !== BASE) apply(wanted);
     else restoreCookie();
   };
-  if (wanted !== "en") setCookie(wanted); else clearCookie();
+  if (wanted !== BASE) setCookie(wanted); else clearCookie();
   var s = document.createElement("script");
   s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
   s.async = true;
