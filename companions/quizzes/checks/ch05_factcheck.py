@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Fact-check for .claude/skills/write-quiz/banks/ch05.json: every number and model claim in the bank.
+"""Fact-check for companions/quizzes/banks/ch05.json: every number and model claim in the bank.
 
-Chapter 5, The Solow Growth Model (source: macro102-site/src/ch05-the-solow-growth-model.qmd).
+Chapter 5, The Solow Growth Model (source: src/ch05-the-solow-growth-model.qmd).
+Ported with its bank from the write-quiz skill of macro102, where both were written and reviewed;
+only the paths, and the pointers into the chapter, changed. The merge gate runs it
+(scripts/checks/quizzes.py).
 The quiz quotes no real-data numbers; every number below is a model computation.
 
-Run (from the macro102 root):
-    .venv/bin/python -I .claude/skills/write-quiz/checks/ch05_factcheck.py      (exit 1 on any failure)
+Run (from the root of the repository):
+    .venv/bin/python -I companions/quizzes/checks/ch05_factcheck.py      (exit 1 on any failure)
 """
 
 import json
@@ -16,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 CHAPTER = "ch05"
-SKILL_DIR = Path(__file__).resolve().parents[1]
+QUIZZES = Path(__file__).resolve().parents[1]
 
 checks: dict[str, bool] = {}
 
@@ -34,9 +37,9 @@ def nearest(value: float, options: list[float]) -> float:
 
 
 # ---------------------------------------------------------------- 0. CHAPTER CONSTANTS
-# Islandia (Model overview, Key result: the steady state, qmd line ~182): s = 0.4, d = 0.1, A = 1
+# Islandia (Key result: the steady state): s = 0.4, d = 0.1, A = 1
 S0, D0, A0 = 0.4, 0.1, 1.0
-# Population growth block (Key result with population growth, qmd line ~329): n = 0.02, d = 0.08
+# Population growth (Key result: the Solow model with population growth): n = 0.02, d = 0.08
 
 
 # ---------------------------------------------------------------- 1. FACTS (the chapter's Key results)
@@ -84,7 +87,7 @@ def simulate(k0, s_path, A=1.0, d=0.1, n=0.0, years=400):
 
 
 print("Islandia: k* =", k_star(S0), " y* =", y_star(S0), " c* =", c_star(S0))
-check("Islandia k* = 8, y* = 2, c* = 1.2 (qmd ~182)", np.isclose(k_star(S0), 8) and np.isclose(y_star(S0), 2)
+check("Islandia k* = 8, y* = 2, c* = 1.2 (Key result: the steady state)", np.isclose(k_star(S0), 8) and np.isclose(y_star(S0), 2)
       and np.isclose(c_star(S0), 1.2))
 
 # ---------------------------------------------------------------- 2. CHECKS (one per number in the bank)
@@ -263,7 +266,7 @@ check("E20: capital recovers with an unchanged investment rate", ks_e[-1] > ks_e
 check("P20 output falls to 0.79 of y*", f2(0.5 ** (1 / 3)) == "0.79")
 
 # ---------------------------------------------------------------- report
-bank = json.loads((SKILL_DIR / "banks" / f"{CHAPTER}.json").read_text(encoding="utf-8"))
+bank = json.loads((QUIZZES / "banks" / f"{CHAPTER}.json").read_text(encoding="utf-8"))
 for label, ok in checks.items():
     print(("OK  " if ok else "FAIL"), label)
 nums = set()

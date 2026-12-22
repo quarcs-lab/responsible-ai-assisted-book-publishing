@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Fact-check for .claude/skills/write-quiz/banks/ch01.json: every number and model claim in the bank.
+"""Fact-check for companions/quizzes/banks/ch01.json: every number and model claim in the bank.
 
-Chapter 1, Introduction to Macroeconomics (source: macro102-site/src/ch01-introduction-to-macroeconomics.qmd).
+Chapter 1, Introduction to Macroeconomics (source: src/ch01-introduction-to-macroeconomics.qmd).
+Ported with its bank from the write-quiz skill of macro102, where both were written and reviewed;
+only the paths, and the pointers into the chapter, changed. The merge gate runs it
+(scripts/checks/quizzes.py).
 The quiz quotes no real-data numbers; every number below is a measurement identity, a growth computation,
 or a computation with the labor-market model.
 
-Run (from the macro102 root):
-    .venv/bin/python -I .claude/skills/write-quiz/checks/ch01_factcheck.py      (exit 1 on any failure)
+Run (from the root of the repository):
+    .venv/bin/python -I companions/quizzes/checks/ch01_factcheck.py      (exit 1 on any failure)
 """
 
 import json
@@ -18,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 CHAPTER = "ch01"
-SKILL_DIR = Path(__file__).resolve().parents[1]
+QUIZZES = Path(__file__).resolve().parents[1]
 
 checks: dict[str, bool] = {}
 
@@ -36,9 +39,10 @@ def nearest(value: float, options: list[float]) -> float:
 
 
 # ---------------------------------------------------------------- 0. CHAPTER CONSTANTS
-# Labor-market baseline (Key result: the equilibrium wage and employment, qmd line ~322): a = 2, l = 30, f = 60
+# Labor-market baseline (Key result: the equilibrium wage and employment): a = 2, l = 30, f = 60
 A0, L0, F0 = 2.0, 30.0, 60.0
-# Compound growth example (qmd ~191): 2 percent for 100 years -> 7.2; rule of 70 at 2 percent -> 35 (qmd ~219)
+# Compound growth (Key result: compound growth): 2 percent for 100 years -> 7.2; rule of 70 at 2 percent -> 35
+# (Key result: the average growth rate and the rule of 70)
 
 
 # ---------------------------------------------------------------- 1. FACTS (the chapter's Key results)
@@ -96,8 +100,8 @@ def outcomes(a, l, f, wmin=0.0):
 
 ws0, Ls0 = w_star(A0, L0, F0), L_star(A0, L0, F0)
 print(f"baseline w* = {ws0}, L* = {Ls0}")
-check("baseline w* = 10, L* = 50 (qmd ~322)", ws0 == 10 and Ls0 == 50)
-check("chapter: 2% for 100 years -> 7.2 (qmd ~191)", f1(grow(1, 0.02, 100)) == "7.2")
+check("baseline w* = 10, L* = 50 (Key result: the equilibrium wage and employment)", ws0 == 10 and Ls0 == 50)
+check("chapter: 2% for 100 years -> 7.2 (Key result: compound growth)", f1(grow(1, 0.02, 100)) == "7.2")
 
 # ---------------------------------------------------------------- 2. CHECKS (one per number in the bank)
 # P02 / E02: growth of a ratio and factors of a ratio
@@ -281,7 +285,7 @@ check("E30 E: a faster R (3%) lengthens catch-up", math.log(4) / (math.log(1.056
 check("P30 D (false): A does catch up", Tp > 0 and math.isfinite(Tp))
 
 # ---------------------------------------------------------------- report
-bank = json.loads((SKILL_DIR / "banks" / f"{CHAPTER}.json").read_text(encoding="utf-8"))
+bank = json.loads((QUIZZES / "banks" / f"{CHAPTER}.json").read_text(encoding="utf-8"))
 for label, ok in checks.items():
     print(("OK  " if ok else "FAIL"), label)
 nums = set()

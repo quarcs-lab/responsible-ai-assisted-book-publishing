@@ -2,7 +2,7 @@
   "meta": {
     "chapter": "05",
     "chapter_title": "The Solow Growth Model",
-    "book_title": "Data Science and Macroeconomic Models",
+    "book_title": "Sample Book",
     "minutes": 30,
     "pass_pct": 80,
     "n_items": 20
@@ -154,7 +154,7 @@
       "concept": "Income gaps across countries (Model overview, Step 6)",
       "stem": "Two countries have the same investment and depreciation rates, but the first is twice as productive, \\( \\bar A_1 = 2\\bar A_2 \\). How many times richer is it in the steady state?",
       "options": [
-        {"text": "2.00 times", "correct": false, "feedback": "This counts only the direct effect of productivity, the exponent 1 of the production model of Chapter 4."},
+        {"text": "2.00 times", "correct": false, "feedback": "This counts only the direct effect of productivity, the exponent 1 of the production model of Chapter 4 of the original book."},
         {"text": "2.83 times", "correct": true, "feedback": "Correct. \\( (\\bar A_1/\\bar A_2)^{3/2} = 2^{3/2} \\approx 2.83 \\): twice from the direct effect, and about 1.41 times more from the extra capital that productivity pays for."},
         {"text": "1.41 times", "correct": false, "feedback": "This uses the exponent 1/2; in equation (7) productivity enters with 3/2."},
         {"text": "4.00 times", "correct": false, "feedback": "This uses an exponent of 2; in equation (7) productivity enters with 3/2."}
