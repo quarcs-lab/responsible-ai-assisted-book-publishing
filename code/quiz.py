@@ -60,7 +60,7 @@ def check_path(root: Path, nn: str) -> Path:
 
 def page_name(nn: str) -> str:
     """Where the page of a quiz lives, relative to the site: quizzes/ch05.html."""
-    return f"quizzes/{nn}.html"
+    return CH.QUIZ_PAGE.format(nn=nn)
 
 
 def banks(root: Path) -> list[Path]:

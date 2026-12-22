@@ -19,6 +19,9 @@ stage 02 fills from book.yml:
     {{< book data_page_url >}}  https://github.com/<site repo>/blob/<branch>/data/<nn>/, where
                              a reader sees a data file or the data notes on GitHub
     {{< book colab_url >}}   the address that opens this notebook in Colab
+    {{< book quiz_url >}}    the address of the quiz page of this chapter, which stage 05
+                             builds from companions/quizzes/banks/<nn>.json; the merge gate
+                             refuses a chapter that uses it without a bank
     {{< book site_url >}}    the address of the website
     {{< book chapter >}}     the chapter number (5) or appendix letter (A)
 
@@ -36,6 +39,7 @@ import book as B  # noqa: E402
 
 TOKEN = re.compile(r"\{\{<\s*book\s+([A-Za-z_]+)\s*>\}\}")
 SLUG = re.compile(r"(ch(\d{2})|app([A-Z]))-[a-z0-9]+(?:-[a-z0-9]+)*")
+QUIZ_PAGE = "quizzes/{nn}.html"   # the quiz of a chapter, relative to the site (stage 05)
 
 
 def load(root: Path = ROOT) -> B.Book:
@@ -93,6 +97,7 @@ def tokens(book: B.Book, slug: str) -> dict[str, str]:
         "colab_url": (f"https://colab.research.google.com/github/{site.repo}/blob/"
                       f"{site.branch}/notebooks/{slug}.ipynb"),
         "site_url": site.url,
+        "quiz_url": site.url.rstrip("/") + "/" + QUIZ_PAGE.format(nn=nn(slug)),
         "chapter": label(slug),
     }
 

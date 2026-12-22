@@ -165,6 +165,13 @@ def test_the_translation_menu_follows_book_yml(book):
     assert three.count('role="menuitemradio"') == 3 and ">Español<" in three and ">日本語<" in three
 
 
+def test_the_token_quiz_url_points_where_stage_05_puts_the_page(book):
+    loaded = quiz.B.load(book / "book.yml", root=book)
+    url = quiz.CH.tokens(loaded, "ch01-alpha")["quiz_url"]
+    assert url == loaded.site.url.rstrip("/") + "/" + quiz.page_name("ch01")
+    assert url.endswith("/quizzes/ch01.html") and "//quizzes" not in url
+
+
 # --------------------------------------------------------------------------- stage 06
 def test_stage_06_puts_the_quiz_on_the_site_and_names_it_in_the_hub(book):
     with_notebooks(book)
