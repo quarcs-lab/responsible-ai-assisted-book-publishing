@@ -272,3 +272,28 @@ def test_the_token_slides_url_points_where_stage_05_puts_the_deck(book):
     url = S.CH.tokens(load(book), "ch01-alpha")["slides_url"]
     assert url == "https://example-org.github.io/fixture-site/" + S.site_folder("ch01") + "/"
     assert S.site_folder("ch01") == "slides/ch01"
+
+
+def test_a_deck_has_the_chapter_tokens_the_book_title_and_the_chapter_page(book):
+    sys.path.insert(0, str(REPO / "code"))
+    import ai_layer as AI
+    loaded = load(book)
+    values = S.tokens(loaded, "ch01-alpha")
+    assert values["title"] == loaded.title
+    assert values["chapter_url"] == AI.chapter_url(loaded, "ch01-alpha")
+    assert values["colab_url"] == S.CH.tokens(loaded, "ch01-alpha")["colab_url"]
+
+
+def test_the_deck_is_rendered_with_its_tokens_filled(book):
+    path = deck(book, body="[{{< book title >}}, Chapter {{< book chapter >}}]({{< book chapter_url >}})\n",
+                front=NO_MAP)
+    assert S.problems(book, load(book), path) == []
+    text = S.files(book, load(book), path)["slides.qmd"].decode()
+    assert "[Fixture Book, Chapter 1](https://example-org.github.io/fixture-site/notebooks/ch01-alpha.html)" in text
+    assert "{{<" not in text
+
+
+def test_an_unknown_token_is_a_problem(book):
+    path = deck(book, body="{{< book author >}}\n", front=NO_MAP)
+    found = S.problems(book, load(book), path)
+    assert len(found) == 1 and found[0].startswith("it uses the token author, which a deck does not have")

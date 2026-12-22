@@ -10,7 +10,9 @@ figures. Model widgets (ipywidgets) save no output; their `website` cell is the 
 This module pulls that JSON out, re-themes it for the dark canvas of the deck, and gives
 stage 05 every file of a deck folder:
 
-  slides.qmd                    the source, from companions/slides/chNN/
+  slides.qmd                    the source, from companions/slides/chNN/, with its tokens
+                                filled: {{< book KEY >}} takes the tokens of a chapter, plus
+                                title (the book) and chapter_url (the chapter page)
   _quarto.yml, site-brand.scss, title-slide.html, live-plot.html, figure-zoom.html
                                 the theme and partials every deck shares, from code/assets/slides/
   plots/<plot_id>.js            window.DECK_PLOTS["<plot_id>"] = {...}
@@ -497,10 +499,19 @@ def front_matter(text: str) -> dict:
 PLOT_REF = re.compile(r'data-fig="([^"]+)"|src="plots/([^"]+)\.js"')
 
 
+def tokens(book: B.Book, slug: str) -> dict[str, str]:
+    """The {{< book KEY >}} tokens a deck may use: those of its chapter (code/chapters.py), the
+    title of the book and the address of the chapter page (as code/ai_layer.py writes it)."""
+    values = CH.tokens(book, slug)
+    values["title"] = book.title
+    values["chapter_url"] = f"{book.site.url.rstrip('/')}/notebooks/{slug}.html"
+    return values
+
+
 def problems(root: Path, book: B.Book, path: Path) -> list[str]:
     """What stops a deck from being built: its folder names no entry of the table of contents, its
-    notebook is missing, it draws a plot its notebook does not hold, or it shows a mind map that
-    does not exist."""
+    notebook is missing, it draws a plot its notebook does not hold, it shows a mind map that
+    does not exist, or it uses a token a deck does not have."""
     nn = path.parent.name
     slug = chapter_slug(book, nn)
     if slug is None:
@@ -522,15 +533,20 @@ def problems(root: Path, book: B.Book, path: Path) -> list[str]:
                        f"(its plots: {', '.join(sorted(ids)) or 'none'})")
     if (meta.get("visual-summary") == MINDMAP or MINDMAP in text) and mindmap(root, slug) is None:
         out.append(f"it shows {MINDMAP}, but there is no companions/mindmaps/{slug}-v<K>.webp")
+    known = tokens(book, slug)
+    for name in CH.fill(text, known)[1]:
+        out.append(f"it uses the token {name}, which a deck does not have "
+                   f"(a deck has: {', '.join(sorted(known))})")
     return list(dict.fromkeys(out))
 
 
 def files(root: Path, book: B.Book, path: Path) -> dict[str, bytes]:
-    """Every file of a deck folder before the render, by its path in the folder."""
+    """Every file of a deck folder before the render, by its path in the folder; the tokens of
+    slides.qmd are filled."""
     nn = path.parent.name
     slug = chapter_slug(book, nn)
     text = path.read_text(encoding="utf-8")
-    out = {"slides.qmd": text.encode("utf-8")}
+    out = {"slides.qmd": CH.fill(text, tokens(book, slug))[0].encode("utf-8")}
     out.update({name: (ASSETS / name).read_bytes() for name in ASSET_FILES})
     out.update(plot_files(collect(CH.notebook(root, slug), appendix=nn.startswith("app"))))
     image = mindmap(root, slug)
