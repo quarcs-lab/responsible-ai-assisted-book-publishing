@@ -156,3 +156,16 @@ Template:
   Verified: pytest passes, the checks runner exits 0, the pipeline renders both decks, and a second run finds every stage up to date.
   The browser checks passed on both decks (26 of 26 smoke checks, math on every slide, 19 live plots that answer), and the screenshots were looked at.
   Two things still need an eye: the decks presented in a room, and the numbers of the decks that a printed output holds, which were not each read in context.
+- **Each sample chapter has a Data Apps page and a Model Apps page (#31, D-0017).**
+  The write-data-apps and write-model-apps skills of macro102 came over with the four configurations of Chapters 1 and 5.
+  Each file was first copied byte for byte, so every later change reads as a diff against the original.
+  `code/apps.py` now does the work of both builders, and stage 05 builds and renders every page with Quarto, in the format of the site.
+  Stage 06 puts the pages on the site, lists them on the hub, and names them in the files for AI.
+  Two new tokens give a chapter the addresses of its pages, and both chapters now show a teal Data Apps badge and an orange Model Apps badge.
+  A new gate refuses a page that would not build or shows a number that neither its notebook nor its chart holds.
+  It shares its number trace with the slides gate.
+  It found no such number in the sample pages, and each of the 14 numbers it read was checked against its source, as was the math it does not read.
+  A style pass rewrote six possessives in the text of the pages.
+  A write-apps skill tells an author how to write, check and link the pages of a chapter, and a browser check can be rerun on any page.
+  The browser check passed on all four pages at desktop and phone width, with 28 controls that change their charts, and the screenshots were looked at.
+  They showed three chapter figures that crowd at phone width, on the chapter pages as well, which is a matter for the chapters.

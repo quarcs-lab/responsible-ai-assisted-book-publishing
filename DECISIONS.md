@@ -446,3 +446,45 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
   The deck put the investment rate of Korea in the 1950s at 13 percent, where the sample prints 14, and the gate passed it.
   A trace that reads each number in its sentence would replace it.
 - **Trail:** Issue #29; commits `1ef5d47` (stage 05 and 06), `33aa88e` (the token `slides_url`), `b6d04a6` (the gate), `f449dde` (the figure declaration), `683f56a` (the deck tokens), `410a864` (the decks adapted) and `bb5d0ad` (the gate in the runner); `code/slides.py`, `code/05_companions.py`, `scripts/checks/slides.py`, `scripts/checks/README.md`.
+
+## D-0017: An app page is built and rendered by stage 05 from one committed configuration, and every number of its text must trace to its notebook or its chart
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** The Data Apps page and the Model Apps page of a chapter are each one committed configuration, `companions/apps/data_apps/chNN.json` or `companions/apps/model_apps/chNN.json`.
+  Stage 05 builds each page from its configuration and the saved charts of the notebook, with `code/apps.py`.
+  It renders the page with Quarto on its own, in the format of the site, into `build/companions/apps/`, and stage 06 puts it on the site.
+  The merge gate refuses a configuration that stage 05 would refuse, and a chapter that links a page it lacks.
+  It also refuses a number in a title, hint, `where` line or takeaway that neither the notebook nor the chart of the entry holds.
+  It reads those numbers with the trace that the slides gate uses.
+- **Context / question:** The pages come from the write-data-apps and write-model-apps skills of macro102.
+  There two scripts wrote each page as a notebook into the site repository, where it was committed, and edited the badges and `_quarto.yml`.
+  The publish script rendered the pages before the book, and the configurations lived in the folders of the skills.
+  There the numbers of a page were checked by the agent that wrote it.
+  This template assembles its site from sources, and every number it publishes must trace to code.
+  How should a page be built, where does its configuration live, and what should the gate ask of its numbers?
+- **Alternatives rejected:**
+  - Commit the generated page notebooks, as macro102 does: the four pages of the sample hold 0.11 to 1.66 MB each of copied outputs.
+    Those copies drift from their notebook, and no reviewer reads them.
+  - Let the render of the book render the pages, listed under `project.render`: a Quarto book renders only its chapters.
+    A probe showed that it skips any other page in silence.
+  - Make the pages chapters or appendices of the book: they would enter the sidebar and the numbering, which macro102 keeps them out of.
+  - Keep two builders and two gates, one for each kind: the two pages share the walk of the notebook, the frame, the render and the trace.
+    So one module serves both.
+  - Ask a number read off a chart to declare its figure, as a deck does: an entry describes the one chart it names, so the declaration would repeat the entry.
+  - No number rule for the pages: a takeaway that names a rate the chart never draws would ship, the drift the book exists to prevent.
+  - Read the math of an entry too: its equations hold the exponents and constants of the model, which no output prints.
+- **Rationale:** One source per page keeps the review of a page to its words.
+  Stage 05 builds every page on every run, so a page can never go stale after a notebook changes, which macro102 had to check separately.
+  The render on its own takes 4 to 5 seconds a page with the pinned Quarto that CI installs already.
+  On the four sample pages the gate read 14 numbers and found no problem, and each was then read beside its source.
+  Two of them were held by an unrelated cell as well as by their chart, so the listing now names the chart of the entry first.
+  A browser check of each page at 1280 and 390 pixels moved all 28 controls and found each chart change.
+- **Confidence:** High for the build in stage 05 and the render on its own.
+  Medium for the number rule: it is a floor, a small number that the notebook prints for another reason passes, and the math of an entry is not read.
+  The numbers in the math of the sample pages were checked by hand against the cells that set them.
+  A wrong number found in the math of a page, or one passed by coincidence, would argue for a trace that reads each number in its sentence.
+- **Trail:** Issue #31; commits `4831c14` (the import), `43c38dc` (`code/apps.py`), `554c3c9` (stages 05 and 06) and `b54fa6c` (the tokens).
+  Then `0eb3f00` (the shared trace), `0a34b52` (the gate), `b9c4ef1` (the house style) and `8ae5651` (the gate in the runner).
+  Then `7a6ee33` (the badges) and `3e6669b` (the skill and the browser check).
+  The code to read is `code/apps.py`, `code/05_companions.py`, `code/06_assemble.py`, `scripts/checks/apps.py` and `scripts/checks/number_trace.py`.
