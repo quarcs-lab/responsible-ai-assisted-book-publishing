@@ -266,3 +266,9 @@ def test_the_slides_token_lists_the_decks_or_says_there_is_none(book, bin_dir):
     assert stage(book, "05", bin_dir).returncode == 0 and stage(book, "06").returncode == 0
     assert "- [Chapter 1. Alpha](https://example-org.github.io/fixture-site/slides/ch01/)" in \
         (book / "build" / "hub" / "index.qmd").read_text()
+
+
+def test_the_token_slides_url_points_where_stage_05_puts_the_deck(book):
+    url = S.CH.tokens(load(book), "ch01-alpha")["slides_url"]
+    assert url == "https://example-org.github.io/fixture-site/" + S.site_folder("ch01") + "/"
+    assert S.site_folder("ch01") == "slides/ch01"

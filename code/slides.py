@@ -468,7 +468,7 @@ def decks(root: Path) -> list[Path]:
 
 def site_folder(nn: str) -> str:
     """The folder of a deck in the site, without its trailing slash: slides/ch05."""
-    return f"slides/{nn}"
+    return CH.SLIDES_PAGE.format(nn=nn).rstrip("/")
 
 
 def chapter_slug(book: B.Book, nn: str) -> str | None:
