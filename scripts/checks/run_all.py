@@ -14,6 +14,8 @@ under src/ and every committed notebook, without executing anything:
   source_notes.py   the copyright guard: every figure credits the source
   text_overlap.py   the copyright guard: no long run of the source text
   data_notes.py     every chapter data folder has notes that name each file
+  quizzes.py        every quiz bank is valid, its fact-check passes, and its
+                    chapter links it
 
 The two guard gates run only when `companion_guard.enabled` is true in
 book.yml. `--publish` adds the gate that only matters when the book is about to
@@ -34,7 +36,7 @@ HERE = Path(__file__).resolve().parent
 SOURCES = ROOT / "src"
 MARKERS = ("[PENDING", "[FILL")
 GATES = ("style.py", "prose_numbers.py", "references.py", "notebooks.py",
-         "source_notes.py", "text_overlap.py", "data_notes.py")
+         "source_notes.py", "text_overlap.py", "data_notes.py", "quizzes.py")
 
 
 def sources() -> list[Path]:

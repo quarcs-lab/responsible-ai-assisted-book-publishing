@@ -1,0 +1,775 @@
+{
+  "meta": {
+    "chapter": "01",
+    "chapter_title": "Introduction to Macroeconomics",
+    "book_title": "Sample Book",
+    "minutes": 45,
+    "pass_pct": 80,
+    "n_items": 30
+  },
+  "practice": [
+    {
+      "id": "P01",
+      "type": "single",
+      "concept": "The method of macroeconomics (Learning goals; Concluding remarks)",
+      "stem": "A researcher has built a model of the labor market. She now checks whether the wage changes the model predicts look like the wage changes in the data. Which of the four steps of macroeconomics is she taking?",
+      "options": [
+        {"text": "Documenting the facts", "correct": false, "feedback": "Documenting the facts comes first: collecting and describing the data before a model exists. Here the model already exists."},
+        {"text": "Comparing the model with the facts", "correct": true, "feedback": "Correct. Checking a model's predictions against the data is the third step of the method."},
+        {"text": "Building a model", "correct": false, "feedback": "The model is already built; she is now confronting it with the data."},
+        {"text": "Using the model for experiments", "correct": false, "feedback": "An experiment changes an input of the model and compares the outcomes. Here she compares the model's predictions with data."}
+      ],
+      "explanation": "The method has four steps: document the facts, build a model, compare the model with the facts, and use the model for experiments."
+    },
+    {
+      "id": "P02",
+      "type": "single",
+      "concept": "Rates and ratios: why divide by GDP (Model overview, Measuring the facts, Step 4)",
+      "stem": "Suppose a government's budget deficit, in dollars, grows 8 percent a year while nominal GDP grows 5 percent a year. About how fast does the deficit as a share of GDP grow?",
+      "options": [
+        {"text": "About 13 percent a year", "correct": false, "feedback": "Adding the two growth rates gives (about) the growth of a product, not of a ratio."},
+        {"text": "About 1.6 percent a year", "correct": false, "feedback": "Dividing one growth rate by the other has no meaning here. The growth rate of a ratio is a difference of growth rates."},
+        {"text": "About 40 percent a year", "correct": false, "feedback": "Multiplying the growth rates has no meaning here. The growth rate of a ratio is a difference of growth rates."},
+        {"text": "About 3 percent a year", "correct": true, "feedback": "Correct. The growth rate of a ratio is about the growth rate of the numerator minus that of the denominator: 8 − 5 = 3 percent a year."}
+      ],
+      "explanation": "Step 4: \\( g_{D/Y} \\approx g_D - g_Y \\). A deficit that grows faster than GDP takes up a growing share of the economy."
+    },
+    {
+      "id": "P03",
+      "type": "single",
+      "concept": "From inflation back to prices (Model overview, Measuring the facts, Step 1)",
+      "stem": "Islandia's prices rise 10 percent this year and 10 percent again next year. By how much is the price level higher after the two years than at the start?",
+      "options": [
+        {"text": "21 percent", "correct": true, "feedback": "Correct. Each year multiplies the price level by 1.1, and 1.1 × 1.1 = 1.21: the second year's 10 percent also applies to the first year's increase."},
+        {"text": "20 percent", "correct": false, "feedback": "Adding the two rates ignores compounding: the second year's 10 percent also applies to the first year's increase."},
+        {"text": "10 percent", "correct": false, "feedback": "That is the rise in one year. Over two years the yearly factors multiply."},
+        {"text": "1 percent", "correct": false, "feedback": "That is only the extra from compounding, 0.1 × 0.1 = 0.01, without the two 10 percent rises themselves."}
+      ],
+      "explanation": "Step 1: \\( P_t = P_{t-1}(1 + \\pi_t/100) \\), so over several years the yearly factors multiply: \\( 1.1 \\times 1.1 = 1.21 \\)."
+    },
+    {
+      "id": "P04",
+      "type": "tf",
+      "concept": "From inflation back to prices (Model overview, Measuring the facts, Step 1)",
+      "stem": "If inflation is 300 percent in one year, the price level at the end of the year is 3 times its level at the start.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "The yearly factor is \\( 1 + \\pi/100 = 1 + 3 = 4 \\), so prices end up 4 times as high, not 3."},
+        {"text": "False", "correct": true, "feedback": "Correct. The factor is \\( 1 + \\pi/100 = 4 \\): with 300 percent inflation, prices quadruple."}
+      ],
+      "explanation": "Step 1: a year of inflation \\( \\pi \\) multiplies the price level by \\( 1 + \\pi/100 \\). A rise of 300 percent means the new level is the old one plus three times the old one."
+    },
+    {
+      "id": "P05",
+      "type": "single",
+      "concept": "Jobs: the labor force and the three ratios (Model overview, Measuring the facts, Definitions)",
+      "stem": "Suppose Islandia has 250 adults: 152 have a job, 8 have no job and are looking for one, and the rest neither work nor look for work. What is the participation rate \\( p \\)?",
+      "options": [
+        {"text": "64.0 percent", "correct": true, "feedback": "Correct. The labor force is \\( LF = E + U = 160 \\), so \\( p = LF/Pop = 160/250 = 64 \\) percent."},
+        {"text": "60.8 percent", "correct": false, "feedback": "This is the employment-population ratio, \\( e = E/Pop = 152/250 \\). The labor force also includes the unemployed."},
+        {"text": "5.0 percent", "correct": false, "feedback": "This is the unemployment rate, \\( u = U/LF = 8/160 \\)."},
+        {"text": "3.2 percent", "correct": false, "feedback": "This is the unemployed as a share of all adults, 8/250. The participation rate counts everyone in the labor force."}
+      ],
+      "explanation": "The labor force is the employed plus the unemployed (those without a job who are looking for one). The participation rate is the labor force as a share of the adult population."
+    },
+    {
+      "id": "P06",
+      "type": "single",
+      "concept": "Employment, participation, and unemployment (Model overview, Key result: equation 1)",
+      "stem": "Suppose 70 percent of adults are in the labor force and 10 percent of the labor force is unemployed. What share of adults has a job?",
+      "options": [
+        {"text": "60 percent", "correct": false, "feedback": "Subtracting percentage points mixes two bases: \\( u \\) is a share of the labor force, not of all adults."},
+        {"text": "7 percent", "correct": false, "feedback": "\\( p \\times u = 0.07 \\) is the unemployed as a share of all adults, not the employed."},
+        {"text": "63 percent", "correct": true, "feedback": "Correct. \\( e = p(1-u) = 0.70 \\times 0.90 = 0.63 \\)."},
+        {"text": "77.8 percent", "correct": false, "feedback": "Dividing by \\( 1-u \\) runs equation (1) the wrong way; it multiplies \\( p \\) by \\( 1-u \\)."}
+      ],
+      "explanation": "Equation (1): \\( e = p(1-u) \\). The share of adults with a job is the share in the labor force times the share of the labor force that has a job."
+    },
+    {
+      "id": "P07",
+      "type": "multi",
+      "concept": "Employment, participation, and unemployment (Model overview, Key result: equation 1)",
+      "stem": "Islandia's adult population stays the same, and its employment-population ratio falls while its unemployment rate stays the same. Which statements fit this change, given equation (1)? (Select all that apply.)",
+      "options": [
+        {"text": "The participation rate fell.", "correct": true, "feedback": "Correct. With \\( u \\) unchanged, \\( e = p(1-u) \\) can fall only if \\( p \\) falls."},
+        {"text": "More job seekers failed to find work.", "correct": false, "feedback": "With the population fixed, a lower \\( p \\) means a smaller labor force, so with \\( u \\) unchanged the number of unemployed falls, not rises."},
+        {"text": "Some islanders stopped looking for work and left the labor force.", "correct": true, "feedback": "Correct. Leaving the labor force lowers participation, which lowers \\( e \\) without moving \\( u \\)."},
+        {"text": "The labor force grew faster than the adult population.", "correct": false, "feedback": "That would raise the participation rate, and with \\( u \\) unchanged \\( e \\) would rise, not fall."}
+      ],
+      "explanation": "Equation (1), \\( e = p(1-u) \\), keeps two stories apart: job losers who keep looking (higher \\( u \\)) and people who give up looking (lower \\( p \\)). With \\( u \\) fixed, only the second can lower \\( e \\)."
+    },
+    {
+      "id": "P08",
+      "type": "single",
+      "concept": "Reading equation (1) one input at a time (Model overview, What the numbers tell us)",
+      "stem": "Suppose the participation rate stays at 60 percent while the unemployment rate rises by 2 percentage points. By how many percentage points does the employment-population ratio change?",
+      "options": [
+        {"text": "It falls by 2.0 points.", "correct": false, "feedback": "A point of \\( u \\) is a point of the labor force, not of all adults, so multiply by \\( p \\)."},
+        {"text": "It falls by 1.2 points.", "correct": true, "feedback": "Correct. \\( \\Delta e = -p\\,\\Delta u = -0.6 \\times 2 = -1.2 \\) points."},
+        {"text": "It falls by 0.8 points.", "correct": false, "feedback": "This multiplies by \\( 1-p \\). The factor is \\( p \\), the share of adults in the labor force."},
+        {"text": "It falls by 3.3 points.", "correct": false, "feedback": "Dividing by \\( p \\) goes the wrong way: \\( e = p(1-u) \\) multiplies by \\( p \\)."}
+      ],
+      "explanation": "From \\( e = p(1-u) \\): with \\( p \\) fixed, one more point of unemployment lowers \\( e \\) by \\( p \\) points."
+    },
+    {
+      "id": "P09",
+      "type": "single",
+      "concept": "The output gap (Model overview, Key result: equation 2)",
+      "stem": "Suppose actual output is 1,050 and potential output is 1,000. What is the output gap, equation (2)?",
+      "options": [
+        {"text": "+50 percent", "correct": false, "feedback": "50 is the gap in units of output. Equation (2) expresses it in percent of potential output."},
+        {"text": "−5 percent", "correct": false, "feedback": "The gap is negative only when output is below potential; here output is above it."},
+        {"text": "+4.8 percent", "correct": false, "feedback": "This divides by actual output. Equation (2) measures the gap in percent of potential output."},
+        {"text": "+5 percent", "correct": true, "feedback": "Correct. \\( 100 \\times (1{,}050/1{,}000 - 1) = +5 \\): output is above potential, as in a boom."}
+      ],
+      "explanation": "Equation (2): \\( \\text{gap}_t = 100(Y_t/Y^{pot}_t - 1) \\). It is positive in a boom and negative in a recession."
+    },
+    {
+      "id": "P10",
+      "type": "tf",
+      "concept": "Potential output and the output gap (Model overview; The long run and the short run, Fig. 7)",
+      "stem": "The output gap is positive when the economy produces more than its potential output.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. Equation (2), \\( 100(Y_t/Y^{pot}_t - 1) \\), is positive when \\( Y_t > Y^{pot}_t \\), as in a boom."},
+        {"text": "False", "correct": false, "feedback": "Equation (2) is positive when output is above potential (a boom) and negative when it is below (a recession)."}
+      ],
+      "explanation": "The output gap, \\( 100(Y_t/Y^{pot}_t - 1) \\), is negative in a recession and positive in a boom."
+    },
+    {
+      "id": "P11",
+      "type": "single",
+      "concept": "Budget and trade deficits as shares of GDP (Model overview, Definitions; Fig. 5)",
+      "stem": "Suppose a country with GDP of 250 imports 45 and exports 50. What is its trade deficit, as the chapter defines it?",
+      "options": [
+        {"text": "+2 percent of GDP, a trade deficit", "correct": false, "feedback": "The trade deficit is imports minus exports: 45 − 50 = −5, which is negative."},
+        {"text": "38 percent of GDP", "correct": false, "feedback": "This adds imports and exports. The deficit is their difference."},
+        {"text": "−2 percent of GDP, a trade surplus", "correct": true, "feedback": "Correct. \\( (45 - 50)/250 = -0.02 \\): a negative deficit is a surplus."},
+        {"text": "−10 percent of GDP, a trade surplus", "correct": false, "feedback": "This divides by exports. Both deficits are measured as shares of GDP."}
+      ],
+      "explanation": "Trade deficit = (imports − exports)/Y. Here it is \\( -5/250 = -2 \\) percent of GDP: a surplus."
+    },
+    {
+      "id": "P12",
+      "type": "single",
+      "concept": "Compound growth (Model overview, Key result: equation 3)",
+      "stem": "Suppose income per person is 10,000 dollars and grows 5 percent a year. By how many dollars does it rise in the second year?",
+      "options": [
+        {"text": "500 dollars", "correct": false, "feedback": "That is the first year's rise. In the second year, 5 percent applies to 10,500 dollars."},
+        {"text": "1,025 dollars", "correct": false, "feedback": "That is the rise over both years together, 10,000 × (1.05² − 1)."},
+        {"text": "525 dollars", "correct": true, "feedback": "Correct. After one year income is 10,500, and 5 percent of 10,500 is 525: the yearly gains themselves grow."},
+        {"text": "1,000 dollars", "correct": false, "feedback": "That is two years of 500 dollars, which ignores compounding."}
+      ],
+      "explanation": "Compound growth: each year's growth applies to a level that already includes the growth of earlier years, so a steady rate adds ever larger amounts."
+    },
+    {
+      "id": "P13",
+      "type": "tf",
+      "concept": "Constant growth, logs, and the ratio scale (Model overview, Growth rates and compound growth, Step 3)",
+      "stem": "A variable that grows at a constant rate draws a straight line on an ordinary (linear) scale.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "On a linear scale, constant growth curves upward, because the yearly increase in amount keeps growing. It is the log of the variable, drawn on a ratio scale, that is a straight line."},
+        {"text": "False", "correct": true, "feedback": "Correct. On a linear scale the line curves upward; only on a ratio scale, where \\( \\ln y_t = \\ln y_0 + t\\ln(1+g) \\), is it straight."}
+      ],
+      "explanation": "Step 3: \\( \\ln y_t = \\ln y_0 + t\\ln(1+g) \\) is a straight line in time. The level itself curves upward on a linear scale."
+    },
+    {
+      "id": "P14",
+      "type": "single",
+      "concept": "The average annual growth rate (Model overview, Key result: equation 4)",
+      "stem": "Islandia's income per person rose tenfold in a century. What average annual growth rate does equation (4) give?",
+      "options": [
+        {"text": "About 2.3 percent", "correct": true, "feedback": "Correct. \\( g = 10^{1/100} - 1 \\approx 0.023 \\)."},
+        {"text": "About 9.0 percent", "correct": false, "feedback": "(10 − 1)/100 spreads the total rise evenly over the years and ignores compounding."},
+        {"text": "About 10.0 percent", "correct": false, "feedback": "10/100 divides the factor by the number of years. Equation (4) takes the 100th root of the factor."},
+        {"text": "About 7.0 percent", "correct": false, "feedback": "The rule of 70 needs a doubling time, not a factor of 10."}
+      ],
+      "explanation": "Equation (4): \\( g = (y_T/y_0)^{1/T} - 1 = 10^{1/100} - 1 \\approx 2.3 \\) percent a year."
+    },
+    {
+      "id": "P15",
+      "type": "single",
+      "concept": "The rule of 70 (Model overview, Key result: equation 5)",
+      "stem": "Islandia's income per person grows 3 percent a year. About how long does it take to double, by the rule of 70?",
+      "options": [
+        {"text": "About 70 years", "correct": false, "feedback": "The rule divides 70 by the growth rate in percent. A doubling time of 70 years holds only at 1 percent a year."},
+        {"text": "About 23.3 years", "correct": true, "feedback": "Correct. \\( 70/3 \\approx 23.3 \\) years; the exact answer, \\( \\ln 2/\\ln 1.03 \\), is 23.4 years."},
+        {"text": "About 46.7 years", "correct": false, "feedback": "140/3 is the time to double twice, that is, to quadruple."},
+        {"text": "About 2,333 years", "correct": false, "feedback": "Equation (5) divides 70 by the growth rate in percent, or 0.70 by the decimal; 70/0.03 mixes the two."}
+      ],
+      "explanation": "Equation (5): \\( T_{\\text{double}} \\approx 70/(100g) \\). The rule is very close to the exact \\( \\ln 2/\\ln(1+g) \\) for growth rates like these."
+    },
+    {
+      "id": "P16",
+      "type": "single",
+      "concept": "Reading a ratio scale (Model overview, Step 3; Fig. 1)",
+      "stem": "On a ratio (log) scale, what do equal vertical distances stand for?",
+      "options": [
+        {"text": "Equal changes in dollars", "correct": false, "feedback": "That holds on an ordinary (linear) scale. On a ratio scale, each step up the axis multiplies the value."},
+        {"text": "Equal changes in the growth rate", "correct": false, "feedback": "A change in the growth rate shows up as a change in the slope of the line, not as a distance."},
+        {"text": "Equal numbers of years", "correct": false, "feedback": "Years run along the horizontal axis; the vertical axis measures the level."},
+        {"text": "Equal percentage changes", "correct": true, "feedback": "Correct. On a ratio scale, a rise from 100 to 150 covers the same distance as a rise from 1,000 to 1,500: equal distances are equal percentage changes."}
+      ],
+      "explanation": "A ratio scale plots the log of the value. Equal distances are equal percentage changes, so a series that grows at a constant rate is a straight line."
+    },
+    {
+      "id": "P17",
+      "type": "single",
+      "concept": "Relative income under different growth rates (Model overview, What the model predicts)",
+      "stem": "Islandia and a neighboring island start out equally rich. Islandia then grows 2 percent a year and its neighbor 1 percent. About how many times richer is Islandia after 100 years?",
+      "options": [
+        {"text": "About 7.2 times", "correct": false, "feedback": "7.2 is how much Islandia's own income rises, \\( 1.02^{100} \\). The neighbor grows too."},
+        {"text": "About 2.0 times", "correct": false, "feedback": "Growing twice as fast does not make a country twice as rich. The ratio of incomes changes by \\( (1.02/1.01)^{100} \\)."},
+        {"text": "About 3.6 times", "correct": false, "feedback": "This divides Islandia's compounded factor, 7.2, by the neighbor's growth without compounding, \\( 1 + 0.01 \\times 100 = 2 \\). Both incomes compound."},
+        {"text": "About 2.7 times", "correct": true, "feedback": "Correct. \\( (1.02/1.01)^{100} \\approx 2.7 \\). The log form gives the same: a gap of \\( 0.01 \\times 100 = 1 \\) in logs is a factor of \\( e \\approx 2.7 \\)."}
+      ],
+      "explanation": "Relative income changes by \\( ((1+g_1)/(1+g_2))^t \\); in logs, the gap grows by about \\( g_1 - g_2 \\) a year. One point of extra growth for a century multiplies relative income by about 2.7."
+    },
+    {
+      "id": "P18",
+      "type": "multi",
+      "concept": "The structure of a model (Model overview, How a model works: Assumptions; Fig. 6)",
+      "stem": "In Islandia's labor-market model with a minimum wage, which of these are parameters? (Select all that apply.)",
+      "options": [
+        {"text": "\\( \\bar a \\), the extra hours offered per extra dollar of wage", "correct": true, "feedback": "Correct. A bar marks a parameter, a number the model builder chooses."},
+        {"text": "\\( w \\), the single wage paid for every hour of work that is hired", "correct": false, "feedback": "The wage is endogenous: the model's equations determine it."},
+        {"text": "\\( \\bar\\ell \\), the hours offered at a zero wage", "correct": true, "feedback": "Correct. It is a parameter (it could also be an exogenous variable that grows with the population)."},
+        {"text": "\\( \\bar w_{\\min} \\), the minimum wage set by law", "correct": true, "feedback": "Correct. A minimum wage is the textbook's own example of a parameter."}
+      ],
+      "explanation": "Parameters (with a bar) go in: \\( \\bar a \\), \\( \\bar\\ell \\), \\( \\bar f \\), and \\( \\bar w_{\\min} \\). The wage, employment, and unemployment come out: they are endogenous."
+    },
+    {
+      "id": "P19",
+      "type": "tf",
+      "concept": "Parameters, exogenous variables, and experiments (What a model does, Fig. 6)",
+      "stem": "Parameters stay fixed unless the model builder changes them in an experiment.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. That is the chapter's definition of a parameter; an experiment changes one input and compares the outcomes."},
+        {"text": "False", "correct": false, "feedback": "This is how the chapter defines a parameter: a fixed input that the model builder can change in an experiment."}
+      ],
+      "explanation": "Parameters are fixed inputs. An experiment changes one of them and compares the new outcomes with the old ones."
+    },
+    {
+      "id": "P20",
+      "type": "single",
+      "concept": "The equilibrium wage and employment (Model overview, Key result: equations 6 and 7)",
+      "stem": "Harbor Boatworks wins a large order and would now hire \\( \\bar f = 63 \\) hours at a zero wage. With \\( \\bar a = 2 \\) and \\( \\bar\\ell = 30 \\), what are the new equilibrium wage and employment?",
+      "options": [
+        {"text": "\\( w^* = 11 \\) and \\( L^* = 52 \\)", "correct": true, "feedback": "Correct. \\( w^* = (63 - 30)/3 = 11 \\) and \\( L^* = (2 \\times 63 + 30)/3 = 52 \\): the wage rises by 1 dollar and employment by 2 hours."},
+        {"text": "\\( w^* = 33 \\) and \\( L^* = 30 \\)", "correct": false, "feedback": "33 is \\( \\bar f - \\bar\\ell \\) before dividing by \\( 1 + \\bar a = 3 \\); employment then comes out too low."},
+        {"text": "\\( w^* = 11 \\) and \\( L^* = 30 \\)", "correct": false, "feedback": "The wage is right, but employment is \\( \\bar f - w^* = 63 - 11 = 52 \\)."},
+        {"text": "\\( w^* = 33 \\) and \\( L^* = 52 \\)", "correct": false, "feedback": "Employment is right, but equation (6) divides \\( \\bar f - \\bar\\ell \\) by \\( 1 + \\bar a = 3 \\)."}
+      ],
+      "explanation": "Equations (6) and (7): \\( w^* = (\\bar f - \\bar\\ell)/(1+\\bar a) \\) and \\( L^* = (\\bar a\\bar f + \\bar\\ell)/(1+\\bar a) \\)."
+    },
+    {
+      "id": "P21",
+      "type": "single",
+      "concept": "Comparative statics of the labor market (Model overview, What the model predicts; Fig. 8)",
+      "stem": "Harbor Boatworks loses a large order, so \\( \\bar f \\) falls. What happens to the equilibrium wage and employment?",
+      "options": [
+        {"text": "The wage rises and employment rises.", "correct": false, "feedback": "A lower \\( \\bar f \\) shifts labor demand to the left, which lowers both outcomes."},
+        {"text": "The wage rises and employment falls.", "correct": false, "feedback": "Opposite movements come from a shift of labor supply. Here labor demand shifts, so both outcomes move the same way."},
+        {"text": "The wage falls and employment falls.", "correct": true, "feedback": "Correct. Labor demand shifts left: both the wage and employment fall, by \\( 1/(1+\\bar a) \\) and \\( \\bar a/(1+\\bar a) \\) per hour of \\( \\bar f \\)."},
+        {"text": "The wage falls and employment rises.", "correct": false, "feedback": "Opposite movements come from a shift of labor supply. Here labor demand shifts, so both outcomes move the same way."}
+      ],
+      "explanation": "A shift of labor demand moves the wage and employment in the same direction; a shift of labor supply moves them in opposite directions."
+    },
+    {
+      "id": "P22",
+      "type": "single",
+      "concept": "The effect of a parameter change on the outcomes (Model overview, What the model predicts)",
+      "stem": "More islanders reach working age, so \\( \\bar\\ell \\) rises from 30 to 33 hours, with \\( \\bar a = 2 \\) and \\( \\bar f = 60 \\). What are the new equilibrium wage and employment?",
+      "options": [
+        {"text": "\\( w^* = 7 \\) and \\( L^* = 53 \\)", "correct": false, "feedback": "This moves both outcomes by the full 3 hours. Each hour of \\( \\bar\\ell \\) moves them by only \\( 1/(1+\\bar a) = 1/3 \\)."},
+        {"text": "\\( w^* = 9 \\) and \\( L^* = 51 \\)", "correct": true, "feedback": "Correct. Labor supply shifts right: \\( w^* = (60 - 33)/3 = 9 \\) and \\( L^* = (120 + 33)/3 = 51 \\)."},
+        {"text": "\\( w^* = 9 \\) and \\( L^* = 53 \\)", "correct": false, "feedback": "The wage is right, but employment rises by only \\( 3/3 = 1 \\) hour: the lower wage makes islanders offer fewer of the new hours."},
+        {"text": "\\( w^* = 7 \\) and \\( L^* = 51 \\)", "correct": false, "feedback": "Employment is right, but the wage falls by only \\( 3/(1+\\bar a) = 1 \\) dollar."}
+      ],
+      "explanation": "Each hour of \\( \\bar\\ell \\) lowers \\( w^* \\) by \\( 1/(1+\\bar a) \\) and raises \\( L^* \\) by \\( 1/(1+\\bar a) \\): with \\( \\bar a = 2 \\), a third of a dollar and a third of an hour."
+    },
+    {
+      "id": "P23",
+      "type": "tf",
+      "concept": "A change in the slope of labor supply (Model overview, What the model predicts; Fig. 8)",
+      "stem": "A larger \\( \\bar a \\) makes the labor-supply curve pivot around its zero-wage point rather than shift parallel.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. \\( \\bar a \\) is the slope of \\( L^s = \\bar a w + \\bar\\ell \\); at \\( w = 0 \\) supply is \\( \\bar\\ell \\) whatever \\( \\bar a \\) is, so the curve pivots around that point."},
+        {"text": "False", "correct": false, "feedback": "\\( \\bar a \\) multiplies the wage in \\( L^s = \\bar a w + \\bar\\ell \\). At a zero wage it has no effect, so the curve turns around that point instead of moving parallel."}
+      ],
+      "explanation": "\\( \\bar\\ell \\) shifts the supply curve; \\( \\bar a \\) changes its slope and makes it pivot around the zero-wage point."
+    },
+    {
+      "id": "P24",
+      "type": "tf",
+      "concept": "A minimum wage (Model overview, Extension: a minimum wage)",
+      "stem": "Under a binding minimum wage, employment equals the hours islanders offer at the floor.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "When the floor binds, firms hire only what they demand at the floor, \\( L = \\bar f - \\bar w_{\\min} \\); the extra hours offered are unemployment."},
+        {"text": "False", "correct": true, "feedback": "Correct. Nobody can make Harbor Boatworks hire more than it wants at the floor, so \\( L = \\bar f - \\bar w_{\\min} \\), and the extra hours offered are unemployment."}
+      ],
+      "explanation": "With a binding floor, \\( w = \\bar w_{\\min} \\), employment comes from the demand curve, and unemployment is supply minus demand at the floor."
+    },
+    {
+      "id": "P25",
+      "type": "single",
+      "concept": "Unemployment under a binding minimum wage (Model overview, Key result: equation 8)",
+      "stem": "Islandia raises its minimum wage to 14, with the baseline values \\( \\bar a = 2 \\), \\( \\bar\\ell = 30 \\), and \\( \\bar f = 60 \\), so that \\( w^* = 10 \\). What are employment and unemployment?",
+      "options": [
+        {"text": "\\( L = 58 \\) and \\( U = 12 \\)", "correct": false, "feedback": "58 hours is what islanders offer at 14, \\( 2 \\times 14 + 30 \\). Firms hire only what they demand, \\( 60 - 14 = 46 \\)."},
+        {"text": "\\( L = 46 \\) and \\( U = 12 \\)", "correct": true, "feedback": "Correct. The floor binds, so \\( L = 60 - 14 = 46 \\) and, by equation (8), \\( U = 3 \\times (14 - 10) = 12 \\) hours."},
+        {"text": "\\( L = 46 \\) and \\( U = 4 \\)", "correct": false, "feedback": "Employment is right, but 4 is only the fall in employment. Unemployment also counts the extra hours offered at the higher wage: \\( 3 \\times 4 = 12 \\)."},
+        {"text": "\\( L = 58 \\) and \\( U = 4 \\)", "correct": false, "feedback": "Employment is read off the demand curve, \\( 60 - 14 = 46 \\), and unemployment is \\( (1+\\bar a)(\\bar w_{\\min} - w^*) = 12 \\)."}
+      ],
+      "explanation": "Equation (8): \\( U = (1+\\bar a)(\\bar w_{\\min} - w^*) \\). Employment falls by \\( \\bar w_{\\min} - w^* \\) hours, and islanders offer \\( \\bar a \\) more hours per dollar."
+    },
+    {
+      "id": "P26",
+      "type": "multi",
+      "concept": "What a binding minimum wage does (Model overview, Extension: a minimum wage; Fig. 6)",
+      "stem": "At Islandia's baseline (\\( \\bar a = 2 \\), \\( \\bar\\ell = 30 \\), \\( \\bar f = 60 \\), so \\( w^* = 10 \\)), a minimum wage of 12 dollars is passed. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "Unemployment is 2 hours, the fall in employment.", "correct": false, "feedback": "Unemployment also counts the extra hours islanders offer at the higher wage: \\( 3 \\times 2 = 6 \\) hours."},
+        {"text": "The wage is 12 dollars.", "correct": true, "feedback": "Correct. The floor is above \\( w^* = 10 \\), so it binds."},
+        {"text": "Employment is 48 hours.", "correct": true, "feedback": "Correct. Employment is read off the demand curve: \\( 60 - 12 = 48 \\)."},
+        {"text": "Islanders offer 54 hours.", "correct": true, "feedback": "Correct. Supply at the floor is \\( 2 \\times 12 + 30 = 54 \\) hours, 6 more than are hired."},
+        {"text": "Employment is 54 hours, the hours islanders offer.", "correct": false, "feedback": "Firms hire only the hours they demand at the floor, 48. The other 6 offered hours are unemployment."}
+      ],
+      "explanation": "With the floor of 12: \\( w = 12 \\), \\( L = 48 \\), hours offered 54, and \\( U = 54 - 48 = 6 = (1+\\bar a)(12 - 10) \\)."
+    },
+    {
+      "id": "P27",
+      "type": "single",
+      "concept": "A binding minimum wage when a curve shifts (Model overview, Extension: a minimum wage; Practice problems)",
+      "stem": "Suppose a minimum wage binds in Islandia. An inflow of new workers raises \\( \\bar\\ell \\) by 5 hours, and the floor still binds. What happens?",
+      "options": [
+        {"text": "Employment does not change, and unemployment rises by 5 hours.", "correct": true, "feedback": "Correct. \\( L = \\bar f - \\bar w_{\\min} \\) does not move, and \\( U = (1+\\bar a)\\bar w_{\\min} - (\\bar f - \\bar\\ell) \\) rises one for one with \\( \\bar\\ell \\)."},
+        {"text": "Employment rises by 5 hours, and unemployment does not change.", "correct": false, "feedback": "Employment is read off the demand curve at the floor, \\( \\bar f - \\bar w_{\\min} \\), which does not contain \\( \\bar\\ell \\)."},
+        {"text": "Employment rises by about 1.7 hours, and unemployment rises by about 3.3 hours.", "correct": false, "feedback": "These are the shares of a supply shift without a floor. With a binding floor the wage cannot fall, so the shift is not shared."},
+        {"text": "Employment does not change, and unemployment does not change either.", "correct": false, "feedback": "The hours offered at the floor, \\( \\bar a\\bar w_{\\min} + \\bar\\ell \\), rise with \\( \\bar\\ell \\), while the hours hired do not."}
+      ],
+      "explanation": "With a binding floor, \\( L = \\bar f - \\bar w_{\\min} \\) and \\( U = (1+\\bar a)\\bar w_{\\min} - (\\bar f - \\bar\\ell) \\): every extra hour offered becomes an hour of unemployment."
+    },
+    {
+      "id": "P28",
+      "type": "single",
+      "concept": "Policies as changes in parameters (Solving a model: the labor market; Practice problems)",
+      "stem": "Suppose the government pays firms \\( s \\) dollars for every hour of work they hire (a hiring subsidy). In the model, the subsidy has the same effect as which change?",
+      "options": [
+        {"text": "A rise in \\( \\bar\\ell \\) by \\( s \\)", "correct": false, "feedback": "\\( \\bar\\ell \\) is part of labor supply. The subsidy changes what an hour costs the firm, which is labor demand."},
+        {"text": "A rise in \\( \\bar a \\)", "correct": false, "feedback": "\\( \\bar a \\) is the slope of labor supply. The subsidy works through the firm's demand."},
+        {"text": "A fall in \\( \\bar f \\) by \\( s \\)", "correct": false, "feedback": "The subsidy makes each hour cheaper for the firm, so it wants more hours at any wage, not fewer."},
+        {"text": "A rise in \\( \\bar f \\) by \\( s \\)", "correct": true, "feedback": "Correct. An hour costs the firm \\( w - s \\), so demand becomes \\( \\bar f - (w - s) = (\\bar f + s) - w \\): demand shifts right by \\( s \\)."}
+      ],
+      "explanation": "With the subsidy, \\( L^d = (\\bar f + s) - w \\): exactly like a rise of \\( \\bar f \\) by \\( s \\). The supply curve does not move."
+    },
+    {
+      "id": "P29",
+      "type": "multi",
+      "concept": "The long run and the short run (Learning goals; The long run and the short run, Fig. 7)",
+      "stem": "Which of these describe the short run, that is, fluctuations around potential output? (Select all that apply.)",
+      "options": [
+        {"text": "Output falls 4 percent below potential in a recession year.", "correct": true, "feedback": "Correct. A negative output gap is a short-run fluctuation."},
+        {"text": "Unemployment jumps for two years and then comes back down.", "correct": true, "feedback": "Correct. Swings in unemployment around its normal level are short-run fluctuations."},
+        {"text": "Income per person rises many times over in a century and a half.", "correct": false, "feedback": "A rise sustained over 150 years is economic growth, the long run."},
+        {"text": "Income gaps across countries persist for generations.", "correct": false, "feedback": "Lasting differences in income levels are a long-run question: why some countries grew more than others."},
+        {"text": "Output rises above potential during a wartime boom.", "correct": true, "feedback": "Correct. A positive output gap is also a short-run fluctuation."}
+      ],
+      "explanation": "The long run is about the growth of potential output over decades; the short run is about the fluctuations of actual output around it (the output gap)."
+    },
+    {
+      "id": "P30",
+      "type": "multi",
+      "concept": "Catching up with compound growth (Model overview, What the model predicts; Practice problems)",
+      "stem": "Suppose country A's income per person is half of country B's. A grows 4 percent a year and B grows 2 percent. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "A's income relative to B's rises by about 2 percent a year.", "correct": true, "feedback": "Correct. Relative income changes by the factor \\( 1.04/1.02 \\approx 1.0196 \\) a year, about 2 percent."},
+        {"text": "A catches up in about 35 years.", "correct": true, "feedback": "Correct. A must double relative to B at about 2 percent a year: \\( \\ln 2/(\\ln 1.04 - \\ln 1.02) \\approx 35.7 \\) years, or 70/2 = 35 by the rule of 70."},
+        {"text": "A catches up in about 18 years, the time A needs to double its own income.", "correct": false, "feedback": "B keeps growing too. A must double relative to B, which takes the doubling time of the gap in growth rates, not of A's own rate."},
+        {"text": "A never catches up, because B keeps growing too.", "correct": false, "feedback": "A grows faster, so the ratio keeps closing; B's growth only slows the catch-up."}
+      ],
+      "explanation": "Catch-up time: \\( T = \\ln(y_B/y_A)/(\\ln(1+g_A) - \\ln(1+g_B)) \\approx \\ln(y_B/y_A)/(g_A - g_B) \\). The gap closes at the speed of the difference in growth rates."
+    }
+  ],
+  "exam": [
+    {
+      "id": "E01",
+      "type": "single",
+      "concept": "The method of macroeconomics (Learning goals; Concluding remarks)",
+      "stem": "Before writing down any equation, an economist collects the unemployment rates of many countries over several decades and describes how they differ. Which of the four steps of macroeconomics is this?",
+      "options": [
+        {"text": "Documenting the facts", "correct": true, "feedback": "Correct. Collecting and describing data before building a model is the first step."},
+        {"text": "Building a model", "correct": false, "feedback": "Revisit the four steps of the method of macroeconomics (Learning goals; Concluding remarks)."},
+        {"text": "Comparing the model with the facts", "correct": false, "feedback": "Revisit the four steps of the method of macroeconomics (Learning goals; Concluding remarks)."},
+        {"text": "Using the model for experiments", "correct": false, "feedback": "Revisit the four steps of the method of macroeconomics (Learning goals; Concluding remarks)."}
+      ],
+      "explanation": "The four steps are: document the facts, build a model, compare the model with the facts, and use the model for experiments. Collecting and describing data is the first."
+    },
+    {
+      "id": "E02",
+      "type": "single",
+      "concept": "Rates and ratios: why divide by GDP (Model overview, Measuring the facts, Step 4)",
+      "stem": "Suppose that over three decades a country's budget deficit, in dollars, becomes 7 times larger, while its nominal GDP becomes 4 times larger. The deficit as a share of GDP is now how many times its value three decades earlier?",
+      "options": [
+        {"text": "3 times", "correct": false, "feedback": "This does not follow from how a ratio changes when its numerator and its denominator change. Revisit why the chapter measures deficits as shares of GDP (Model overview, Measuring the facts, Step 4)."},
+        {"text": "28 times", "correct": false, "feedback": "This does not follow from how a ratio changes when its numerator and its denominator change. Revisit why the chapter measures deficits as shares of GDP (Model overview, Measuring the facts, Step 4)."},
+        {"text": "1.75 times", "correct": true, "feedback": "Correct. The share is the deficit divided by GDP, so it changes by the factor 7/4 = 1.75."},
+        {"text": "About 0.57 times", "correct": false, "feedback": "This does not follow from how a ratio changes when its numerator and its denominator change. Revisit why the chapter measures deficits as shares of GDP (Model overview, Measuring the facts, Step 4)."}
+      ],
+      "explanation": "A ratio changes by the factor of its numerator divided by the factor of its denominator: 7/4 = 1.75. Dividing by GDP is what makes deficits of different decades comparable."
+    },
+    {
+      "id": "E03",
+      "type": "single",
+      "concept": "From inflation back to prices (Model overview, Measuring the facts, Step 1)",
+      "stem": "Suppose prices rise 45 percent in one year and 60 percent in the next. By how much is the price level higher at the end of the two years than at the start?",
+      "options": [
+        {"text": "105 percent", "correct": false, "feedback": "This value does not follow from how yearly inflation rates carry the price level forward. Revisit Step 1, from inflation back to prices (Model overview, Measuring the facts)."},
+        {"text": "52.5 percent", "correct": false, "feedback": "This value does not follow from how yearly inflation rates carry the price level forward. Revisit Step 1, from inflation back to prices (Model overview, Measuring the facts)."},
+        {"text": "132 percent", "correct": true, "feedback": "Correct. The yearly factors multiply: 1.45 × 1.6 = 2.32, so the price level is 132 percent higher."},
+        {"text": "27 percent", "correct": false, "feedback": "This value does not follow from how yearly inflation rates carry the price level forward. Revisit Step 1, from inflation back to prices (Model overview, Measuring the facts)."}
+      ],
+      "explanation": "Each year multiplies the price level by \\( 1 + \\pi_t/100 \\): \\( 1.45 \\times 1.6 = 2.32 \\), a rise of 132 percent, not 105."
+    },
+    {
+      "id": "E04",
+      "type": "tf",
+      "concept": "From inflation back to prices (Model overview, Measuring the facts, Step 1)",
+      "stem": "If the inflation rate falls from 12 percent one year to 5 percent the next, the price level falls in the second year.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "Revisit Step 1: what a positive inflation rate does to the price level (Model overview, Measuring the facts)."},
+        {"text": "False", "correct": true, "feedback": "Correct. With 5 percent inflation the price level still rises, by the factor 1.05. Only a negative inflation rate (deflation) lowers it."}
+      ],
+      "explanation": "Lower inflation means prices rise more slowly, not that they fall. Prices fall only when inflation is negative, which is deflation."
+    },
+    {
+      "id": "E05",
+      "type": "single",
+      "concept": "Jobs: the labor force and the three ratios (Model overview, Measuring the facts, Definitions)",
+      "stem": "Suppose an island has 120 adults: 66 have a job, 6 have no job and are looking for one, and 48 neither work nor look for work. What is its unemployment rate?",
+      "options": [
+        {"text": "5.0 percent", "correct": false, "feedback": "This value does not follow from the definition of the unemployment rate with these counts. Revisit the definitions of the labor force and the three ratios (Model overview, Measuring the facts, Definitions)."},
+        {"text": "8.3 percent", "correct": true, "feedback": "Correct. The labor force is 66 + 6 = 72, so \\( u = U/LF = 6/72 \\approx 8.3 \\) percent."},
+        {"text": "9.1 percent", "correct": false, "feedback": "This value does not follow from the definition of the unemployment rate with these counts. Revisit the definitions of the labor force and the three ratios (Model overview, Measuring the facts, Definitions)."},
+        {"text": "45.0 percent", "correct": false, "feedback": "This value does not follow from the definition of the unemployment rate with these counts. Revisit the definitions of the labor force and the three ratios (Model overview, Measuring the facts, Definitions)."}
+      ],
+      "explanation": "\\( u = U/LF \\), and the labor force counts only those who work or look for work: \\( 6/(66+6) \\approx 8.3 \\) percent. Adults who neither work nor look are out of the labor force, not unemployed."
+    },
+    {
+      "id": "E06",
+      "type": "single",
+      "concept": "Employment, participation, and unemployment (Model overview, Key result: equation 1)",
+      "stem": "Suppose 62.4 percent of a country's adults have a job and its unemployment rate is 4 percent. What is its participation rate?",
+      "options": [
+        {"text": "66.4 percent", "correct": false, "feedback": "This value does not follow from equation (1) with these numbers. Revisit Key result: employment, participation, and unemployment (Model overview)."},
+        {"text": "59.9 percent", "correct": false, "feedback": "This value does not follow from equation (1) with these numbers. Revisit Key result: employment, participation, and unemployment (Model overview)."},
+        {"text": "58.4 percent", "correct": false, "feedback": "This value does not follow from equation (1) with these numbers. Revisit Key result: employment, participation, and unemployment (Model overview)."},
+        {"text": "65.0 percent", "correct": true, "feedback": "Correct. From \\( e = p(1-u) \\), \\( p = e/(1-u) = 62.4/0.96 = 65.0 \\) percent."}
+      ],
+      "explanation": "Solve equation (1) for the participation rate: \\( p = e/(1-u) = 62.4/0.96 = 65 \\) percent."
+    },
+    {
+      "id": "E07",
+      "type": "multi",
+      "concept": "Employment, participation, and unemployment (Model overview, Key result: equation 1)",
+      "stem": "Suppose an island's adult population and its participation rate stay the same over a year, while its unemployment rate rises. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "The employment-population ratio falls.", "correct": true, "feedback": "Correct. With \\( p \\) fixed, a higher \\( u \\) lowers \\( e = p(1-u) \\)."},
+        {"text": "The labor force shrinks.", "correct": false, "feedback": "Revisit how the labor force is linked to the participation rate and the adult population (Model overview, Measuring the facts, Definitions)."},
+        {"text": "The number of adults out of the labor force rises.", "correct": false, "feedback": "Revisit how the labor force is linked to the participation rate and the adult population (Model overview, Measuring the facts, Definitions)."},
+        {"text": "The number of unemployed adults rises.", "correct": true, "feedback": "Correct. The labor force is unchanged and a larger share of it is unemployed."},
+        {"text": "The number of employed adults falls.", "correct": true, "feedback": "Correct. The labor force is unchanged and a larger share of it is unemployed, so fewer adults have a job."}
+      ],
+      "explanation": "With the population and \\( p \\) fixed, the labor force \\( LF = p \\times Pop \\) is fixed. A higher \\( u \\) moves people from employed to unemployed, so \\( U \\) rises while \\( E \\) and \\( e = p(1-u) \\) fall."
+    },
+    {
+      "id": "E08",
+      "type": "single",
+      "concept": "Reading equation (1) one input at a time (Model overview, What the numbers tell us)",
+      "stem": "Suppose an island's unemployment rate stays at 6 percent while its participation rate rises by 2 percentage points. By about how many percentage points does its employment-population ratio rise?",
+      "options": [
+        {"text": "About 2.0 points", "correct": false, "feedback": "This value does not follow from equation (1) with these numbers. Revisit how equation (1) responds to one input at a time (Model overview, What the numbers tell us)."},
+        {"text": "About 0.1 points", "correct": false, "feedback": "This value does not follow from equation (1) with these numbers. Revisit how equation (1) responds to one input at a time (Model overview, What the numbers tell us)."},
+        {"text": "About 2.1 points", "correct": false, "feedback": "This value does not follow from equation (1) with these numbers. Revisit how equation (1) responds to one input at a time (Model overview, What the numbers tell us)."},
+        {"text": "About 1.9 points", "correct": true, "feedback": "Correct. \\( \\Delta e = (1-u)\\,\\Delta p = 0.94 \\times 2 \\approx 1.9 \\) points: most, but not all, new participants find a job."}
+      ],
+      "explanation": "With \\( u \\) fixed, \\( e = p(1-u) \\) rises by \\( 1-u \\) points for each point of \\( p \\): \\( 0.94 \\times 2 \\approx 1.9 \\)."
+    },
+    {
+      "id": "E09",
+      "type": "single",
+      "concept": "The output gap (Model overview, Key result: equation 2)",
+      "stem": "Suppose an economy produces 540 while its potential output is 600. What is its output gap, equation (2)?",
+      "options": [
+        {"text": "−10 percent", "correct": true, "feedback": "Correct. \\( 100 \\times (540/600 - 1) = 100 \\times (0.9 - 1) = -10 \\) percent."},
+        {"text": "−60 percent", "correct": false, "feedback": "This value does not follow from equation (2) with these numbers. Revisit Key result: the output gap (Model overview, Measuring the facts)."},
+        {"text": "−11.1 percent", "correct": false, "feedback": "This value does not follow from equation (2) with these numbers. Revisit Key result: the output gap (Model overview, Measuring the facts)."},
+        {"text": "90 percent", "correct": false, "feedback": "This value does not follow from equation (2) with these numbers. Revisit Key result: the output gap (Model overview, Measuring the facts)."}
+      ],
+      "explanation": "Equation (2) measures the distance between actual and potential output in percent of potential: \\( 100(540/600 - 1) = -10 \\)."
+    },
+    {
+      "id": "E10",
+      "type": "tf",
+      "concept": "The output gap (Model overview, Measuring the facts, Step 3)",
+      "stem": "If actual output and potential output are both divided by the population, the output gap in percent, equation (2), does not change.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. Dividing both outputs by the population leaves \\( Y_t/Y^{pot}_t \\) unchanged, so the gap in percent is the same; only the gap in dollars changes."},
+        {"text": "False", "correct": false, "feedback": "Revisit how the output gap is computed per person (Model overview, Measuring the facts, Step 3)."}
+      ],
+      "explanation": "The gap in percent depends only on the ratio \\( Y_t/Y^{pot}_t \\), which is the same per person. The gap in dollars per person is \\( (\\text{gap}_t/100) \\times Y^{pot}_t/Pop_t \\)."
+    },
+    {
+      "id": "E11",
+      "type": "single",
+      "concept": "Budget and trade deficits as shares of GDP (Model overview, Definitions; Fig. 5)",
+      "stem": "Suppose a government spends 61 and collects 52 in revenue, in a year when GDP is 360. What is its budget deficit as a share of GDP?",
+      "options": [
+        {"text": "16.9 percent of GDP", "correct": false, "feedback": "This does not follow from the chapter's definition of the budget deficit. Revisit the definitions (Model overview, Measuring the facts, Definitions)."},
+        {"text": "2.5 percent of GDP", "correct": true, "feedback": "Correct. \\( (61 - 52)/360 = 9/360 = 0.025 \\), a deficit of 2.5 percent of GDP."},
+        {"text": "17.3 percent of GDP", "correct": false, "feedback": "This does not follow from the chapter's definition of the budget deficit. Revisit the definitions (Model overview, Measuring the facts, Definitions)."},
+        {"text": "14.8 percent of GDP", "correct": false, "feedback": "This does not follow from the chapter's definition of the budget deficit. Revisit the definitions (Model overview, Measuring the facts, Definitions)."}
+      ],
+      "explanation": "Budget deficit = (government spending − government revenue)/Y = \\( 9/360 = 2.5 \\) percent of GDP."
+    },
+    {
+      "id": "E12",
+      "type": "single",
+      "concept": "Compound growth (Model overview, Key result: equation 3)",
+      "stem": "Suppose income per person grows 4 percent a year for 50 years. By about what factor does it rise?",
+      "options": [
+        {"text": "About 7.1", "correct": true, "feedback": "Correct. Equation (3): \\( 1.04^{50} \\approx 7.11 \\)."},
+        {"text": "About 3.0", "correct": false, "feedback": "This value does not follow from equation (3) with these numbers. Revisit Key result: compound growth (Model overview, Growth rates and compound growth)."},
+        {"text": "About 2.0", "correct": false, "feedback": "This value does not follow from equation (3) with these numbers. Revisit Key result: compound growth (Model overview, Growth rates and compound growth)."},
+        {"text": "About 52.0", "correct": false, "feedback": "This value does not follow from equation (3) with these numbers. Revisit Key result: compound growth (Model overview, Growth rates and compound growth)."}
+      ],
+      "explanation": "Equation (3): \\( y_t = y_0(1+g)^t \\), so the factor is \\( 1.04^{50} \\approx 7.1 \\). Adding 4 percent of the starting level each year would give only 3."
+    },
+    {
+      "id": "E13",
+      "type": "tf",
+      "concept": "Constant growth, logs, and the ratio scale (Model overview, Growth rates and compound growth, Step 3)",
+      "stem": "Suppose income grows at a constant 3 percent a year. It takes as many years to rise from 1,000 to 2,000 dollars as to rise from 8,000 to 16,000 dollars.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. Both are doublings, and at a constant growth rate every doubling takes the same time, \\( \\ln 2/\\ln(1+g) \\), whatever the starting level."},
+        {"text": "False", "correct": false, "feedback": "Revisit Step 4, the rule of 70 (Model overview, Growth rates and compound growth)."}
+      ],
+      "explanation": "The doubling time \\( T = \\ln 2/\\ln(1+g) \\) depends only on the growth rate. On a ratio scale, every doubling covers the same vertical distance."
+    },
+    {
+      "id": "E14",
+      "type": "single",
+      "concept": "The average annual growth rate (Model overview, Key result: equation 4)",
+      "stem": "Suppose income per person rises from 3,000 to 12,000 dollars over 45 years. What is its average annual growth rate, equation (4)?",
+      "options": [
+        {"text": "About 6.7 percent", "correct": false, "feedback": "This value does not follow from equation (4) with these numbers. Revisit Key result: the average growth rate and the rule of 70 (Model overview)."},
+        {"text": "About 1.6 percent", "correct": false, "feedback": "This value does not follow from equation (4) with these numbers. Revisit Key result: the average growth rate and the rule of 70 (Model overview)."},
+        {"text": "About 103.1 percent", "correct": false, "feedback": "This value does not follow from equation (4) with these numbers. Revisit Key result: the average growth rate and the rule of 70 (Model overview)."},
+        {"text": "About 3.1 percent", "correct": true, "feedback": "Correct. \\( g = (12{,}000/3{,}000)^{1/45} - 1 = 4^{1/45} - 1 \\approx 0.031 \\)."}
+      ],
+      "explanation": "Equation (4) finds the one constant rate that links two levels: \\( 4^{1/45} - 1 \\approx 3.1 \\) percent a year. Income quadruples, that is, doubles twice, in 45 years."
+    },
+    {
+      "id": "E15",
+      "type": "single",
+      "concept": "The rule of 70 (Model overview, Key result: equation 5)",
+      "stem": "Suppose income per person grows 3.5 percent a year. About how long does it take to double?",
+      "options": [
+        {"text": "About 29 years", "correct": false, "feedback": "This value does not follow from equation (5) with this growth rate. Revisit Key result: the average growth rate and the rule of 70 (Model overview)."},
+        {"text": "About 245 years", "correct": false, "feedback": "This value does not follow from equation (5) with this growth rate. Revisit Key result: the average growth rate and the rule of 70 (Model overview)."},
+        {"text": "About 20 years", "correct": true, "feedback": "Correct. By the rule of 70, \\( 70/3.5 = 20 \\) years; the exact answer, \\( \\ln 2/\\ln 1.035 \\), is about 20.1 years."},
+        {"text": "About 0.2 years", "correct": false, "feedback": "This value does not follow from equation (5) with this growth rate. Revisit Key result: the average growth rate and the rule of 70 (Model overview)."}
+      ],
+      "explanation": "Equation (5): divide 70 by the growth rate in percent, \\( 70/3.5 = 20 \\) years."
+    },
+    {
+      "id": "E16",
+      "type": "single",
+      "concept": "Reading a ratio scale (Model overview, Step 3; Fig. 1)",
+      "stem": "Suppose the incomes per person of two countries, drawn on a ratio scale, are two parallel straight lines. What does this tell you?",
+      "options": [
+        {"text": "The dollar gap between their incomes stays the same over time.", "correct": false, "feedback": "Revisit Step 3, logs and the ratio scale (Model overview, Growth rates and compound growth)."},
+        {"text": "The poorer country is slowly catching up with the richer one.", "correct": false, "feedback": "Revisit Step 3, logs and the ratio scale (Model overview, Growth rates and compound growth)."},
+        {"text": "The ratio of the richer country's income to the poorer one's stays the same.", "correct": true, "feedback": "Correct. Parallel straight lines mean the same constant growth rate, so the vertical distance, which measures the ratio of the incomes, stays the same."},
+        {"text": "The richer country grows faster than the poorer one.", "correct": false, "feedback": "Revisit Step 3, logs and the ratio scale (Model overview, Growth rates and compound growth)."}
+      ],
+      "explanation": "On a ratio scale the slope is the growth rate and the vertical distance between two lines is the log of their ratio. Parallel lines: same growth, constant ratio, and so a dollar gap that grows over time."
+    },
+    {
+      "id": "E17",
+      "type": "single",
+      "concept": "Relative income under different growth rates (Model overview, What the model predicts)",
+      "stem": "Suppose two countries start out equally rich. One grows 3.2 percent a year and the other 1.2 percent, for 70 years. About how many times richer is the faster-growing country at the end? Choose the closest value.",
+      "options": [
+        {"text": "About 2.7 times", "correct": false, "feedback": "This value does not follow from compound growth in the two countries. Revisit how small differences in growth rates add up (Model overview, What the model predicts)."},
+        {"text": "About 3.9 times", "correct": true, "feedback": "Correct. \\( (1.032/1.012)^{70} \\approx 3.9 \\). In logs, the gap grows by about 0.02 a year, about 1.4 in total."},
+        {"text": "About 1.4 times", "correct": false, "feedback": "This value does not follow from compound growth in the two countries. Revisit how small differences in growth rates add up (Model overview, What the model predicts)."},
+        {"text": "About 2.4 times", "correct": false, "feedback": "This value does not follow from compound growth in the two countries. Revisit how small differences in growth rates add up (Model overview, What the model predicts)."}
+      ],
+      "explanation": "Write equation (3) for both countries and divide: relative income changes by \\( (1.032/1.012)^{70} \\approx 3.9 \\)."
+    },
+    {
+      "id": "E18",
+      "type": "multi",
+      "concept": "The structure of a model (Model overview, How a model works: Assumptions; Fig. 6)",
+      "stem": "A model of an island's fish market has these elements: a catch limit set by law; the island's population, which grows 1 percent a year along a path the modeler sets in advance; the price of fish; the quantity of fish sold; and a number that measures how strongly buyers respond to the price. Supply equals demand. Which of these are endogenous variables? (Select all that apply.)",
+      "options": [
+        {"text": "The catch limit", "correct": false, "feedback": "Revisit what makes a variable endogenous, and who chooses the inputs (Model overview, How a model works: Assumptions)."},
+        {"text": "The price of fish", "correct": true, "feedback": "Correct. The price is an outcome: it is what makes supply equal demand."},
+        {"text": "The population", "correct": false, "feedback": "Revisit what makes a variable endogenous, and who chooses the inputs (Model overview, How a model works: Assumptions)."},
+        {"text": "The quantity of fish sold", "correct": true, "feedback": "Correct. The quantity is an outcome of the market-clearing equation."},
+        {"text": "The buyers' response to the price", "correct": false, "feedback": "Revisit what makes a variable endogenous, and who chooses the inputs (Model overview, How a model works: Assumptions)."}
+      ],
+      "explanation": "The catch limit and the buyers' response are parameters, and the population is an exogenous variable: the modeler chooses all three. The price and the quantity are endogenous: the equations determine them."
+    },
+    {
+      "id": "E19",
+      "type": "tf",
+      "concept": "Parameters, exogenous variables, and experiments (What a model does, Fig. 6)",
+      "stem": "In the labor-market model, an experiment can set employment directly, for example at 57 hours, and let the model's equations determine the wage.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "Revisit what the model builder chooses and what the model determines (What a model does, Fig. 6)."},
+        {"text": "False", "correct": true, "feedback": "Correct. Employment and the wage are endogenous: an experiment changes only an input (a parameter or an exogenous variable), and the equations determine the outcomes."}
+      ],
+      "explanation": "The model builder never sets the wage or employment directly. An experiment changes an input and compares the outcomes the equations give."
+    },
+    {
+      "id": "E20",
+      "type": "single",
+      "concept": "The equilibrium wage and employment (Model overview, Key result: equations 6 and 7)",
+      "stem": "Suppose \\( \\bar a = 1 \\), \\( \\bar\\ell = 16 \\), and \\( \\bar f = 50 \\). What is equilibrium employment \\( L^* \\)?",
+      "options": [
+        {"text": "66 hours", "correct": false, "feedback": "This value does not follow from equations (6) and (7) with these parameters. Revisit Key result: the equilibrium wage and employment (Model overview)."},
+        {"text": "34 hours", "correct": false, "feedback": "This value does not follow from equations (6) and (7) with these parameters. Revisit Key result: the equilibrium wage and employment (Model overview)."},
+        {"text": "17 hours", "correct": false, "feedback": "This value does not follow from equations (6) and (7) with these parameters. Revisit Key result: the equilibrium wage and employment (Model overview)."},
+        {"text": "33 hours", "correct": true, "feedback": "Correct. \\( L^* = (\\bar a\\bar f + \\bar\\ell)/(1+\\bar a) = (50 + 16)/2 = 33 \\); the wage is \\( (50 - 16)/2 = 17 \\)."}
+      ],
+      "explanation": "Equation (7): \\( L^* = (\\bar a\\bar f + \\bar\\ell)/(1+\\bar a) = 66/2 = 33 \\). Check: \\( w^* = 17 \\), and demand \\( \\bar f - w^* = 33 \\) equals supply \\( \\bar a w^* + \\bar\\ell = 33 \\)."
+    },
+    {
+      "id": "E21",
+      "type": "single",
+      "concept": "Comparative statics of the labor market (Model overview, What the model predicts; Fig. 8)",
+      "stem": "Suppose some islanders emigrate, so fewer hours are offered at every wage: \\( \\bar\\ell \\) falls. What happens to the equilibrium wage and employment?",
+      "options": [
+        {"text": "The wage rises and employment falls.", "correct": true, "feedback": "Correct. Labor supply shifts left: by equations (6) and (7), each hour less of \\( \\bar\\ell \\) raises \\( w^* \\) by \\( 1/(1+\\bar a) \\) and lowers \\( L^* \\) by \\( 1/(1+\\bar a) \\)."},
+        {"text": "The wage rises and employment rises.", "correct": false, "feedback": "Revisit the comparative statics of the labor-market model (Model overview, What the model predicts; Fig. 8)."},
+        {"text": "The wage falls and employment falls.", "correct": false, "feedback": "Revisit the comparative statics of the labor-market model (Model overview, What the model predicts; Fig. 8)."},
+        {"text": "The wage falls and employment rises.", "correct": false, "feedback": "Revisit the comparative statics of the labor-market model (Model overview, What the model predicts; Fig. 8)."}
+      ],
+      "explanation": "\\( \\bar\\ell \\) belongs to labor supply. A shift of supply moves the wage and employment in opposite directions: here the wage rises and employment falls."
+    },
+    {
+      "id": "E22",
+      "type": "single",
+      "concept": "The effect of a parameter change on the outcomes (Model overview, What the model predicts)",
+      "stem": "Suppose \\( \\bar a = 4 \\) and labor demand grows: \\( \\bar f \\) rises by 55 hours. By how much does the equilibrium wage rise?",
+      "options": [
+        {"text": "11 dollars", "correct": true, "feedback": "Correct. By equation (6), each hour of \\( \\bar f \\) raises \\( w^* \\) by \\( 1/(1+\\bar a) = 1/5 \\), so \\( 55/5 = 11 \\) dollars; employment rises by the other 44 hours."},
+        {"text": "44 dollars", "correct": false, "feedback": "This value does not follow from equation (6) with this change. Revisit how a shift of labor demand moves the wage and employment (Model overview, What the model predicts)."},
+        {"text": "55 dollars", "correct": false, "feedback": "This value does not follow from equation (6) with this change. Revisit how a shift of labor demand moves the wage and employment (Model overview, What the model predicts)."},
+        {"text": "13.75 dollars", "correct": false, "feedback": "This value does not follow from equation (6) with this change. Revisit how a shift of labor demand moves the wage and employment (Model overview, What the model predicts)."}
+      ],
+      "explanation": "A demand shift is shared: the wage takes the share \\( 1/(1+\\bar a) \\) and employment the share \\( \\bar a/(1+\\bar a) \\). With \\( \\bar a = 4 \\), the wage rises by \\( 55/5 = 11 \\)."
+    },
+    {
+      "id": "E23",
+      "type": "tf",
+      "concept": "A change in the slope of labor supply (Model overview, What the model predicts; Fig. 8)",
+      "stem": "A rise in \\( \\bar a \\), the response of hours offered to the wage, lowers both the equilibrium wage and equilibrium employment.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "Revisit the effect of \\( \\bar a \\) in the comparative-statics table (Model overview, What the model predicts)."},
+        {"text": "False", "correct": true, "feedback": "Correct. A larger \\( \\bar a \\) lowers \\( w^* \\) by \\( w^*/(1+\\bar a) \\) per unit but raises \\( L^* \\) by the same amount: islanders offer more hours at every positive wage."}
+      ],
+      "explanation": "\\( dw^*/d\\bar a = -w^*/(1+\\bar a) \\) and, because \\( L^* = \\bar f - w^* \\), employment moves by the same amount in the opposite direction: the wage falls and employment rises."
+    },
+    {
+      "id": "E24",
+      "type": "tf",
+      "concept": "A minimum wage (Model overview, Extension: a minimum wage)",
+      "stem": "A minimum wage creates unemployment only if it is set above the wage the market would reach without it.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. A floor at or below \\( w^* \\) does not bind: the wage stays at \\( w^* \\), employment at \\( L^* \\), and unemployment at zero."},
+        {"text": "False", "correct": false, "feedback": "Revisit the two cases of the minimum-wage extension (Model overview, Extension: a minimum wage)."}
+      ],
+      "explanation": "Case 1, \\( \\bar w_{\\min} \\le w^* \\): nothing changes. Case 2, \\( \\bar w_{\\min} > w^* \\): the floor binds and unemployment is positive."
+    },
+    {
+      "id": "E25",
+      "type": "single",
+      "concept": "Unemployment under a binding minimum wage (Model overview, Key result: equation 8)",
+      "stem": "Suppose \\( \\bar a = 3 \\), \\( \\bar\\ell = 14 \\), and \\( \\bar f = 54 \\), and a minimum wage of 12 dollars is in force. How many hours of unemployment does the model predict?",
+      "options": [
+        {"text": "2 hours", "correct": false, "feedback": "This value does not follow from the model with these parameters. Revisit Key result: unemployment under a binding minimum wage (Model overview, Extension: a minimum wage)."},
+        {"text": "6 hours", "correct": false, "feedback": "This value does not follow from the model with these parameters. Revisit Key result: unemployment under a binding minimum wage (Model overview, Extension: a minimum wage)."},
+        {"text": "42 hours", "correct": false, "feedback": "This value does not follow from the model with these parameters. Revisit Key result: unemployment under a binding minimum wage (Model overview, Extension: a minimum wage)."},
+        {"text": "8 hours", "correct": true, "feedback": "Correct. \\( w^* = (54 - 14)/4 = 10 \\), so the floor binds, and \\( U = (1+\\bar a)(\\bar w_{\\min} - w^*) = 4 \\times 2 = 8 \\) hours."}
+      ],
+      "explanation": "First find \\( w^* = 10 \\); the floor of 12 binds. At 12, islanders offer \\( 3 \\times 12 + 14 = 50 \\) hours and the firm hires \\( 54 - 12 = 42 \\), so 8 hours are unemployment, as equation (8) gives."
+    },
+    {
+      "id": "E26",
+      "type": "multi",
+      "concept": "What a binding minimum wage does (Model overview, Extension: a minimum wage; Fig. 6)",
+      "stem": "Suppose a minimum wage is raised from below to above the wage the labor market would reach without it. Compared with the market outcome, which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "Workers who keep their hours earn more per hour.", "correct": true, "feedback": "Correct. The wage rises to the floor."},
+        {"text": "Fewer hours are hired.", "correct": true, "feedback": "Correct. The market slides up the demand curve, so firms hire fewer hours."},
+        {"text": "The labor-demand curve shifts to the left.", "correct": false, "feedback": "Revisit what a minimum wage does in the labor-market diagram (Model overview, Extension: a minimum wage, What the model predicts)."},
+        {"text": "Some hours offered at the floor find no buyer.", "correct": true, "feedback": "Correct. At the floor, islanders offer more hours than the firm hires; the difference is unemployment."}
+      ],
+      "explanation": "No curve moves: the floor is a horizontal line, and the market slides up the demand curve. Pay per hour rises, fewer hours are hired, and the extra hours offered are unemployment."
+    },
+    {
+      "id": "E27",
+      "type": "single",
+      "concept": "A binding minimum wage when a curve shifts (Model overview, Extension: a minimum wage; Practice problems)",
+      "stem": "Suppose \\( \\bar a = 2 \\) and a minimum wage binds. Labor demand then grows: \\( \\bar f \\) rises by 9 hours, and the floor still binds. How does unemployment change?",
+      "options": [
+        {"text": "It falls by 3 hours.", "correct": false, "feedback": "This does not follow from the model with a binding floor. Revisit Key result: unemployment under a binding minimum wage (Model overview, Extension: a minimum wage)."},
+        {"text": "It falls by 9 hours.", "correct": true, "feedback": "Correct. Employment at the floor, \\( \\bar f - \\bar w_{\\min} \\), rises by 9 hours, while the hours offered at the floor do not change, so unemployment falls by 9."},
+        {"text": "It does not change.", "correct": false, "feedback": "This does not follow from the model with a binding floor. Revisit Key result: unemployment under a binding minimum wage (Model overview, Extension: a minimum wage)."},
+        {"text": "It falls by 27 hours.", "correct": false, "feedback": "This does not follow from the model with a binding floor. Revisit Key result: unemployment under a binding minimum wage (Model overview, Extension: a minimum wage)."}
+      ],
+      "explanation": "With the floor binding, the wage stays put. Supply at the floor is unchanged and demand at the floor rises by 9 hours, so \\( U = L^s - L^d \\) falls by 9."
+    },
+    {
+      "id": "E28",
+      "type": "single",
+      "concept": "Policies as changes in parameters (Solving a model: the labor market; Practice problems)",
+      "stem": "Suppose a new law makes firms pay the government a fee of \\( t \\) dollars for every hour they hire, on top of the wage. In the model, the fee has the same effect as which change?",
+      "options": [
+        {"text": "\\( \\bar\\ell \\) falls by \\( t \\)", "correct": false, "feedback": "Revisit how a policy enters the labor-market model as a change in one of its parameters (Model overview, How a model works: Assumptions)."},
+        {"text": "\\( \\bar f \\) rises by \\( t \\)", "correct": false, "feedback": "Revisit how a policy enters the labor-market model as a change in one of its parameters (Model overview, How a model works: Assumptions)."},
+        {"text": "\\( \\bar f \\) falls by \\( t \\)", "correct": true, "feedback": "Correct. An hour now costs the firm \\( w + t \\), so demand becomes \\( \\bar f - (w + t) = (\\bar f - t) - w \\): demand shifts left by \\( t \\)."},
+        {"text": "\\( \\bar a \\) falls", "correct": false, "feedback": "Revisit how a policy enters the labor-market model as a change in one of its parameters (Model overview, How a model works: Assumptions)."}
+      ],
+      "explanation": "The fee raises the cost of an hour to the firm from \\( w \\) to \\( w + t \\). In \\( L^d = \\bar f - (w + t) \\), that is the same as lowering \\( \\bar f \\) by \\( t \\)."
+    },
+    {
+      "id": "E29",
+      "type": "multi",
+      "concept": "The long run and the short run (Learning goals; The long run and the short run, Fig. 7)",
+      "stem": "Which of these are questions about the long run, that is, about economic growth? (Select all that apply.)",
+      "options": [
+        {"text": "Why do firms cut back on hiring when output falls below potential?", "correct": false, "feedback": "Revisit the difference between growth and fluctuations around potential output (The long run and the short run, Fig. 7)."},
+        {"text": "What would raise the growth rate of potential output for decades?", "correct": true, "feedback": "Correct. The growth of potential output over decades is the long run."},
+        {"text": "Why has one country grown faster than another for a century?", "correct": true, "feedback": "Correct. Differences in growth sustained over a century are a long-run question."},
+        {"text": "Why did inflation surge for two years and then settle back?", "correct": false, "feedback": "Revisit the difference between growth and fluctuations around potential output (The long run and the short run, Fig. 7)."}
+      ],
+      "explanation": "Long-run questions concern the level and growth of potential output over decades and across countries. Gaps from potential and swings in inflation and unemployment are short-run questions."
+    },
+    {
+      "id": "E30",
+      "type": "multi",
+      "concept": "Catching up with compound growth (Model overview, What the model predicts; Practice problems)",
+      "stem": "Suppose country H's income per person is one quarter of country R's. H grows 5.6 percent a year and R grows 2 percent. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "The dollar gap between their incomes starts to shrink in the first year.", "correct": false, "feedback": "Revisit how compound growth works on two very different levels (Model overview, What the model predicts)."},
+        {"text": "The ratio of R's income to H's falls every year.", "correct": true, "feedback": "Correct. H grows faster, so the ratio falls by the factor \\( 1.02/1.056 \\) each year."},
+        {"text": "It takes H about 40 years to reach R's income per person.", "correct": true, "feedback": "Correct. \\( \\ln 4/(\\ln 1.056 - \\ln 1.02) \\approx 40.0 \\) years; the approximation \\( \\ln 4/0.036 \\) gives about 38.5."},
+        {"text": "If both growth rates doubled, catch-up would take just as long.", "correct": false, "feedback": "Revisit what sets the speed at which a gap in log incomes closes (Model overview, What the model predicts)."},
+        {"text": "If R grew 3 percent a year instead, catch-up would take longer.", "correct": true, "feedback": "Correct. The gap closes at the speed of the difference in growth rates, which would shrink."}
+      ],
+      "explanation": "In logs, H closes a gap of \\( \\ln 4 \\approx 1.39 \\) at the speed \\( \\ln 1.056 - \\ln 1.02 \\approx 0.035 \\) a year: about 40 years. In dollars, the gap first widens (5.6 percent of 1 is less than 2 percent of 4) before it closes."
+    }
+  ]
+}

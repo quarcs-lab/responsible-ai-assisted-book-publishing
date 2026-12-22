@@ -1,7 +1,8 @@
 # `scripts/checks/` — the chapter gates
 
 These are the automated guards on everything the book says and on the notebooks that say it.
-They read the chapter sources under `src/`, `references.bib` and the committed notebooks under `notebooks/`, and they block a merge when a hard rule is broken.
+They read the chapter sources under `src/`, `references.bib`, the committed notebooks under `notebooks/` and the quiz banks under `companions/quizzes/`.
+They block a merge when a hard rule is broken.
 CI runs them on every push without executing a notebook, and a human still reads the prose afterwards.
 
 ```bash
@@ -18,6 +19,7 @@ python scripts/checks/run_all.py --publish   # additionally fail on a [PENDING] 
 | `source_notes.py` | A figure without a note that credits the source textbook (copyright guard). |
 | `text_overlap.py` | A long run of words copied from the source textbook (copyright guard). |
 | `data_notes.py` | A chapter data folder without a README, or a data file its README does not name. |
+| `quizzes.py` | A quiz bank that breaks the schema or names the wrong chapter, a fact-check that fails, or a quiz link without a bank. |
 
 A gate with nothing to read prints `SKIP`, never a clean result.
 Before the first chapter exists, every gate skips, and the bibliography gate skips until `references.bib` exists.
@@ -137,6 +139,24 @@ A quotation in quotation marks or in a block quote is not compared, because quot
 A chapter reads its data from `data/<nn>/`, and stage 06 copies that folder into the public site.
 The gate requires a `README.md` in each such folder (D1) and requires the README to name every other file of the folder by its path (D2).
 It checks that the notes exist, never that they are right, so a reviewer still reads them beside the data.
+
+## `quizzes.py` — the quizzes
+
+A chapter quiz is a bank, `companions/quizzes/banks/chNN.json`, and a fact-check, `companions/quizzes/checks/chNN_factcheck.py`, that recomputes every number and model claim in it.
+Stage 05 builds the quiz page from the bank, and this gate makes sure that no bank merges unless it would build and its numbers still hold.
+It is the only gate that runs code from the book, and it runs each fact-check in the tooling interpreter, isolated with `-I`.
+
+| Code | Rule |
+|------|------|
+| Q1 | The bank loads and passes the validator of `code/quiz.py`: the schema, its chapter in `book.yml`, and the titles it names. |
+| Q2 | The bank has its fact-check. |
+| Q3 | The fact-check exits 0. |
+| Q4 | A chapter that links its quiz through `{{< book quiz_url >}}` has a bank. |
+| Q5 | A fact-check has its bank. |
+
+The validator also reports cues that let a test-wise reader score without the concept, such as a key that is always the longest option.
+Those print as `WARN` and never fail, because each one needs a reader to decide whether it is a real cue.
+A book with no bank and no quiz link prints `SKIP`.
 
 ## `risk_gate.py`, `repo_hygiene.py` — the repository guards
 

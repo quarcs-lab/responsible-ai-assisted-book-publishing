@@ -1,6 +1,6 @@
 # 1. Introduction to Macroeconomics
 
-[![Open in Colab](https://img.shields.io/badge/Open-Notebook_in_Colab-2980b9?logo=googlecolab&logoColor=white)]({{< book colab_url >}})
+[![Open in Colab](https://img.shields.io/badge/Open-Notebook_in_Colab-2980b9?logo=googlecolab&logoColor=white)]({{< book colab_url >}}) [![Open Quiz](https://img.shields.io/badge/Open-Quiz-c9a227?logoColor=white)]({{< book quiz_url >}})
 
 ::: {.callout-note title="About this chapter"}
 This chapter is adapted from Chapter 1 of [*Data Science and Macroeconomic Models*](https://quarcs-lab.github.io/macro102-hub/index.html), by Carlos Mendez, licensed under [CC BY-NC](https://creativecommons.org/licenses/by-nc/4.0/), the license of this book.

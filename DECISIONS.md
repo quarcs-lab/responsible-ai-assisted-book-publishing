@@ -373,3 +373,36 @@ overturns an earlier one, add a new entry and mark the old one *Superseded*.
 - **Confidence:** High for this figure.
   A package that Colab does not ship would need a decision of its own, because the notebook would then not run in Colab as it is.
 - **Trail:** Issue #23; commit `f3f1ea1` (its body says that the Chapter 1 record changed in `executed_from`; only `lock` changed, as `a0fa6c6` records); `requirements-notebook.in`, `requirements-notebook.txt`, `env/colab.json`, `code/tools/nbenv.py`.
+
+## D-0015: The quiz page embeds its bank, the merge gate runs every fact-check, and numpy joins the tooling
+
+- **Date:** 2026-12-22
+- **Status:** Accepted
+- **Decision:** A chapter quiz is one static page that carries its whole bank, the exam key included, while the bank file and its fact-check stay in this private repository.
+  The merge gate runs every fact-check on every pull request, so numpy, which the fact-checks use, joins the tooling environment at the version of the recorded Colab image, 2.4.6.
+  The page offers a translation menu only for the languages that `book.yml` turns on, and with none on it never loads the script of Google.
+- **Context / question:** The quizzes come from the write-quiz skill of macro102, where the engine checks answers in the browser and the skill ran the fact-checks by hand.
+  Three questions followed from moving it into a template whose gates run in CI.
+  Where may the exam key live, when the site is static?
+  Who runs the fact-checks once a bank is edited in a pull request, and in which environment?
+  Which languages does the menu of a page offer, when each book chooses its own?
+- **Alternatives rejected:**
+  - A server that checks the exam answers: the key would stay hidden, but the book is a static site on GitHub Pages.
+    A server would have to be hosted and kept running.
+  - A hashed key in the page: an item has four or five options, so a reader recovers the key by hashing each one.
+    The feedback of Practice needs the full key anyway.
+  - No exam on the public site: the reader would lose the countdown, the review and the certificate, which are the point of the page.
+  - Fact-checks run only by the skill, as in macro102: a hand edit of a bank in a pull request could then change a number that nothing checks again.
+  - Fact-checks rewritten with the module `math` alone: the scripts would drift from the reviewed originals of macro102, and the next book would meet the same limit.
+  - Fact-checks run in the notebook environment `.venv-nb`, with a SKIP in CI: CI never builds that environment, so the gate would never run them where a merge is decided.
+  - A fixed menu of English, Spanish and Japanese, as in macro102: it suits that book only, and it loads a script of a third party on every page.
+- **Rationale:** The quiz is for self-assessment, so a reader who decodes the page cheats only themselves.
+  What stays private, in the authoring repository of a book, is the bank file, its fact-check and the review record.
+  This template is itself a public repository, so its two sample banks and their fact-checks are public.
+  Their pages were public already on the macro102 site, and they carry the same banks.
+  The gate runs both fact-checks in under a second.
+  It fails a pull request that breaks a number, a model claim, or the link from a chapter to its quiz.
+  numpy at the Colab version keeps one version of it in the two environments of the repository, and the lock records it with its hashes.
+- **Confidence:** High for the gate and for numpy.
+  Medium for the embedded key: a book that grades its readers with the quiz would need a server, and so a new decision.
+- **Trail:** Issue #27; commits `ddc776c` (the verbatim import), `bae177f` (numpy), `f73cb6f` (the engine and its placeholders), `5bb0e65` (stage 05) and `0d0ca83` (the gate); `code/quiz.py`, `code/05_companions.py`, `scripts/checks/quizzes.py`, `requirements.in`, `companions/quizzes/README.md`.
