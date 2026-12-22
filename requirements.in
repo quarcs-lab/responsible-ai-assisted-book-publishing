@@ -32,8 +32,13 @@
 #   nbclient    drives the notebook kernel of the Colab-pinned environment, so
 #               the tooling can execute a notebook it does not share packages with
 #   pytest      the test suite in scripts/tests/
+#   numpy       the fact-checks of the quiz banks (companions/quizzes/checks/),
+#               which the merge gate runs to recompute every number a quiz
+#               quotes; the version Colab ships, the same as the notebooks
+#               (issue #27)
 
 pyyaml==6.0.5
 nbformat==5.11.1
 nbclient==0.11.0
 pytest==9.1.1
+numpy==2.4.6
