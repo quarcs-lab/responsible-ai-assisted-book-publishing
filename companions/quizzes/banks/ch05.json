@@ -1,0 +1,522 @@
+{
+  "meta": {
+    "chapter": "05",
+    "chapter_title": "The Solow Growth Model",
+    "book_title": "Data Science and Macroeconomic Models",
+    "minutes": 30,
+    "pass_pct": 80,
+    "n_items": 20
+  },
+  "practice": [
+    {
+      "id": "P01",
+      "type": "single",
+      "concept": "Stocks and flows (Model overview, Assumptions)",
+      "stem": "On Islandia, consider three things: the tools on the island, the new boats built this year, and the nets that rot this year. Which classification is correct?",
+      "options": [
+        {"text": "All three are stocks.", "correct": false, "feedback": "Only something that exists at a point in time and carries over from year to year is a stock. New boats and rotting nets happen during the year."},
+        {"text": "The tools and the new boats are stocks; the rotting nets are a flow.", "correct": false, "feedback": "New boats are built during the year: they are investment, a flow that adds to the stock of tools."},
+        {"text": "The tools are a stock; the new boats and the rotting nets are flows.", "correct": true, "feedback": "Correct. The tools are capital \\( K_t \\), a stock. New boats are investment \\( I_t \\) and rotting nets are depreciation \\( \\bar d K_t \\), both flows."},
+        {"text": "The tools and the rotting nets are stocks; the new boats are a flow.", "correct": false, "feedback": "Rotting nets are depreciation, which happens during the year: a flow that subtracts from the stock of tools."}
+      ],
+      "explanation": "A stock exists at a point in time and carries over (capital). A flow happens during a year and changes the stock: investment adds to it, depreciation subtracts from it."
+    },
+    {
+      "id": "P02",
+      "type": "tf",
+      "concept": "Production per person (Model overview, Solving the model)",
+      "stem": "Because the production function has constant returns to scale, doubling capital per person \\( k \\) doubles output per person \\( y \\).",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "Constant returns apply when capital and workers double together. With the same workers, \\( y = \\bar A k^{1/3} \\) rises only by the factor \\( 2^{1/3} \\approx 1.26 \\)."},
+        {"text": "False", "correct": true, "feedback": "Correct. With \\( y = \\bar A k^{1/3} \\), doubling \\( k \\) multiplies \\( y \\) by only \\( 2^{1/3} \\approx 1.26 \\). Constant returns refer to doubling capital and workers together."}
+      ],
+      "explanation": "Equation (1), \\( y = \\bar A k^{1/3} \\): the exponent 1/3 is below one, so capital per person has diminishing returns."
+    },
+    {
+      "id": "P03",
+      "type": "single",
+      "concept": "Capital accumulation per person (Key result: the Solow model in two equations)",
+      "stem": "Suppose \\( \\bar A = 1 \\), \\( \\bar s = 0.2 \\), \\( \\bar d = 0.1 \\), and capital per person this year is \\( k_t = 27 \\), so output per person is \\( y_t = 3 \\). What is the change in capital per person, \\( \\Delta k_{t+1} = \\bar s y_t - \\bar d k_t \\)?",
+      "options": [
+        {"text": "−2.1", "correct": true, "feedback": "Correct. \\( 0.2 \\times 3 - 0.1 \\times 27 = 0.6 - 2.7 = -2.1 \\): capital per person falls, because this economy is above its steady state."},
+        {"text": "3.3", "correct": false, "feedback": "Depreciation is subtracted, not added: \\( \\Delta k_{t+1} = \\bar s y_t - \\bar d k_t \\)."},
+        {"text": "0.6", "correct": false, "feedback": "This is investment alone; depreciation, \\( \\bar d k_t = 2.7 \\), must be subtracted."},
+        {"text": "24.9", "correct": false, "feedback": "This is next year's level of capital, \\( k_{t+1} \\); the question asks for the change."}
+      ],
+      "explanation": "Equation (2): net investment is investment minus depreciation. Here \\( k^* = 2^{3/2} \\approx 2.83 \\), far below 27, so depreciation exceeds investment and capital shrinks."
+    },
+    {
+      "id": "P04",
+      "type": "single",
+      "concept": "Notation (Model overview, The big idea)",
+      "stem": "In the chapter's notation, what does the star in \\( k^* \\) or \\( y^* \\) mark?",
+      "options": [
+        {"text": "The value in the steady state.", "correct": true, "feedback": "Correct. A star marks the steady state, where capital per person stops changing."},
+        {"text": "A number we choose from outside the model.", "correct": false, "feedback": "Check the notation table in the Model overview: the star marks something else."},
+        {"text": "The value one year later.", "correct": false, "feedback": "Next year's value carries the time index \\( t+1 \\), as in \\( k_{t+1} \\)."},
+        {"text": "The value per person rather than the total.", "correct": false, "feedback": "Per-person values use lower-case letters, as in \\( k_t = K_t/L_t \\)."}
+      ],
+      "explanation": "A star marks the steady state: \\( k^* \\) and \\( y^* \\) are the levels at which capital and output per person stop changing."
+    },
+    {
+      "id": "P05",
+      "type": "single",
+      "concept": "Solving for the steady state (Key result: the steady state)",
+      "stem": "Islandia doubles its investment rate from \\( \\bar s = 0.4 \\) to 0.8, with \\( \\bar d = 0.1 \\) and \\( \\bar A = 1 \\). By about what percentage does steady-state output per person rise?",
+      "options": [
+        {"text": "26 percent", "correct": false, "feedback": "26 percent comes from \\( 2^{1/3} \\), the exponent of the production function. In the steady state, \\( y^* \\) moves with \\( \\bar s^{1/2} \\)."},
+        {"text": "100 percent", "correct": false, "feedback": "Output does not rise in proportion to the investment rate; diminishing returns keep the exponent at 1/2."},
+        {"text": "183 percent", "correct": false, "feedback": "183 percent is the rise in \\( k^* \\), which moves with \\( \\bar s^{3/2} \\). The question asks about output per person."},
+        {"text": "41 percent", "correct": true, "feedback": "Correct. \\( y^* \\) rises from \\( 4^{1/2} = 2 \\) to \\( 8^{1/2} \\approx 2.83 \\), about 41 percent: doubling the investment rate is far from doubling income."}
+      ],
+      "explanation": "Equation (4): \\( y^* = (\\bar s/\\bar d)^{1/2}\\bar A^{3/2} \\), so doubling \\( \\bar s \\) multiplies \\( y^* \\) by \\( 2^{1/2} \\approx 1.41 \\)."
+    },
+    {
+      "id": "P06",
+      "type": "single",
+      "concept": "Consumption in the steady state (Key result: the steady state; Fig. 2)",
+      "stem": "Islandia invests 40 percent of its output, and its steady-state output per person is \\( y^* = 2 \\). What is steady-state consumption per person \\( c^* \\)?",
+      "options": [
+        {"text": "0.8", "correct": false, "feedback": "0.8 is investment per person, \\( \\bar s y^* \\); consumption is what is left."},
+        {"text": "1.2", "correct": true, "feedback": "Correct. \\( c^* = (1-\\bar s)y^* = 0.6 \\times 2 = 1.2 \\)."},
+        {"text": "2.0", "correct": false, "feedback": "2.0 is all of output; part of it is invested."},
+        {"text": "0.6", "correct": false, "feedback": "0.6 is the share of output that is consumed, \\( 1-\\bar s \\), not the amount."}
+      ],
+      "explanation": "Rules 2 and 5 together: \\( C_t = (1-\\bar s)Y_t \\). Per person, \\( c^* = (1-\\bar s)y^* \\)."
+    },
+    {
+      "id": "P07",
+      "type": "multi",
+      "concept": "Dynamics in the Solow diagram (Fig. 1: The Solow diagram)",
+      "stem": "Suppose an economy starts with capital per person above its steady state \\( k^* \\), and its parameters never change. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "Depreciation per person is larger than investment per person.", "correct": true, "feedback": "Correct. Above \\( k^* \\), the depreciation line lies above the investment curve."},
+        {"text": "Capital per person keeps rising, but more and more slowly.", "correct": false, "feedback": "Above \\( k^* \\), net investment is negative, so capital per person falls."},
+        {"text": "Capital per person falls toward \\( k^* \\).", "correct": true, "feedback": "Correct. Net investment is negative, so capital shrinks back toward \\( k^* \\)."},
+        {"text": "Output per person stays the same until capital reaches \\( k^* \\).", "correct": false, "feedback": "Output per person follows capital per person, \\( y = \\bar A k^{1/3} \\), so it falls as capital falls."},
+        {"text": "Investment per person is zero.", "correct": false, "feedback": "The economy still invests \\( \\bar s y \\); it is just smaller than depreciation."}
+      ],
+      "explanation": "Above \\( k^* \\), the depreciation line lies above the investment curve, so net investment is negative and capital per person shrinks back toward the same \\( k^* \\) (Fig. 1)."
+    },
+    {
+      "id": "P08",
+      "type": "tf",
+      "concept": "The real interest rate in the steady state (Model overview, Step 7)",
+      "stem": "Suppose \\( \\bar s = 0.2 \\) and \\( \\bar d = 0.06 \\). In the steady state, the real interest rate is 10 percent.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. \\( r^* = \\frac{1}{3}\\cdot\\bar d/\\bar s = 0.06/0.6 = 0.10 \\)."},
+        {"text": "False", "correct": false, "feedback": "Use step 7: the real interest rate is the marginal product of capital, \\( \\frac{1}{3}y^*/k^* \\), and \\( y^*/k^* = \\bar d/\\bar s \\) in the steady state."}
+      ],
+      "explanation": "Step 7: \\( r^* = \\frac{1}{3}\\,\\bar d/\\bar s \\). For Islandia, \\( r^* = 0.1/1.2 \\approx 8.3 \\) percent."
+    },
+    {
+      "id": "P09",
+      "type": "single",
+      "concept": "The capital–output ratio (Model overview, Step 4; Fig. 3)",
+      "stem": "Suppose a country in its steady state has a capital–output ratio of \\( K/Y = 3.5 \\) and a depreciation rate of \\( \\bar d = 0.06 \\). What investment rate \\( \\bar s \\) does the Solow model imply?",
+      "options": [
+        {"text": "0.017", "correct": false, "feedback": "This divides \\( \\bar d \\) by \\( K/Y \\). From \\( K/Y = \\bar s/\\bar d \\), solve for \\( \\bar s \\) instead."},
+        {"text": "58.3", "correct": false, "feedback": "This is \\( K/Y \\) divided by \\( \\bar d \\). An investment rate is a share of output, between 0 and 1."},
+        {"text": "0.29", "correct": false, "feedback": "This is \\( 1/(K/Y) \\), which leaves out the depreciation rate."},
+        {"text": "0.21", "correct": true, "feedback": "Correct. \\( K/Y = \\bar s/\\bar d \\), so \\( \\bar s = (K/Y) \\times \\bar d = 3.5 \\times 0.06 = 0.21 \\)."}
+      ],
+      "explanation": "Equation (5) turned around: \\( \\bar s = \\bar d \\times K/Y \\). Productivity plays no role."
+    },
+    {
+      "id": "P10",
+      "type": "single",
+      "concept": "Growth on the way to the steady state (Model overview, Step 5)",
+      "stem": "With \\( \\bar d = 0.1 \\), economy 1 has half of its steady-state capital per person and economy 2 has 95 percent of it. The growth rate of capital per person is \\( g_{k,t} = \\bar d\\left[(k^*/k_t)^{2/3} - 1\\right] \\). How do their growth rates compare?",
+      "options": [
+        {"text": "Both grow at 10 percent, the depreciation rate.", "correct": false, "feedback": "The depreciation rate is not the growth rate; growth depends on the distance to \\( k^* \\)."},
+        {"text": "Economy 2 grows faster, because it is closer to its steady state.", "correct": false, "feedback": "Equation (6) says the opposite: the farther below \\( k^* \\), the faster the growth."},
+        {"text": "Economy 1 grows faster: about 5.9 percent against 0.35 percent.", "correct": true, "feedback": "Correct. \\( 0.1 \\times (2^{2/3} - 1) \\approx 0.059 \\) and \\( 0.1 \\times ((1/0.95)^{2/3} - 1) \\approx 0.0035 \\)."},
+        {"text": "Economy 1 grows faster: about 50 percent against 5 percent.", "correct": false, "feedback": "These numbers treat growth as the gap to the steady state; equation (6) has the factor \\( \\bar d \\) and the exponent 2/3."}
+      ],
+      "explanation": "Equation (6), the principle of transition dynamics: the farther below its steady state, the faster an economy grows."
+    },
+    {
+      "id": "P11",
+      "type": "single",
+      "concept": "Comparative statics (What the model predicts)",
+      "stem": "Suppose the investment rate rises by 20 percent, from 0.40 to 0.48, while \\( \\bar A \\) and \\( \\bar d \\) stay the same. By about how much does steady-state capital per person \\( k^* \\) rise?",
+      "options": [
+        {"text": "About 10 percent", "correct": false, "feedback": "10 percent would be the rise in output per person \\( y^* \\), whose elasticity with respect to \\( \\bar s \\) is 1/2."},
+        {"text": "About 20 percent", "correct": false, "feedback": "\\( k^* \\) does not move one for one with \\( \\bar s \\): its elasticity is 3/2."},
+        {"text": "About 30 percent", "correct": true, "feedback": "Correct. The elasticity of \\( k^* \\) with respect to \\( \\bar s \\) is 3/2, so \\( k^* \\) rises by about 30 percent (exactly \\( 1.2^{3/2} - 1 \\approx 31 \\) percent)."},
+        {"text": "About 7 percent", "correct": false, "feedback": "This uses the exponent 1/3 of the production function; the elasticity of \\( k^* \\) with respect to \\( \\bar s \\) is 3/2."}
+      ],
+      "explanation": "In logs, \\( \\ln k^* = \\tfrac{3}{2}\\ln\\bar s + \\tfrac{3}{2}\\ln\\bar A - \\tfrac{3}{2}\\ln\\bar d \\). Each coefficient is an elasticity."
+    },
+    {
+      "id": "P12",
+      "type": "single",
+      "concept": "Income gaps across countries (Model overview, Step 6)",
+      "stem": "Two countries have the same investment and depreciation rates, but the first is twice as productive, \\( \\bar A_1 = 2\\bar A_2 \\). How many times richer is it in the steady state?",
+      "options": [
+        {"text": "2.00 times", "correct": false, "feedback": "This counts only the direct effect of productivity, the exponent 1 of the production model of Chapter 4."},
+        {"text": "2.83 times", "correct": true, "feedback": "Correct. \\( (\\bar A_1/\\bar A_2)^{3/2} = 2^{3/2} \\approx 2.83 \\): twice from the direct effect, and about 1.41 times more from the extra capital that productivity pays for."},
+        {"text": "1.41 times", "correct": false, "feedback": "This uses the exponent 1/2; in equation (7) productivity enters with 3/2."},
+        {"text": "4.00 times", "correct": false, "feedback": "This uses an exponent of 2; in equation (7) productivity enters with 3/2."}
+      ],
+      "explanation": "Equation (7): \\( y^*_1/y^*_2 = (\\bar A_1/\\bar A_2)^{3/2}(\\bar s_1/\\bar s_2)^{1/2} \\). Productivity works twice: directly, and through the capital it pays for."
+    },
+    {
+      "id": "P13",
+      "type": "tf",
+      "concept": "Long-run effects of the investment rate (What the model predicts; Fig. 5)",
+      "stem": "In the steady state of the basic Solow model, capital per person, output per person, and consumption per person are all constant.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. At \\( k^* \\) net investment is zero, so \\( k \\), \\( y = \\bar A k^{1/3} \\), and \\( c = (1-\\bar s)y \\) stop changing."},
+        {"text": "False", "correct": false, "feedback": "At the steady state net investment is zero; follow what that implies for \\( k \\), \\( y \\), and \\( c \\)."}
+      ],
+      "explanation": "In the steady state, investment just replaces the capital that wears out, so nothing per person changes from one year to the next."
+    },
+    {
+      "id": "P14",
+      "type": "multi",
+      "concept": "An experiment with the investment rate (Experiments: more investment, faster depreciation)",
+      "stem": "Suppose an economy is in its steady state when its investment rate rises permanently. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "The investment curve rotates up.", "correct": true, "feedback": "Correct. The investment curve \\( \\bar s y \\) contains \\( \\bar s \\), so it rotates up."},
+        {"text": "The depreciation line rotates down.", "correct": false, "feedback": "\\( \\bar d \\) has not changed, so the depreciation line stays where it is."},
+        {"text": "Capital per person rises toward a new, higher steady state.", "correct": true, "feedback": "Correct. At the old \\( k^* \\), investment now exceeds depreciation, so capital accumulates."},
+        {"text": "In the long run, output per person is higher than before.", "correct": true, "feedback": "Correct. The new steady state has more capital per person, so \\( y^{**} > y^* \\)."}
+      ],
+      "explanation": "Only the curve that contains \\( \\bar s \\) moves. At the old \\( k^* \\), investment now exceeds depreciation, so capital and output rise toward a higher steady state (Figs. 4–5)."
+    },
+    {
+      "id": "P15",
+      "type": "single",
+      "concept": "Reading the Solow diagram (Fig. 1; Fig. 6)",
+      "stem": "Suppose productivity \\( \\bar A \\) falls permanently. In the Solow diagram, what happens?",
+      "options": [
+        {"text": "The investment curve rotates down, and \\( k^* \\) moves to the left.", "correct": true, "feedback": "Correct. The investment curve \\( \\bar s\\bar A k^{1/3} \\) rotates down and meets the depreciation line at a lower \\( k^* \\)."},
+        {"text": "The depreciation line rotates up, and \\( k^* \\) moves to the left.", "correct": false, "feedback": "\\( \\bar A \\) is not in the depreciation line \\( \\bar d k \\); it is in the investment curve \\( \\bar s\\bar A k^{1/3} \\)."},
+        {"text": "The investment curve rotates down, and \\( k^* \\) moves to the right.", "correct": false, "feedback": "With a lower investment curve, the two curves cross at a lower level of capital."},
+        {"text": "The depreciation line rotates up, and \\( k^* \\) moves to the right.", "correct": false, "feedback": "\\( \\bar A \\) is not in the depreciation line \\( \\bar d k \\); and a steeper depreciation line would meet the investment curve at less capital, not more."}
+      ],
+      "explanation": "Only the curve that contains the changed parameter moves. A lower \\( \\bar A \\) lowers investment at every \\( k \\), so the steady state falls (equation 3)."
+    },
+    {
+      "id": "P16",
+      "type": "single",
+      "concept": "Reading a ratio scale (Fig. 5)",
+      "stem": "On a chart with a ratio (logarithmic) vertical scale, output per person rises steeply at first and then flattens out. What does this mean?",
+      "options": [
+        {"text": "Output per person starts to fall.", "correct": false, "feedback": "A line that flattens is still rising; output falls only if the line turns down."},
+        {"text": "Output per person is falling, more and more slowly.", "correct": false, "feedback": "The line rises, so output per person rises."},
+        {"text": "The growth rate of output per person rises over time.", "correct": false, "feedback": "A rising growth rate would make the line steeper and steeper."},
+        {"text": "The growth rate of output per person falls over time.", "correct": true, "feedback": "Correct. On a ratio scale the slope is the growth rate; a flattening line is growth that slows down, as after the rise in \\( \\bar s \\) in Fig. 5."}
+      ],
+      "explanation": "On a ratio scale, the slope of the line is the growth rate of the variable."
+    },
+    {
+      "id": "P17",
+      "type": "single",
+      "concept": "Transition dynamics across countries (Transition dynamics in the data)",
+      "stem": "Suppose a group of countries have similar investment rates, productivity, and depreciation rates, and the ones that were poorer at the start grew faster. How does the Solow model explain this?",
+      "options": [
+        {"text": "The poorer countries have higher steady states than the richer ones.", "correct": false, "feedback": "With similar parameters, the countries have similar steady states (equations 3 and 4)."},
+        {"text": "The poorer countries were farther below a common steady state.", "correct": true, "feedback": "Correct. With similar parameters they share a steady state; the poorer ones were farther below it, so they grew faster."},
+        {"text": "The richer countries stopped investing.", "correct": false, "feedback": "Richer countries keep investing \\( \\bar s y \\); with a similar \\( \\bar s \\), they invest a similar share of output."},
+        {"text": "The poorer countries had faster productivity growth.", "correct": false, "feedback": "The model explains the pattern without any productivity growth: distance to the steady state is enough."}
+      ],
+      "explanation": "Catch-up among countries with similar steady states, as in the OECD (Fig. 8), is the principle of transition dynamics at work."
+    },
+    {
+      "id": "P18",
+      "type": "single",
+      "concept": "The steady state with population growth (Key result: the Solow model with population growth)",
+      "stem": "Start from \\( \\bar s = 0.4 \\), \\( \\bar d = 0.1 \\), \\( \\bar A = 1 \\), and \\( \\bar n = 0 \\), so that \\( y^* = 2 \\). Population growth rises to \\( \\bar n = 0.05 \\). What is the new steady-state output per person?",
+      "options": [
+        {"text": "1.63", "correct": true, "feedback": "Correct. \\( \\bar n + \\bar d = 0.15 \\), so \\( y^* = (0.4/0.15)^{1/2} \\approx 1.63 \\), about 18 percent below 2."},
+        {"text": "2.00", "correct": false, "feedback": "Population growth does change \\( y^* \\): in equation (9), \\( \\bar d \\) is replaced by \\( \\bar n + \\bar d \\)."},
+        {"text": "2.83", "correct": false, "feedback": "This uses \\( \\bar n \\) alone in place of \\( \\bar n + \\bar d \\)."},
+        {"text": "2.67", "correct": false, "feedback": "This leaves out the square root in equation (9)."}
+      ],
+      "explanation": "Equation (9): every newcomer needs tools too, so faster population growth works just like faster depreciation."
+    },
+    {
+      "id": "P19",
+      "type": "tf",
+      "concept": "Population growth across countries (Population growth, Fig. 11)",
+      "stem": "Suppose an economy with population growth \\( \\bar n = 0.05 \\) is in its steady state. Because output per person is constant, its total GDP is constant too.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "Total GDP is output per person times population, \\( Y = yL \\), and the population keeps growing."},
+        {"text": "False", "correct": true, "feedback": "Correct. \\( g_Y = g_y + g_L = 0 + 0.05 \\): total GDP grows at 5 percent a year."}
+      ],
+      "explanation": "In the steady state with population growth, output per person is constant, but total output, total capital, and population all grow at \\( \\bar n \\)."
+    },
+    {
+      "id": "P20",
+      "type": "multi",
+      "concept": "A one-time loss of capital (A disaster: the earthquake)",
+      "stem": "With \\( \\bar s = 0.4 \\), \\( \\bar d = 0.1 \\), and \\( \\bar A = 1 \\), a storm destroys half of Islandia's capital while it is in its steady state. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "The steady state \\( k^* \\) falls by half.", "correct": false, "feedback": "The storm changes no parameter, so the steady state does not move."},
+        {"text": "The steady state \\( k^* \\) does not change.", "correct": true, "feedback": "Correct. \\( \\bar s \\), \\( \\bar A \\), and \\( \\bar d \\) are unchanged, so \\( k^* = 8 \\) as before."},
+        {"text": "Capital per person grows by about 0.35 percent in the year after the storm.", "correct": false, "feedback": "0.35 percent is the growth rate at 95 percent of the steady state; at half of it, equation (6) gives much faster growth."},
+        {"text": "Capital per person grows by about 5.9 percent in the year after the storm.", "correct": true, "feedback": "Correct. \\( 0.1 \\times (2^{2/3} - 1) \\approx 0.059 \\) (equation 6)."},
+        {"text": "Output per person falls by about 21 percent at once.", "correct": true, "feedback": "Correct. Output falls to \\( (1/2)^{1/3} \\approx 0.79 \\) of \\( y^* \\): diminishing returns work in reverse."}
+      ],
+      "explanation": "A one-time loss of capital changes no parameter, so \\( k^* \\) stays at 8. At half of \\( k^* \\), equation (6) gives capital growth of about 5.9 percent, and diminishing returns limit the fall in output to about 21 percent."
+    }
+  ],
+  "exam": [
+    {
+      "id": "E01",
+      "type": "single",
+      "concept": "The five rules of the model (Model overview, Assumptions)",
+      "stem": "In the Solow model, which equation is the resource constraint?",
+      "options": [
+        {"text": "\\( \\Delta K_{t+1} = I_t - \\bar d K_t \\)", "correct": false, "feedback": "This is one of the other rules of the model. Revisit the table of the five rules (Model overview, Assumptions)."},
+        {"text": "\\( C_t + I_t = Y_t \\)", "correct": true, "feedback": "Correct. Every unit of output is either consumed or invested: \\( C_t + I_t = Y_t \\) is the resource constraint."},
+        {"text": "\\( I_t = \\bar s Y_t \\)", "correct": false, "feedback": "This is one of the other rules of the model. Revisit the table of the five rules (Model overview, Assumptions)."},
+        {"text": "\\( Y_t = \\bar A K_t^{1/3} L_t^{2/3} \\)", "correct": false, "feedback": "This is one of the other rules of the model. Revisit the table of the five rules (Model overview, Assumptions)."}
+      ],
+      "explanation": "Rule 2, the resource constraint: with no government and no trade, every unit of output is either consumed or invested, \\( C_t + I_t = Y_t \\). Rearranged, it says that investment equals saving."
+    },
+    {
+      "id": "E02",
+      "type": "tf",
+      "concept": "Productivity and investment in the steady state (What the model predicts)",
+      "stem": "In the steady state, a 1 percent rise in productivity \\( \\bar A \\) raises output per person by more than a 1 percent rise in the investment rate \\( \\bar s \\).",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. The elasticity of \\( y^* \\) is 3/2 for \\( \\bar A \\) and only 1/2 for \\( \\bar s \\): productivity works directly and through the extra capital it pays for."},
+        {"text": "False", "correct": false, "feedback": "Revisit the two channels through which productivity raises steady-state output per person (What the model predicts)."}
+      ],
+      "explanation": "Equation (4): \\( y^* = (\\bar s/\\bar d)^{1/2}\\bar A^{3/2} \\). Productivity raises output directly (exponent 1) and through the capital it pays for (another 1/2); the investment rate works only through capital."
+    },
+    {
+      "id": "E03",
+      "type": "single",
+      "concept": "Capital accumulation per person (Key result: the Solow model in two equations)",
+      "stem": "Suppose \\( \\bar A = 1 \\), \\( \\bar s = 0.3 \\), \\( \\bar d = 0.05 \\), and capital per person this year is \\( k_t = 8 \\), so output per person is \\( y_t = 2 \\). What is capital per person next year, \\( k_{t+1} \\)?",
+      "options": [
+        {"text": "8.6", "correct": false, "feedback": "This value does not match equation (2) with the values in the question. Revisit how equation (2) moves capital per person from one year to the next (Key result: the Solow model in two equations)."},
+        {"text": "7.6", "correct": false, "feedback": "This value does not match equation (2) with the values in the question. Revisit how equation (2) moves capital per person from one year to the next (Key result: the Solow model in two equations)."},
+        {"text": "0.2", "correct": false, "feedback": "This value does not match equation (2) with the values in the question. Revisit how equation (2) moves capital per person from one year to the next (Key result: the Solow model in two equations)."},
+        {"text": "8.2", "correct": true, "feedback": "Correct. Net investment is \\( 0.3 \\times 2 - 0.05 \\times 8 = 0.6 - 0.4 = 0.2 \\), so \\( k_{t+1} = 8 + 0.2 = 8.2 \\)."}
+      ],
+      "explanation": "Equation (2): \\( \\Delta k_{t+1} = \\bar s y_t - \\bar d k_t = 0.6 - 0.4 = 0.2 \\). Capital per person rises from 8 to 8.2 because investment is larger than depreciation."
+    },
+    {
+      "id": "E04",
+      "type": "single",
+      "concept": "Notation (Model overview, The big idea)",
+      "stem": "In the chapter's notation, what does the bar over a letter, as in \\( \\bar s \\) or \\( \\bar d \\), mark?",
+      "options": [
+        {"text": "A value of the economy in its steady state.", "correct": false, "feedback": "Revisit the notation table at the start of the Model overview (The big idea)."},
+        {"text": "An endogenous variable that the model determines.", "correct": false, "feedback": "Revisit the notation table at the start of the Model overview (The big idea)."},
+        {"text": "An average over many years.", "correct": false, "feedback": "Revisit the notation table at the start of the Model overview (The big idea)."},
+        {"text": "A parameter, chosen from outside the model.", "correct": true, "feedback": "Correct. A bar marks a parameter, such as the investment rate or the depreciation rate."}
+      ],
+      "explanation": "A bar marks a parameter, a number we choose from outside the model (\\( \\bar A \\), \\( \\bar s \\), \\( \\bar d \\), \\( \\bar n \\)). Letters without a bar, such as \\( k_t \\) and \\( y_t \\), are endogenous; a star marks the steady state."
+    },
+    {
+      "id": "E05",
+      "type": "single",
+      "concept": "Solving for the steady state (Key result: the steady state)",
+      "stem": "Suppose \\( \\bar A = 2 \\), \\( \\bar s = 0.2 \\), and \\( \\bar d = 0.05 \\). Which value is closest to steady-state output per person \\( y^* \\)?",
+      "options": [
+        {"text": "5.66", "correct": true, "feedback": "Correct. \\( y^* = (\\bar s/\\bar d)^{1/2}\\bar A^{3/2} = 4^{1/2} \\times 2^{3/2} = 2 \\times 2.83 \\approx 5.66 \\)."},
+        {"text": "8.00", "correct": false, "feedback": "This value does not follow from the steady-state formula with these parameters. Revisit how \\( y^* \\) is found from the steady-state condition (Key result: the steady state)."},
+        {"text": "11.31", "correct": false, "feedback": "This value does not follow from the steady-state formula with these parameters. Revisit how \\( y^* \\) is found from the steady-state condition (Key result: the steady state)."},
+        {"text": "22.63", "correct": false, "feedback": "This value does not follow from the steady-state formula with these parameters. Revisit how \\( y^* \\) is found from the steady-state condition (Key result: the steady state)."}
+      ],
+      "explanation": "Equation (4): \\( y^* = (\\bar s/\\bar d)^{1/2}\\bar A^{3/2} \\). Here \\( \\bar s/\\bar d = 4 \\), so \\( y^* = 2 \\times 2^{3/2} \\approx 5.66 \\). Capital per person is \\( k^* = (\\bar s\\bar A/\\bar d)^{3/2} = 8^{3/2} \\approx 22.6 \\)."
+    },
+    {
+      "id": "E06",
+      "type": "single",
+      "concept": "Consumption in the steady state (Key result: the steady state; Fig. 2)",
+      "stem": "Suppose \\( \\bar A = 1 \\) and \\( \\bar d = 0.1 \\). Compare two steady states, one with \\( \\bar s = 0.3 \\) and one with \\( \\bar s = 0.5 \\). Which statement about steady-state consumption per person, \\( c^* = (1-\\bar s)y^* \\), is correct?",
+      "options": [
+        {"text": "\\( c^* \\) is higher with \\( \\bar s = 0.5 \\), because \\( y^* \\) is higher there.", "correct": false, "feedback": "Work out \\( y^* \\) and then \\( c^* \\) for both investment rates before comparing them (Key result: the steady state; Fig. 2)."},
+        {"text": "\\( c^* \\) is higher with \\( \\bar s = 0.3 \\), because \\( c^* \\) always falls when \\( \\bar s \\) rises.", "correct": false, "feedback": "Work out \\( y^* \\) and then \\( c^* \\) for both investment rates before comparing them (Key result: the steady state; Fig. 2)."},
+        {"text": "\\( c^* \\) is higher with \\( \\bar s = 0.3 \\), although \\( y^* \\) is lower there.", "correct": true, "feedback": "Correct. With \\( \\bar s = 0.3 \\), \\( y^* = 3^{1/2} \\approx 1.73 \\) and \\( c^* = 0.7 \\times 1.73 \\approx 1.21 \\). With \\( \\bar s = 0.5 \\), \\( y^* = 5^{1/2} \\approx 2.24 \\) but \\( c^* = 0.5 \\times 2.24 \\approx 1.12 \\)."},
+        {"text": "\\( c^* \\) is higher with \\( \\bar s = 0.5 \\), by the same percentage as \\( y^* \\).", "correct": false, "feedback": "Work out \\( y^* \\) and then \\( c^* \\) for both investment rates before comparing them (Key result: the steady state; Fig. 2)."}
+      ],
+      "explanation": "A higher investment rate raises output per person but leaves a smaller share of it to consume. With an exponent of 1/3 on capital, steady-state consumption is highest at \\( \\bar s = 1/3 \\) (the golden rule of Problem 10), so 0.3 beats 0.5."
+    },
+    {
+      "id": "E07",
+      "type": "multi",
+      "concept": "Dynamics in the Solow diagram (Fig. 1: The Solow diagram)",
+      "stem": "Suppose an economy starts with capital per person below its steady state \\( k^* \\), and its parameters never change. Which statements describe its path? (Select all that apply.)",
+      "options": [
+        {"text": "Output per person grows faster than capital per person.", "correct": false, "feedback": "Revisit how the growth rate of output per person is linked to that of capital per person (Model overview, Step 5)."},
+        {"text": "Net investment per person is positive every year.", "correct": true, "feedback": "Correct. Below \\( k^* \\), the investment curve lies above the depreciation line, so investment exceeds depreciation."},
+        {"text": "Capital per person rises every year but never goes past \\( k^* \\).", "correct": true, "feedback": "Correct. Capital rises toward \\( k^* \\) and approaches it without passing it: at \\( k^* \\) net investment is zero."},
+        {"text": "Consumption per person rises along with output per person.", "correct": true, "feedback": "Correct. Consumption is a fixed share of output, \\( c = (1-\\bar s)y \\), so it rises as output rises."}
+      ],
+      "explanation": "In the Solow diagram, investment \\( \\bar s y \\) exceeds depreciation \\( \\bar d k \\) below \\( k^* \\), so capital, output, and consumption per person rise. Output grows about a third as fast as capital, \\( g_y \\approx g_k/3 \\) (Step 5)."
+    },
+    {
+      "id": "E08",
+      "type": "tf",
+      "concept": "The real interest rate in the steady state (Model overview, Step 7)",
+      "stem": "In the steady state, a country that invests a larger share of its output earns a higher real interest rate on capital, other things equal.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "Revisit how the steady-state real interest rate depends on the investment rate (Model overview, Step 7)."},
+        {"text": "False", "correct": true, "feedback": "Correct. \\( r^* = \\frac{1}{3}\\bar d/\\bar s \\): more investment means more capital per unit of output, so the last unit of capital earns less."}
+      ],
+      "explanation": "Step 7: the real interest rate is the marginal product of capital, \\( \\frac{1}{3}y/k \\), and in the steady state \\( y^*/k^* = \\bar d/\\bar s \\). So \\( r^* = \\bar d/(3\\bar s) \\) falls when \\( \\bar s \\) rises."
+    },
+    {
+      "id": "E09",
+      "type": "single",
+      "concept": "The capital–output ratio (Model overview, Step 4; Fig. 3)",
+      "stem": "Suppose a country is in its steady state with \\( \\bar s = 0.25 \\), \\( \\bar d = 0.1 \\), and \\( \\bar A = 1.5 \\). What is its capital–output ratio \\( K/Y \\)?",
+      "options": [
+        {"text": "0.4", "correct": false, "feedback": "This does not match the steady-state capital–output ratio for these parameters. Revisit Step 4 of the Model overview and the model line of Fig. 3."},
+        {"text": "3.75", "correct": false, "feedback": "This does not match the steady-state capital–output ratio for these parameters. Revisit Step 4 of the Model overview and the model line of Fig. 3."},
+        {"text": "2.5", "correct": true, "feedback": "Correct. In the steady state \\( \\bar s y^* = \\bar d k^* \\), so \\( K/Y = \\bar s/\\bar d = 0.25/0.1 = 2.5 \\); productivity drops out."},
+        {"text": "1.58", "correct": false, "feedback": "This does not match the steady-state capital–output ratio for these parameters. Revisit Step 4 of the Model overview and the model line of Fig. 3."}
+      ],
+      "explanation": "Equation (5): \\( K^*/Y^* = \\bar s/\\bar d \\). The country holds capital worth 2.5 years of output, whatever its productivity."
+    },
+    {
+      "id": "E10",
+      "type": "single",
+      "concept": "Growth on the way to the steady state (Model overview, Step 5)",
+      "stem": "The growth rate of capital per person is \\( g_{k,t} = \\bar d\\left[(k^*/k_t)^{2/3} - 1\\right] \\). Suppose \\( \\bar d = 0.06 \\) and an economy has one eighth of its steady-state capital per person, \\( k_t = k^*/8 \\). How fast does its capital per person grow this year?",
+      "options": [
+        {"text": "42 percent", "correct": false, "feedback": "This does not follow from equation (6) with \\( k^*/k_t = 8 \\). Revisit Step 5 of the Model overview."},
+        {"text": "18 percent", "correct": true, "feedback": "Correct. \\( 8^{2/3} = 4 \\), so \\( g_k = 0.06 \\times (4 - 1) = 0.18 \\)."},
+        {"text": "6 percent", "correct": false, "feedback": "This does not follow from equation (6) with \\( k^*/k_t = 8 \\). Revisit Step 5 of the Model overview."},
+        {"text": "24 percent", "correct": false, "feedback": "This does not follow from equation (6) with \\( k^*/k_t = 8 \\). Revisit Step 5 of the Model overview."}
+      ],
+      "explanation": "Equation (6), the principle of transition dynamics in numbers: the farther below its steady state, the faster an economy grows. At one eighth of \\( k^* \\), capital per person grows by 18 percent a year, and the rate falls as \\( k_t \\) approaches \\( k^* \\)."
+    },
+    {
+      "id": "E11",
+      "type": "single",
+      "concept": "Comparative statics (What the model predicts)",
+      "stem": "Suppose the depreciation rate rises by 10 percent, from 0.05 to 0.055, while \\( \\bar s \\) and \\( \\bar A \\) stay the same. By about how much does steady-state output per person \\( y^* \\) change?",
+      "options": [
+        {"text": "It falls by about 5 percent.", "correct": true, "feedback": "Correct. The elasticity of \\( y^* \\) with respect to \\( \\bar d \\) is \\( -1/2 \\), so a 10 percent rise lowers \\( y^* \\) by about 5 percent (exactly 4.7 percent)."},
+        {"text": "It falls by about 15 percent.", "correct": false, "feedback": "Revisit the elasticities of \\( y^* \\) with respect to each parameter (What the model predicts, comparative statics)."},
+        {"text": "It falls by about 10 percent.", "correct": false, "feedback": "Revisit the elasticities of \\( y^* \\) with respect to each parameter (What the model predicts, comparative statics)."},
+        {"text": "It does not change, because \\( \\bar d \\) affects only capital.", "correct": false, "feedback": "Revisit the elasticities of \\( y^* \\) with respect to each parameter (What the model predicts, comparative statics)."}
+      ],
+      "explanation": "In logs, \\( \\ln y^* = \\tfrac{1}{2}\\ln\\bar s + \\tfrac{3}{2}\\ln\\bar A - \\tfrac{1}{2}\\ln\\bar d \\). A 1 percent rise in \\( \\bar d \\) lowers \\( y^* \\) by 0.5 percent, and \\( k^* \\) by 1.5 percent."
+    },
+    {
+      "id": "E12",
+      "type": "single",
+      "concept": "Income gaps across countries (Model overview, Step 6)",
+      "stem": "Suppose two countries have the same productivity and the same depreciation rate, but the first invests nine times as large a share of its output as the second. In the steady state, how many times higher is the first country's output per person?",
+      "options": [
+        {"text": "9 times", "correct": false, "feedback": "Revisit how equation (7) splits a gap in steady-state incomes into a productivity part and an investment part (Model overview, Step 6)."},
+        {"text": "27 times", "correct": false, "feedback": "Revisit how equation (7) splits a gap in steady-state incomes into a productivity part and an investment part (Model overview, Step 6)."},
+        {"text": "About 2.1 times", "correct": false, "feedback": "Revisit how equation (7) splits a gap in steady-state incomes into a productivity part and an investment part (Model overview, Step 6)."},
+        {"text": "3 times", "correct": true, "feedback": "Correct. With equal \\( \\bar A \\) and \\( \\bar d \\), \\( y^*_1/y^*_2 = (\\bar s_1/\\bar s_2)^{1/2} = 9^{1/2} = 3 \\)."}
+      ],
+      "explanation": "Equation (7): the investment ratio enters with the exponent 1/2. Even a ninefold gap in investment rates explains only a threefold gap in income, which is why productivity explains most income differences."
+    },
+    {
+      "id": "E13",
+      "type": "tf",
+      "concept": "Long-run effects of the investment rate (What the model predicts; Fig. 5)",
+      "stem": "In the Solow model, a permanent rise in the investment rate permanently raises the growth rate of output per person.",
+      "options": [
+        {"text": "True", "correct": false, "feedback": "Revisit what happens to growth once the economy reaches its new steady state (What the model predicts; Fig. 5)."},
+        {"text": "False", "correct": true, "feedback": "Correct. The higher investment rate raises the level of output per person for good, but growth returns to zero once the economy reaches its new steady state."}
+      ],
+      "explanation": "Diminishing returns stop capital accumulation at a steady state. A higher \\( \\bar s \\) moves the economy to a higher \\( y^* \\), with growth only during the transition (Fig. 5)."
+    },
+    {
+      "id": "E14",
+      "type": "multi",
+      "concept": "An experiment with the investment rate (Experiments: more investment, faster depreciation)",
+      "stem": "Suppose an economy is in its steady state when its investment rate falls permanently, for example because of a policy that discourages investment. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "Investment per person falls at once, in the year the rate falls.", "correct": true, "feedback": "Correct. Output is unchanged in that year, so investment \\( \\bar s y \\) falls with \\( \\bar s \\)."},
+        {"text": "In the long run, capital per person ends up lower than before.", "correct": true, "feedback": "Correct. At the old \\( k^* \\), depreciation now exceeds investment, so capital falls until the two are equal again."},
+        {"text": "Output per person falls at once by the same percentage as investment.", "correct": false, "feedback": "Revisit what determines output per person in a given year (Key result: the Solow model in two equations)."},
+        {"text": "Consumption per person rises at once, in the year the rate falls.", "correct": true, "feedback": "Correct. Output is unchanged in that year, and a larger share of it, \\( 1-\\bar s \\), is consumed."},
+        {"text": "The depreciation line rotates up as well.", "correct": false, "feedback": "Revisit which parameters each curve of the Solow diagram contains (Fig. 1)."}
+      ],
+      "explanation": "In the year of the change, capital is a stock, so capital and output are unchanged: investment \\( \\bar s y \\) falls and consumption \\( (1-\\bar s)y \\) rises. Then capital and output decline toward the lower steady state (Figs. 4–5 run in reverse)."
+    },
+    {
+      "id": "E15",
+      "type": "single",
+      "concept": "Reading the Solow diagram (Fig. 6: A rise in the depreciation rate)",
+      "stem": "Suppose the depreciation rate rises permanently. In the Solow diagram, what happens?",
+      "options": [
+        {"text": "The depreciation line rotates up, and \\( k^* \\) moves to the left.", "correct": true, "feedback": "Correct. The line \\( \\bar d k \\) gets steeper and meets the investment curve at a lower level of capital."},
+        {"text": "The investment curve rotates down, and \\( k^* \\) moves to the left.", "correct": false, "feedback": "Revisit how a change in a parameter shows up in the Solow diagram (Fig. 1; Fig. 6)."},
+        {"text": "The depreciation line rotates up, and \\( k^* \\) moves to the right.", "correct": false, "feedback": "Revisit how a change in a parameter shows up in the Solow diagram (Fig. 1; Fig. 6)."},
+        {"text": "The investment curve rotates down, and \\( k^* \\) moves to the right.", "correct": false, "feedback": "Revisit how a change in a parameter shows up in the Solow diagram (Fig. 1; Fig. 6)."}
+      ],
+      "explanation": "Only the curve that contains the changed parameter moves: the depreciation line \\( \\bar d k \\) rotates up, and the steady state moves to a lower \\( k^* \\), by equation (3)."
+    },
+    {
+      "id": "E16",
+      "type": "single",
+      "concept": "Reading a ratio scale (Fig. 5)",
+      "stem": "On a chart with a ratio (logarithmic) vertical scale, output per person follows a straight line that slopes upward. What does this mean?",
+      "options": [
+        {"text": "Output per person rises by the same amount every year.", "correct": false, "feedback": "Revisit how to read a chart with a ratio scale (Fig. 5)."},
+        {"text": "Output per person grows faster and faster.", "correct": false, "feedback": "Revisit how to read a chart with a ratio scale (Fig. 5)."},
+        {"text": "Output per person grows at a constant percentage rate.", "correct": true, "feedback": "Correct. On a ratio scale, equal distances are equal percentage changes, so a straight line means a constant growth rate."},
+        {"text": "Output per person grows more and more slowly.", "correct": false, "feedback": "Revisit how to read a chart with a ratio scale (Fig. 5)."}
+      ],
+      "explanation": "On a ratio scale, the slope of the line is the growth rate. A straight line is constant growth; a line that bends and flattens, as after the rise in \\( \\bar s \\) in Fig. 5, is growth that slows down."
+    },
+    {
+      "id": "E17",
+      "type": "single",
+      "concept": "Transition dynamics across countries (Transition dynamics in the data)",
+      "stem": "Suppose that across a large group of countries, the ones that were poorer at the start did not grow faster than the richer ones. Which explanation fits the Solow model best?",
+      "options": [
+        {"text": "The poorer countries are far below the same steady state as the richer ones.", "correct": false, "feedback": "Revisit what the principle of transition dynamics predicts across countries (Transition dynamics in the data, Figs. 8–9)."},
+        {"text": "The poorer countries are close to low steady states of their own.", "correct": true, "feedback": "Correct. Growth is fast only for an economy far below its own steady state. Countries with low investment rates and low productivity can sit close to a low steady state, and so grow slowly."},
+        {"text": "Diminishing returns to capital do not hold in the poorer countries.", "correct": false, "feedback": "Revisit what the principle of transition dynamics predicts across countries (Transition dynamics in the data, Figs. 8–9)."},
+        {"text": "The poorer countries invest a larger share of their output than the richer ones.", "correct": false, "feedback": "Revisit what the principle of transition dynamics predicts across countries (Transition dynamics in the data, Figs. 8–9)."}
+      ],
+      "explanation": "The principle of transition dynamics predicts catch-up only among countries with similar steady states, as in the OECD (Fig. 8). Across the world, many poor countries have low steady states, so being poor does not mean growing fast (Fig. 9)."
+    },
+    {
+      "id": "E18",
+      "type": "single",
+      "concept": "The steady state with population growth (Key result: the Solow model with population growth)",
+      "stem": "Suppose \\( \\bar A = 1 \\), \\( \\bar s = 0.42 \\), \\( \\bar d = 0.05 \\), and the population grows at \\( \\bar n = 0.02 \\). Which value is closest to steady-state output per person \\( y^* \\)?",
+      "options": [
+        {"text": "2.90", "correct": false, "feedback": "This value does not follow from the steady state with population growth for these parameters. Revisit Key result: the Solow model with population growth."},
+        {"text": "2.45", "correct": true, "feedback": "Correct. \\( \\bar s/(\\bar n+\\bar d) = 0.42/0.07 = 6 \\), so \\( y^* = 6^{1/2} \\approx 2.45 \\)."},
+        {"text": "14.70", "correct": false, "feedback": "This value does not follow from the steady state with population growth for these parameters. Revisit Key result: the Solow model with population growth."},
+        {"text": "6.00", "correct": false, "feedback": "This value does not follow from the steady state with population growth for these parameters. Revisit Key result: the Solow model with population growth."}
+      ],
+      "explanation": "Equation (9): population growth works like extra depreciation, so \\( \\bar d \\) is replaced by \\( \\bar n + \\bar d \\). Without population growth, \\( y^* \\) would be \\( 8.4^{1/2} \\approx 2.90 \\)."
+    },
+    {
+      "id": "E19",
+      "type": "tf",
+      "concept": "Population growth across countries (Population growth, Fig. 11)",
+      "stem": "Suppose two economies have the same \\( \\bar A \\) and \\( \\bar s \\). The first has \\( \\bar n = 0.03 \\) and \\( \\bar d = 0.05 \\); the second has \\( \\bar n = 0 \\) and \\( \\bar d = 0.08 \\). In their steady states, the two have the same output per person, but total GDP grows faster in the first.",
+      "options": [
+        {"text": "True", "correct": true, "feedback": "Correct. Both have \\( \\bar n + \\bar d = 0.08 \\), so equation (9) gives the same \\( y^* \\), while total GDP grows at \\( \\bar n \\): 3 percent a year in the first, 0 in the second."},
+        {"text": "False", "correct": false, "feedback": "Revisit how \\( \\bar n \\) and \\( \\bar d \\) enter the steady state, and how total GDP grows in the steady state (Population growth, Fig. 11)."}
+      ],
+      "explanation": "Equation (9): \\( y^* \\) depends on \\( \\bar n \\) and \\( \\bar d \\) only through \\( \\bar n + \\bar d \\). Total GDP grows at \\( g_Y = g_y + g_L = \\bar n \\) in the steady state."
+    },
+    {
+      "id": "E20",
+      "type": "multi",
+      "concept": "A one-time loss of capital (A disaster: the earthquake)",
+      "stem": "Suppose an earthquake destroys 19/27 of the capital stock of an economy in its steady state (about 70 percent), while \\( \\bar A \\), \\( \\bar s \\), \\( \\bar d \\), and the population do not change. Which statements are correct? (Select all that apply.)",
+      "options": [
+        {"text": "Output per person drops at once to about two thirds of its old level.", "correct": true, "feedback": "Correct. Capital per person falls to 8/27 of \\( k^* \\), so output falls to \\( (8/27)^{1/3} = 2/3 \\) of \\( y^* \\)."},
+        {"text": "Output per person drops at once to about 30 percent of its old level.", "correct": false, "feedback": "Revisit how output per person responds to a loss of capital (Key result: the Solow model in two equations; Fig. 12)."},
+        {"text": "Investment per person rises at once, to rebuild the lost capital.", "correct": false, "feedback": "Revisit rule 5: how investment per person is tied to output per person (Model overview, Assumptions)."},
+        {"text": "Growth is fastest in the first years after the earthquake.", "correct": true, "feedback": "Correct. The economy is now far below its steady state, so it grows fastest right after the shock."},
+        {"text": "The investment curve shifts down, because the economy has less capital.", "correct": false, "feedback": "Revisit what an earthquake changes in the Solow diagram (Fig. 12)."}
+      ],
+      "explanation": "Diminishing returns work in reverse: the capital that was lost was the least productive. Investment \\( \\bar s y \\) falls with output, but it still exceeds depreciation, so the economy grows back to the same steady state, fastest at first (Figs. 12–13)."
+    }
+  ]
+}
