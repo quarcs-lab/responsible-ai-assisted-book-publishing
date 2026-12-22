@@ -25,6 +25,10 @@ stage 02 fills from book.yml:
     {{< book slides_url >}}  the address of the lecture deck of this chapter, which stage 05
                              renders from companions/slides/<nn>/slides.qmd; the merge gate
                              refuses a chapter that uses it without a deck
+    {{< book data_apps_url >}}, {{< book model_apps_url >}}
+                             the addresses of the Data Apps and Model Apps pages of this
+                             chapter, which stage 05 renders from
+                             companions/apps/data_apps/<nn>.json and model_apps/<nn>.json
     {{< book site_url >}}    the address of the website
     {{< book chapter >}}     the chapter number (5) or appendix letter (A)
 
@@ -44,6 +48,7 @@ TOKEN = re.compile(r"\{\{<\s*book\s+([A-Za-z_]+)\s*>\}\}")
 SLUG = re.compile(r"(ch(\d{2})|app([A-Z]))-[a-z0-9]+(?:-[a-z0-9]+)*")
 QUIZ_PAGE = "quizzes/{nn}.html"   # the quiz of a chapter, relative to the site (stage 05)
 SLIDES_PAGE = "slides/{nn}/"      # the lecture deck of a chapter, relative to the site (stage 05)
+APPS_PAGE = "apps/{nn}-{kind}-apps.html"   # a Data Apps or Model Apps page, relative to the site (stage 05)
 
 
 def load(root: Path = ROOT) -> B.Book:
@@ -103,6 +108,8 @@ def tokens(book: B.Book, slug: str) -> dict[str, str]:
         "site_url": site.url,
         "quiz_url": site.url.rstrip("/") + "/" + QUIZ_PAGE.format(nn=nn(slug)),
         "slides_url": site.url.rstrip("/") + "/" + SLIDES_PAGE.format(nn=nn(slug)),
+        "data_apps_url": site.url.rstrip("/") + "/" + APPS_PAGE.format(nn=nn(slug), kind="data"),
+        "model_apps_url": site.url.rstrip("/") + "/" + APPS_PAGE.format(nn=nn(slug), kind="model"),
         "chapter": label(slug),
     }
 

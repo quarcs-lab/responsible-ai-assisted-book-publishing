@@ -67,7 +67,7 @@ import notebook as NB  # noqa: E402
 KINDS = ("data", "model")
 FOLDER = {"data": "data_apps", "model": "model_apps"}
 NAME = {"data": "Data Apps", "model": "Model Apps"}
-PAGE = "apps/{nn}-{kind}-apps.html"          # a page in the site
+PAGE = CH.APPS_PAGE                          # a page in the site: apps/ch05-model-apps.html
 KEYS = {"data": ({"match", "title", "hint"}, set()),
         "model": ({"match", "title", "hint", "equations", "takeaway"}, {"where"})}
 BOOK_DATA = "_includes/book-data.html"       # written by stage 06 for the book's sidebar only

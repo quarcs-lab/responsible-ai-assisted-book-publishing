@@ -354,3 +354,9 @@ def test_the_apps_token_says_when_there_is_none(book, bin_dir):
     hub_page.write_text(hub_page.read_text() + "\n## Apps\n\n{{< book apps >}}\n")
     assert stage(book, "05", bin_dir).returncode == 0 and stage(book, "06").returncode == 0
     assert "No chapter has apps yet." in (book / "build" / "hub" / "index.qmd").read_text()
+
+
+def test_the_tokens_point_where_stage_05_puts_the_pages(book):
+    values = A.CH.tokens(load(book), "ch01-alpha")
+    assert values["data_apps_url"] == f"{SITE}apps/ch01-data-apps.html" == SITE + A.page_name("data", "ch01")
+    assert values["model_apps_url"] == f"{SITE}apps/ch01-model-apps.html" == SITE + A.page_name("model", "ch01")
