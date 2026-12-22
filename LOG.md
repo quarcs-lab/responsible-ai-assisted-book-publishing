@@ -141,3 +141,18 @@ Template:
   The quiz engine copied verbatim from macro102 named its exam-attempt counter `"macro102.quiz.ch"` in a variable called `ATTEMPT_KEY`, and gitleaks took the string for a key.
   The next commit had already replaced the literal with a prefix read from `book.yml`, so only that one commit holds it.
   Its finding is listed in `.gitleaksignore` by its exact fingerprint, and the gitleaks job of PR #28 is the check.
+- **Each sample chapter has a lecture deck (#29, D-0016).**
+  The write-slides skill of macro102 came over with the decks of Chapters 1 and 5, their two mind maps, the shared theme and partials, and four browser checks.
+  Each file was first copied byte for byte, so every later change reads as a diff against the original.
+  `code/slides.py` takes the live figures of a deck from the notebooks of this book, and stage 05 now renders every deck with Quarto.
+  Stage 06 puts the decks on the site, lists them on the hub, and names them in the files for AI.
+  A new token, `slides_url`, gives a chapter the address of its deck, and both chapters now show a purple Open Lecture Slides badge.
+  A new gate refuses a deck that would not build, holds code, or shows a number its notebook does not hold.
+  It found 14 such numbers in the two decks, and each was checked against the notebook or its figures, then corrected or reworded.
+  A review of the numbers it passed found one more wrong one: the deck put the investment rate of Korea in the 1950s at 13 percent.
+  The sample prints 14, and the gate had passed 13 only because the notebook prints it elsewhere.
+  The decks now name this book through tokens, credit the original deck, and link the chapters of the original book that this sample lacks.
+  A write-slides skill tells an author how to write, check and link the deck of a chapter.
+  Verified: pytest passes, the checks runner exits 0, the pipeline renders both decks, and a second run finds every stage up to date.
+  The browser checks passed on both decks (26 of 26 smoke checks, math on every slide, 19 live plots that answer), and the screenshots were looked at.
+  Two things still need an eye: the decks presented in a room, and the numbers of the decks that a printed output holds, which were not each read in context.
