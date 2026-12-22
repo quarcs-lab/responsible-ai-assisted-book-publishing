@@ -31,6 +31,11 @@ An unconfigured gate must never look like a satisfied one.
 It drops what is not prose: front matter, code, math, comments, HTML, tables, images and rows of badges.
 It keeps a bold run-in head apart from the sentence that follows it, and it tells a citation such as `[@solow1956]` from a cross-reference such as `@fig-growth`.
 
+`number_trace.py` is not a gate either, but the trace that the gates of the companion pages share.
+It reads a line as `prose_numbers.py` does, and finds where an executed notebook holds each number the line shows.
+That place is a printed output, the text of a figure, the prose of a cell or its code.
+It also reads every number of a figure, its data included, so that a value read off a chart can be checked as the reader sees it on hover.
+
 ## `style.py` — the writing rules
 
 Hard rules exit 1.
