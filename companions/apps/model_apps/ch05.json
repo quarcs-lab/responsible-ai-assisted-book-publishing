@@ -24,7 +24,7 @@
     },
     {
       "match": "# @title Website version: Fig. 3 ",
-      "title": "Fig. 3: The Solow model's prediction for capital across countries",
+      "title": "Fig. 3: The prediction of the Solow model for capital across countries",
       "hint": "Move the slider to change the depreciation rate in the model line; hover over a point to name the country.",
       "equations": [
         "\\frac{K^*}{Y^*} = \\frac{\\bar{s}}{\\bar{d}}"

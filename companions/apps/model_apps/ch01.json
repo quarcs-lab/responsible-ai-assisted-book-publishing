@@ -10,12 +10,12 @@
         "U = (1+\\bar{a})\\,(\\bar{w}_{\\min} - w^*) \\quad \\text{if } \\bar{w}_{\\min} > w^*"
       ],
       "where": "where $\\bar{w}_{\\min}$ is the minimum wage, $w^* = 10$ the market wage, and $\\bar{a} = 2$, $\\bar{\\ell} = 30$ and $\\bar{f} = 60$ are held fixed.",
-      "takeaway": "You only choose the inputs; the model's equations work out the wage, employment and unemployment. A minimum wage at or below the market wage $w^*$ changes nothing. Above it, the wage equals the floor, and each extra dollar cuts employment by one hour and raises unemployment by $1 + \\bar{a} = 3$ hours."
+      "takeaway": "You only choose the inputs; the equations of the model work out the wage, employment and unemployment. A minimum wage at or below the market wage $w^*$ changes nothing. Above it, the wage equals the floor, and each extra dollar cuts employment by one hour and raises unemployment by $1 + \\bar{a} = 3$ hours."
     },
     {
       "match": "# @title Website version: Fig. 8 ",
       "title": "Fig. 8: The labor market",
-      "hint": "Move the slider to change labor demand at a zero wage; the dashed gray lines are the textbook's curves, and the title reads the new equilibrium.",
+      "hint": "Move the slider to change labor demand at a zero wage; the dashed gray lines are the curves of the textbook, and the title reads the new equilibrium.",
       "equations": [
         "L^s = \\bar{a}\\,w + \\bar{\\ell}, \\qquad L^d = \\bar{f} - w",
         "w^* = \\frac{\\bar{f} - \\bar{\\ell}}{1 + \\bar{a}}, \\qquad L^* = \\frac{\\bar{a}\\bar{f} + \\bar{\\ell}}{1 + \\bar{a}}"

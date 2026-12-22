@@ -81,8 +81,8 @@ INTRO = {
              "to change one part of the model and watch the curves respond, and hover over a line to read its values.",
 }
 SEE_ALSO = {
-    "data": "the chapter's data without code.",
-    "model": "the chapter's models without code.",
+    "data": "the data of the chapter without code.",
+    "model": "the models of the chapter without code.",
 }
 
 
